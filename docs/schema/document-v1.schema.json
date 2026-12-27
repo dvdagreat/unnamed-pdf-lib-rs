@@ -798,6 +798,66 @@
           ]
         },
         {
+          "description": "A code that phones can read. It needs a light background.",
+          "type": "object",
+          "properties": {
+            "correction": {
+              "description": "How much of the code can be dirty or covered. `medium` unless it is set.",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Correction"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "decorative": {
+              "description": "The code adds nothing to the content, so screen readers skip it.",
+              "type": "boolean"
+            },
+            "description": {
+              "description": "What screen readers say. Without it, they say the text.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "id": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "link": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Link"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "style": {
+              "$ref": "#/$defs/ImageStyle"
+            },
+            "text": {
+              "description": "What the code contains, usually a web address.",
+              "type": "string"
+            },
+            "type": {
+              "type": "string",
+              "const": "qrCode"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "text"
+          ]
+        },
+        {
           "type": "object",
           "properties": {
             "gap": {
@@ -1411,6 +1471,15 @@
         }
       },
       "additionalProperties": false
+    },
+    "Correction": {
+      "type": "string",
+      "enum": [
+        "low",
+        "medium",
+        "quartile",
+        "high"
+      ]
     },
     "Direction": {
       "type": "string",

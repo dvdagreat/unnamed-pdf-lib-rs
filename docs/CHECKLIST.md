@@ -66,7 +66,7 @@ Times are IST. Unit and integration tests are part of each feature and not liste
 | T-030 | Links | Done | 2026-12-27 17:06 | 2026-12-27 21:09 | 2026-12-27 21:09 |
 | T-031 | Dividers | Done | 2026-12-27 17:06 | 2026-12-27 23:19 | 2026-12-27 23:19 |
 | T-032 | Bookmarks | Done | 2026-12-27 17:06 | 2026-12-27 23:19 | 2026-12-27 23:19 |
-| T-033 | QR codes | To do | 2026-12-27 17:06 |  |  |
+| T-033 | QR codes | Done | 2026-12-27 17:06 | 2026-12-27 23:22 | 2026-12-27 23:22 |
 
 ## JSON
 

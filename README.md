@@ -46,6 +46,8 @@ JSON holds only the names of images. The program gives the images to the documen
 
 `Image::new` reads PNG and JPEG files, and SVG files with the feature `svg`. Icons are SVG images: `Picture::icon(image, pt(16.0)).color(color)`. The color applies to the parts that use `currentColor`. Text, filters, patterns and other images inside an SVG file are not supported and give an error when the file is loaded.
 
+`Picture::qr_code("https://example.com")` draws a QR code. It needs a light background and a width of at least 2 cm for a short address.
+
 ## When content does not fit
 
 `render` always gives a PDF, whatever the data. An element with a fixed height keeps its place and its content grows past it. `Output::problems` lists what did not fit and names the element by its `id`.

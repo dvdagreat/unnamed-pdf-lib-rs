@@ -442,3 +442,15 @@ A heading belongs to the closest one before it with a higher rank, even if a lev
 Decision, 2026-12-27 23:19
 
 The gap between dashes or dots is stretched or shrunk so that a whole number of them fits. Browsers do the same. Screen readers skip dividers.
+
+## D-049: QR codes are pictures
+
+Decision, 2026-12-27 23:22
+
+A QR code is a vector drawing inside the picture component, so size, links and descriptions work the same. The crate `qrcode` finds out which squares are dark.
+
+- It is black even if the text around it is white, because scanners need a dark code on a light background. A color can be set.
+- The empty border that scanners need is part of the picture.
+- If a text does not fit, the code uses less error correction. If it still does not fit, the problem is reported and the place stays empty.
+
+The codes were read back with zxing from the output of Poppler, PDFium and MuPDF.
