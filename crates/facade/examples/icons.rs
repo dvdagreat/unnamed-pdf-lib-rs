@@ -45,9 +45,10 @@ fn main() -> Result<(), Box<dyn Error>> {
         .language("en")
         .section(section);
 
-    let output = render(&document, &fonts)?;
-    let folder = concat!(env!("CARGO_MANIFEST_DIR"), "/../../target/examples-output");
-    fs::create_dir_all(folder)?;
-    fs::write(format!("{folder}/icons.pdf"), output.bytes)?;
+    fs::create_dir_all("target/examples-output")?;
+    fs::write(
+        "target/examples-output/icons.pdf",
+        render(&document, &fonts)?.bytes,
+    )?;
     Ok(())
 }
