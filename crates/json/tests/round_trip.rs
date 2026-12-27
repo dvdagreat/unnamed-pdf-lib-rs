@@ -2,10 +2,10 @@
 
 use document::{
     Align, Bookmarks, Border, Cell, Color, Column, Container, Corners, Description, Divider,
-    Document, Edges, Fit, FlexDirection, Heading, HeadingLevel, ImageSource, Justify, Layer,
-    LinePattern, List, ListItem, ListMarker, PageSize, Paragraph, Picture, Position, Row, Section,
-    Span, Table, TableLines, TextAlign, TextStyle, VerticalAlign, Watermark, cm, inch, mm, percent,
-    pt, px,
+    Document, Edges, ErrorCorrection, Fit, FlexDirection, Heading, HeadingLevel, ImageSource,
+    Justify, Layer, LinePattern, List, ListItem, ListMarker, PageSize, Paragraph, Picture,
+    Position, Row, Section, Span, Table, TableLines, TextAlign, TextStyle, VerticalAlign,
+    Watermark, cm, inch, mm, percent, pt, px,
 };
 
 const BLUE: Color = Color::rgb(29, 78, 216);
@@ -211,6 +211,21 @@ fn tables_are_kept() {
         .id("table");
     let text = assert_kept(&with(table));
     assert!(text.contains("\"1.5fr\"") && text.contains("\"12.5%\""));
+}
+
+#[test]
+fn qr_codes_are_kept() {
+    let code = Picture::qr_code("https://example.com");
+    let text = assert_kept(&with(code.clone()));
+    assert!(text.contains("\"qrCode\"") && !text.contains("description"));
+    let code = code
+        .correction(ErrorCorrection::Quartile)
+        .description("Pay")
+        .color(BLUE)
+        .width(mm(30.0))
+        .link("https://example.com");
+    assert_kept(&with(code.clone()));
+    assert_kept(&with(code.decorative()));
 }
 
 #[test]

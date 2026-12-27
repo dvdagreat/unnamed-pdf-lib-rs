@@ -165,3 +165,28 @@ fn a_picture_can_name_an_image_of_the_document() {
         "`header-logo`: the document has no image with the name `logo`"
     );
 }
+
+#[test]
+fn a_qr_code_is_dark_whatever_the_text_color_is() {
+    let white = TextStyle {
+        color: Some(Color::WHITE),
+        ..TextStyle::default()
+    };
+    let code = Picture::qr_code("https://example.com").width(pt(80.0));
+    let painted = paint(Container::new().text_style(white).child(code.clone()));
+    assert_eq!(painted[0][0].color, Color::BLACK);
+    assert!((painted[0][0].rect.height - 80.0).abs() < 0.01);
+
+    let blue = Color::rgb(0, 0, 255);
+    assert_eq!(paint(code.color(blue))[0][0].color, blue);
+}
+
+#[test]
+fn a_text_that_is_too_long_for_a_qr_code_is_reported() {
+    let code = Picture::qr_code("a".repeat(3000)).id("code");
+    let document = Document::new().section(Section::new(PageSize::A4).child(code));
+    let result = layout(&document, &Fonts::new()).unwrap();
+    assert_eq!(result.pages[0].items, []);
+    assert_eq!(result.problems.len(), 1);
+    assert_eq!(result.problems[0].element.as_deref(), Some("code"));
+}
