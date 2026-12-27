@@ -125,7 +125,7 @@ impl Container {
     }
 
     pub fn child(mut self, child: impl Into<Component>) -> Self {
-        self.children.push(child.into());
+        crate::list::add(&mut self.children, child.into());
         self
     }
 

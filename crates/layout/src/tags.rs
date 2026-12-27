@@ -3,8 +3,19 @@
 use document::HeadingLevel;
 
 /// Identifies a [`Tag`] within a document.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
-pub struct TagId(usize);
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub struct TagId(u32);
+
+impl TagId {
+    fn new(index: usize) -> Self {
+        Self(u32::try_from(index).unwrap_or(u32::MAX))
+    }
+
+    /// The place of the tag in reading order, starting at zero.
+    pub const fn index(self) -> usize {
+        self.0 as usize
+    }
+}
 
 /// A part of the document and its place in the outline. Parents come before their children.
 #[derive(Clone, Debug, PartialEq)]
@@ -44,15 +55,16 @@ pub struct Tags(Vec<Tag>);
 
 impl Tags {
     pub(crate) fn add(&mut self, kind: TagKind, parent: Option<TagId>) -> TagId {
+        let id = TagId::new(self.0.len());
         self.0.push(Tag { kind, parent });
-        TagId(self.0.len() - 1)
+        id
     }
 
-    pub fn iter(&self) -> impl DoubleEndedIterator<Item = (TagId, &Tag)> {
+    pub fn iter(&self) -> impl DoubleEndedIterator<Item = (TagId, &Tag)> + ExactSizeIterator {
         self.0
             .iter()
             .enumerate()
-            .map(|(index, tag)| (TagId(index), tag))
+            .map(|(index, tag)| (TagId::new(index), tag))
     }
 }
 
@@ -60,6 +72,6 @@ impl std::ops::Index<TagId> for Tags {
     type Output = Tag;
 
     fn index(&self, id: TagId) -> &Tag {
-        &self.0[id.0]
+        &self.0[id.index()]
     }
 }

@@ -82,7 +82,13 @@ pub fn render(document: &Document, fonts: &Fonts) -> Result<Output, RenderError>
         Accessibility::Incomplete
     };
     Ok(Output {
-        bytes: pdf::write(&layout, fonts, &document.metadata, accessibility)?,
+        bytes: pdf::write(
+            layout.pages,
+            &layout.tags,
+            fonts,
+            &document.metadata,
+            accessibility,
+        )?,
         warnings,
         problems: layout.problems,
     })

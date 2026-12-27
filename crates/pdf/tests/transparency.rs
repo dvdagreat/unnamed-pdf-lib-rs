@@ -1,7 +1,7 @@
 #![allow(clippy::unwrap_used)]
 
 use document::{Color, Metadata};
-use layout::{Layout, Page, PaintItem, PaintedBox, Radii, Rect, Size, Tags};
+use layout::{Page, PaintItem, PaintedBox, Radii, Rect, Size, Tags};
 use pdf::{Accessibility, write};
 use text::Fonts;
 
@@ -29,13 +29,9 @@ fn page(colors: &[Color]) -> Page {
 }
 
 fn pdf_text(pages: &[Page]) -> String {
-    let layout = Layout {
-        pages: pages.to_vec(),
-        tags: Tags::default(),
-        problems: Vec::new(),
-    };
     let bytes = write(
-        &layout,
+        pages.to_vec(),
+        &Tags::default(),
         &Fonts::new(),
         &Metadata::default(),
         Accessibility::Incomplete,

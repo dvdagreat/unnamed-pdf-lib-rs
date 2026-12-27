@@ -62,13 +62,14 @@ impl ShapedParagraph {
         problems: &mut Vec<TextProblem>,
     ) -> Result<Self, TextError> {
         let ParagraphInput { text, range, .. } = input;
-        let items = itemize(text, &input.styles, input.levels, fonts, problems)?
+        let mut items = itemize(text, &input.styles, input.levels, fonts, problems)?
             .into_iter()
             .map(|item| {
                 let glyphs = shaper.shape(text, item.range.clone(), &item, fonts)?;
                 Ok(ShapedItem { item, glyphs })
             })
             .collect::<Result<Vec<_>, TextError>>()?;
+        items.shrink_to_fit();
 
         Ok(Self {
             widths: Widths::new(&items, range.end),
@@ -175,7 +176,7 @@ fn find_breaks(
     segmenter: LineSegmenterBorrowed<'_>,
 ) -> Vec<Break> {
     let mut start = range.start;
-    segmenter
+    let mut breaks: Vec<Break> = segmenter
         .segment_str(&text[range.clone()])
         .skip(1)
         .map(|offset| {
@@ -184,7 +185,9 @@ fn find_breaks(
             start = end;
             Break { end, visible_end }
         })
-        .collect()
+        .collect();
+    breaks.shrink_to_fit();
+    breaks
 }
 
 /// Running totals of advances, so that the width of any piece of text is a subtraction.

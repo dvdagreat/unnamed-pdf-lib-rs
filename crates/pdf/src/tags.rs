@@ -1,7 +1,5 @@
 //! Writes the tag tree, which tells screen readers what the content means.
 
-use std::collections::HashMap;
-
 use document::HeadingLevel;
 use layout::{CellNames, Tag, TagId, TagKind, Tags};
 use pdf_writer::types::{StructRole, TableHeaderScope};
@@ -12,7 +10,7 @@ use pdf_writer::{Finish, Pdf, Rect, Ref, TextStr};
 pub(crate) struct TagWriter<'a> {
     tags: &'a Tags,
     /// Where the content of each tag is drawn.
-    parts: HashMap<TagId, Vec<TagPart>>,
+    parts: Vec<(TagId, TagPart)>,
     /// The tags on each page, by the number that the page gives them.
     pages: Vec<Vec<TagId>>,
 }
@@ -35,7 +33,7 @@ impl<'a> TagWriter<'a> {
     pub(crate) fn new(tags: &'a Tags) -> Self {
         Self {
             tags,
-            parts: HashMap::new(),
+            parts: Vec::new(),
             pages: Vec::new(),
         }
     }
@@ -47,25 +45,27 @@ impl<'a> TagWriter<'a> {
     /// Adds the content of one page and returns the number that the page refers to it by.
     pub(crate) fn add_page(&mut self, page: Ref, content: Vec<DrawnTag>) -> i32 {
         for (marker, drawn) in (0..).zip(&content) {
-            self.parts.entry(drawn.tag).or_default().push(TagPart {
+            let part = TagPart {
                 page,
                 marker,
                 area: drawn.area,
-            });
+            };
+            self.parts.push((drawn.tag, part));
         }
         self.pages
             .push(content.into_iter().map(|drawn| drawn.tag).collect());
         as_number(self.pages.len() - 1)
     }
 
-    pub(crate) fn write(&self, pdf: &mut Pdf, tree: Ref, document: Ref, next: &mut Ref) {
+    pub(crate) fn write(mut self, pdf: &mut Pdf, tree: Ref, document: Ref, next: &mut Ref) {
+        self.parts.sort_by_key(|&(tag, _)| tag);
         let (ids, children) = self.used_tags(next);
         let page_lists: Vec<Ref> = self
             .pages
             .iter()
             .map(|content| {
                 let list = next.bump();
-                let elements = content.iter().filter_map(|tag| ids.get(tag));
+                let elements = content.iter().filter_map(|tag| ids[tag.index()]);
                 pdf.indirect(list).array().items(elements);
                 list
             })
@@ -75,30 +75,32 @@ impl<'a> TagWriter<'a> {
         let mut element = pdf.struct_element(document);
         element.kind(StructRole::Document).parent(tree);
         let mut top_level = element.children();
-        for tag in children.get(&None).into_iter().flatten() {
-            top_level.struct_element(ids[tag]);
+        for (_, child) in entries_of(&children, None) {
+            top_level.struct_element(*child);
         }
         top_level.finish();
         element.finish();
 
         for (id, tag) in self.tags.iter() {
-            let Some(&reference) = ids.get(&id) else {
+            let Some(reference) = ids[id.index()] else {
                 continue;
             };
-            let parent = tag.parent.map_or(document, |parent| ids[&parent]);
+            let parent = tag.parent.and_then(|parent| ids[parent.index()]);
             let mut element = pdf.struct_element(reference);
-            element.kind(struct_role(&tag.kind)).parent(parent);
+            element
+                .kind(struct_role(&tag.kind))
+                .parent(parent.unwrap_or(document));
             write_attributes(&mut element, &tag.kind);
             self.write_figure(&mut element, id, &tag.kind);
             let mut inside = element.children();
-            for part in self.parts.get(&id).into_iter().flatten() {
+            for (_, part) in entries_of(&self.parts, id) {
                 inside
                     .marked_content_ref()
                     .page(part.page)
                     .marked_content_id(part.marker);
             }
-            for child in children.get(&Some(id)).into_iter().flatten() {
-                inside.struct_element(ids[child]);
+            for (_, child) in entries_of(&children, Some(id)) {
+                inside.struct_element(*child);
             }
         }
     }
@@ -110,37 +112,47 @@ impl<'a> TagWriter<'a> {
         if let Some(description) = description {
             element.alt(TextStr(description));
         }
-        let first = self.parts.get(&id).and_then(|parts| parts.first());
-        if let Some(area) = first.and_then(|part| part.area) {
+        let first = entries_of(&self.parts, id).first();
+        if let Some(area) = first.and_then(|(_, part)| part.area) {
             element.attributes().push().layout().bbox(area);
         }
     }
 
     /// Numbers the tags that have content and lists the children of each.
-    fn used_tags(&self, next: &mut Ref) -> (HashMap<TagId, Ref>, Children) {
-        let mut is_used: HashMap<TagId, bool> = HashMap::new();
+    fn used_tags(&self, next: &mut Ref) -> (Vec<Option<Ref>>, Vec<Child>) {
+        let count = self.tags.iter().len();
+        let mut is_used = vec![false; count];
+        for (tag, _) in &self.parts {
+            is_used[tag.index()] = true;
+        }
         for (id, tag) in self.tags.iter().rev() {
-            let used = is_used.get(&id).copied().unwrap_or(false)
-                || self.parts.contains_key(&id)
-                || is_needed_when_empty(tag);
-            is_used.insert(id, used);
-            if let Some(parent) = tag.parent.filter(|_| used) {
-                is_used.insert(parent, true);
+            is_used[id.index()] |= is_needed_when_empty(tag);
+            if let Some(parent) = tag.parent {
+                is_used[parent.index()] |= is_used[id.index()];
             }
         }
 
-        let mut ids = HashMap::new();
-        let mut children = Children::new();
-        for (id, tag) in self.tags.iter().filter(|(id, _)| is_used[id]) {
-            ids.insert(id, next.bump());
-            children.entry(tag.parent).or_default().push(id);
+        let mut ids = vec![None; count];
+        let mut children = Vec::with_capacity(count);
+        for (id, tag) in self.tags.iter().filter(|(id, _)| is_used[id.index()]) {
+            let reference = next.bump();
+            ids[id.index()] = Some(reference);
+            children.push((tag.parent, reference));
         }
+        children.sort_by_key(|&(parent, _)| parent);
         (ids, children)
     }
 }
 
-/// The children of each tag. Those without a parent belong to the document.
-type Children = HashMap<Option<TagId>, Vec<TagId>>;
+/// A tag and the one it belongs to. Tags without a parent belong to the document.
+type Child = (Option<TagId>, Ref);
+
+/// Finds the entries of one tag in a sorted list.
+fn entries_of<K: Ord + Copy, V>(sorted: &[(K, V)], key: K) -> &[(K, V)] {
+    let start = sorted.partition_point(|&(other, _)| other < key);
+    let count = sorted[start..].partition_point(|&(other, _)| other == key);
+    &sorted[start..start + count]
+}
 
 /// Every row of a table needs all its cells.
 fn is_needed_when_empty(tag: &Tag) -> bool {

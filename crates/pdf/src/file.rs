@@ -1,5 +1,5 @@
 use document::Metadata;
-use layout::{Layout, Page};
+use layout::{Page, Tags};
 use pdf_writer::types::{OutputIntentSubtype, TabOrder};
 use pdf_writer::writers::Resources;
 use pdf_writer::{Filter, Finish, Name, Pdf, Rect, Ref, TextStr};
@@ -28,9 +28,11 @@ const FIRST_FREE: Ref = Ref::new(8);
 
 /// Writes a layout as a PDF 1.7 file that follows PDF/A-2a.
 ///
-/// The file also claims PDF/UA-1 when `accessibility` is complete.
+/// The file also claims PDF/UA-1 when `accessibility` is complete. Each page is
+/// freed once it is written, which keeps the memory use of long documents low.
 pub fn write(
-    layout: &Layout,
+    pages: Vec<Page>,
+    tags: &Tags,
     fonts: &Fonts,
     metadata: &Metadata,
     accessibility: Accessibility,
@@ -42,12 +44,11 @@ pub fn write(
         fonts: UsedFonts::new(fonts),
         marks: MarkShapes::default(),
         images: UsedImages::default(),
-        tags: TagWriter::new(&layout.tags),
+        tags: TagWriter::new(tags),
     };
-    let page_ids = layout
-        .pages
-        .iter()
-        .map(|page| write_page(&mut pdf, page, &mut shared))
+    let page_ids = pages
+        .into_iter()
+        .map(|page| write_page(&mut pdf, &page, &mut shared))
         .collect::<Result<Vec<Ref>, _>>()?;
 
     pdf.pages(PAGE_TREE)

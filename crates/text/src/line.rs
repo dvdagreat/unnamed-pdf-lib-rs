@@ -124,7 +124,7 @@ impl<'a> ShapedText<'a> {
         let mut shaper = Shaper::new(options.language);
         let mut problems = Vec::new();
 
-        let paragraphs = bidi
+        let mut paragraphs = bidi
             .paragraphs
             .iter()
             .map(|paragraph| {
@@ -139,18 +139,21 @@ impl<'a> ShapedText<'a> {
                 };
                 ShapedParagraph::new(input, fonts, &mut shaper, segmenter, &mut problems)
             })
-            .collect::<Result<_, _>>()?;
+            .collect::<Result<Vec<_>, _>>()?;
+        paragraphs.shrink_to_fit();
+        let mut span_fonts = spans
+            .iter()
+            .map(|span| fonts.select(span.family, span.style))
+            .collect::<Result<Vec<_>, _>>()?;
+        span_fonts.shrink_to_fit();
 
         Ok(Self {
             fonts,
             options,
-            span_fonts: spans
-                .iter()
-                .map(|span| fonts.select(span.family, span.style))
-                .collect::<Result<_, _>>()?,
+            text,
+            span_fonts,
             paragraphs,
             problems,
-            text,
         })
     }
 
