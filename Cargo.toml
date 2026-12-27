@@ -16,6 +16,8 @@ layout = { package = "unnamed-pdf-layout", path = "crates/layout" }
 pdf = { package = "unnamed-pdf-writer", path = "crates/pdf" }
 pdf-writer = "0.16.0"
 thiserror = "2.0.24"
+xmp-writer = "0.3.4"
+xxhash-rust = { version = "0.8.21", features = ["xxh3"] }
 
 [workspace.lints.rust]
 unsafe_code = "forbid"

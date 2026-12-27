@@ -1,14 +1,41 @@
-use crate::Section;
+use crate::{Metadata, Section};
 
 #[derive(Clone, Debug, Default, PartialEq)]
 #[must_use]
 pub struct Document {
+    pub metadata: Metadata,
     pub sections: Vec<Section>,
 }
 
 impl Document {
     pub fn new() -> Self {
         Self::default()
+    }
+
+    pub fn title(mut self, title: impl Into<String>) -> Self {
+        self.metadata.title = Some(title.into());
+        self
+    }
+
+    /// Sets the main language as a tag such as `en`, `hi` or `pt-BR`.
+    pub fn language(mut self, language: impl Into<String>) -> Self {
+        self.metadata.language = Some(language.into());
+        self
+    }
+
+    pub fn author(mut self, author: impl Into<String>) -> Self {
+        self.metadata.author = Some(author.into());
+        self
+    }
+
+    pub fn subject(mut self, subject: impl Into<String>) -> Self {
+        self.metadata.subject = Some(subject.into());
+        self
+    }
+
+    pub fn keyword(mut self, keyword: impl Into<String>) -> Self {
+        self.metadata.keywords.push(keyword.into());
+        self
     }
 
     pub fn section(mut self, section: Section) -> Self {
