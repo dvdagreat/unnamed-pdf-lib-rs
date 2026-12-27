@@ -1,6 +1,9 @@
+#![allow(clippy::unwrap_used)]
+
 use document::{Color, Metadata};
 use layout::{Page, PaintItem, PaintedBox, Radii, Rect, Size};
 use pdf::{Accessibility, write};
+use text::Fonts;
 
 const SIZE: Size = Size {
     width: 100.0,
@@ -25,8 +28,18 @@ fn page(colors: &[Color]) -> Page {
 }
 
 fn pdf_text(pages: &[Page]) -> String {
-    let bytes = write(pages, &Metadata::default(), Accessibility::Incomplete);
-    String::from_utf8_lossy(&bytes).into_owned()
+    let bytes = write(
+        pages,
+        &Fonts::new(),
+        &Metadata::default(),
+        Accessibility::Incomplete,
+    )
+    .unwrap();
+    let mut file = lopdf::Document::load_mem(&bytes).unwrap();
+    file.decompress();
+    let mut readable = Vec::new();
+    file.save_to(&mut readable).unwrap();
+    String::from_utf8_lossy(&readable).into_owned()
 }
 
 fn count(text: &str, part: &str) -> usize {

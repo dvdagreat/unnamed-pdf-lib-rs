@@ -2,6 +2,7 @@
 
 use document::{Color, Container, Corners, Document, PageSize, Section, pt};
 use layout::{LayoutError, PaintItem, PaintedBorder, PaintedBox, Radii, Rect, layout};
+use text::Fonts;
 
 const RED: Color = Color::rgb(255, 0, 0);
 const BLUE: Color = Color::rgb(0, 0, 255);
@@ -11,11 +12,14 @@ fn try_boxes(children: Vec<Container>) -> Result<Vec<PaintedBox>, LayoutError> {
         Section::new(PageSize::new(pt(220.0), pt(320.0))).margin(pt(10.0)),
         Section::child,
     );
-    let pages = layout(&Document::new().section(section))?;
+    let pages = layout(&Document::new().section(section), &Fonts::new())?;
     Ok(pages[0]
         .items
         .iter()
-        .map(|PaintItem::Box(painted)| *painted)
+        .filter_map(|item| match item {
+            PaintItem::Box(painted) => Some(*painted),
+            PaintItem::Text(_) => None,
+        })
         .collect())
 }
 

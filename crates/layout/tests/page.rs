@@ -1,10 +1,11 @@
 use document::{Color, Document, Edges, PageSize, Section, pt};
 use layout::{LayoutError, Rect, layout};
+use text::Fonts;
 
 const PAGE: PageSize = PageSize::new(pt(200.0), pt(100.0));
 
 fn layout_one(section: Section) -> Result<layout::Page, LayoutError> {
-    layout(&Document::new().section(section)).map(|mut pages| pages.remove(0))
+    layout(&Document::new().section(section), &Fonts::new()).map(|mut pages| pages.remove(0))
 }
 
 #[test]
@@ -33,7 +34,7 @@ fn each_section_becomes_a_page() {
     let document = Document::new()
         .section(Section::new(PAGE))
         .section(Section::new(PAGE.rotated()));
-    let pages = layout(&document).unwrap();
+    let pages = layout(&document, &Fonts::new()).unwrap();
 
     assert_eq!(pages.len(), 2);
     assert_eq!(pages[1].size.height.to_bits(), 200.0_f32.to_bits());
@@ -47,7 +48,10 @@ fn an_invisible_background_is_dropped() {
 
 #[test]
 fn a_document_needs_a_section() {
-    assert_eq!(layout(&Document::new()), Err(LayoutError::NoSections));
+    assert_eq!(
+        layout(&Document::new(), &Fonts::new()),
+        Err(LayoutError::NoSections)
+    );
 }
 
 #[test]
