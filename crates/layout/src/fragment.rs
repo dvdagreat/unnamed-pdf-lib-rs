@@ -323,34 +323,12 @@ fn split_rows(table: &mut TableRows<'_>, rows: Range<usize>, shift: f32, pages: 
     let mut cells = cells.into_iter();
     for (row, count) in rows.iter_mut().zip(counts) {
         row.cells = cells.by_ref().take(count).collect();
+        row.top += shift;
     }
-    let end = rows.last().map_or(0.0, TableRow::bottom) + movement.bottom;
-    follow_cells(rows, shift, end);
+    if let Some(last) = rows.last_mut() {
+        last.height += movement.bottom - movement.top;
+    }
     movement.bottom - movement.top
-}
-
-/// Moves rows to where their cells are now. The last row ends at `end`.
-fn follow_cells(rows: &mut [TableRow<'_>], shift: f32, end: f32) {
-    let mut above = f32::NEG_INFINITY;
-    for row in &mut *rows {
-        let own_end = row.bottom() + TOLERANCE;
-        let ends_here = |cell: &&Block<'_>| cell.old_bottom <= own_end;
-        let new_bottom = row.cells.iter().filter(ends_here).map(Block::bottom);
-        let new_bottom = new_bottom.max_by(f32::total_cmp);
-
-        let new_top = row.cells.iter().map(|cell| cell.y).min_by(f32::total_cmp);
-        // Only cells from rows above are in a row without a top of its own.
-        let top = new_top.unwrap_or(row.top + shift).max(above);
-        row.height = new_bottom.map_or(f32::INFINITY, |bottom| bottom - top);
-        row.top = top;
-        above = top;
-    }
-    let mut below = end;
-    for row in rows.iter_mut().rev() {
-        row.top = row.top.min(below);
-        row.height = row.height.clamp(0.0, below - row.top);
-        below = row.top;
-    }
 }
 
 fn translate_lines(text: &mut TextLines, shift: f32) {

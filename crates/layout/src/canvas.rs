@@ -386,7 +386,6 @@ fn areas_of_cells(cells: &[Block<'_>]) -> Vec<Rect> {
 fn copy_rows<'a>(rows: &[TableRow<'a>], shift: f32) -> Vec<TableRow<'a>> {
     let mut copy = rows.to_vec();
     for row in &mut copy {
-        row.top += shift;
         translate(&mut row.cells, shift);
         remove_tags(&mut row.cells);
     }
