@@ -89,6 +89,74 @@ fn a_word_wider_than_the_line_is_split() {
     assert_eq!(lines.concat(), "Donaudampfschifffahrt");
 }
 
+/// The glyph of a hyphen in the first font of the tests.
+fn hyphen(fonts: &Fonts) -> u16 {
+    shape("\u{2010}", fonts).lines(WIDE).unwrap()[0].runs[0].glyphs[0].id
+}
+
+#[test]
+fn a_soft_hyphen_is_shown_only_at_the_end_of_a_line() {
+    const DIVIDED: &str = "hyphen\u{AD}ation";
+
+    let fonts = test_fonts();
+    let hyphen = hyphen(&fonts);
+    let width = |text| shape(text, &fonts).lines(WIDE).unwrap()[0].width;
+    let shaped = shape(DIVIDED, &fonts);
+    let ends_with_hyphen = |line: &Line| line.runs[0].glyphs.last().unwrap().id == hyphen;
+
+    let whole = shaped.lines(WIDE).unwrap();
+    assert_eq!(whole.len(), 1);
+    assert!((whole[0].width - width("hyphenation")).abs() < 0.2);
+
+    let first = width("hyphen\u{2010}");
+    let lines = shaped.lines(first + 0.1).unwrap();
+    assert_eq!(lines.len(), 2);
+    assert!(ends_with_hyphen(&lines[0]) && !ends_with_hyphen(&lines[1]));
+    assert!((lines[0].width - first).abs() < 0.2);
+    assert_eq!(
+        lines[0].runs[0].range,
+        0..8,
+        "the text keeps the soft hyphen"
+    );
+    assert!((shaped.min_width() - first).abs() < 0.2);
+}
+
+#[test]
+fn a_line_without_room_for_the_hyphen_ends_earlier() {
+    let fonts = test_fonts();
+    let shaped = shape("a hyphen\u{AD}ation", &fonts);
+    let width = shape("a hyphen", &fonts).lines(WIDE).unwrap()[0].width;
+    let lines = shaped.lines(width + 0.1).unwrap();
+    assert_eq!(line_text(&lines[0], shaped.text()), "a ");
+    for line in shape("hyphen\u{AD}ation", &fonts).lines(20.0).unwrap() {
+        assert!(line.width <= 20.1, "{}", line.width);
+    }
+}
+
+#[test]
+fn a_soft_hyphen_in_arabic_is_on_the_left() {
+    let arabic = include_bytes!("../../../tests/fonts/NotoSansArabic-Regular.ttf");
+    let family = FontFamily::new("Arabic", arabic.as_slice()).unwrap();
+    let fonts = Fonts::new().family(family);
+    let shaped = shape("سلام\u{AD}عالم", &fonts);
+    let lines = shaped.lines(shaped.min_width()).unwrap();
+    assert_eq!(lines.len(), 2);
+    let glyphs = &lines[0].runs[0].glyphs;
+    assert_eq!(glyphs[0].text_start(), "سلام".len());
+    assert!(glyphs[0].advance > 0.0);
+}
+
+#[test]
+fn a_soft_hyphen_at_the_end_of_the_text_stays_invisible() {
+    let fonts = test_fonts();
+    let glyphs = |text| {
+        shape(text, &fonts).lines(WIDE).unwrap()[0].runs[0]
+            .glyphs
+            .len()
+    };
+    assert_eq!(glyphs("end\u{AD}"), 3);
+}
+
 #[test]
 fn a_line_always_holds_at_least_one_character() {
     assert_eq!(wrapped("abc", 0.0), ["a", "b", "c"]);
@@ -202,6 +270,7 @@ fn measuring_agrees_with_the_lines() {
         "Two\n\nparagraphs",
         "שלום world, שלום",
         "日本語の文章です。",
+        "in\u{AD}com\u{AD}pre\u{AD}hen\u{AD}si\u{AD}ble",
     ] {
         let spans = [span(text, 10.0), span(" and a larger end", 17.0)];
         let shaped = ShapedText::new(&spans, &fonts, TextOptions::default()).unwrap();
