@@ -324,6 +324,8 @@ Limit, 2026-12-27 20:11
 
 The PDF of a table with 10,000 rows and 4 columns has 12.2 MB. In a table with 3,000 rows, the tags for screen readers take 77 percent of the file and the list of objects takes 14 percent. Neither is compressed yet. PDF 1.7 and PDF/A-2 allow storing them compressed.
 
+Solved. See D-046.
+
 ## D-037: Users bring their own icons
 
 Decision, 2026-12-27 20:40
@@ -410,3 +412,19 @@ The crate `json` has types for the format and converts them to the document. The
 - Errors name the place, such as `sections[0].children[2].style.width`. Serde loses the place in objects with a `type`, so these are read by our own code.
 
 The schema in `docs/schema` is generated from the types. A test fails if it is out of date.
+
+## D-046: Pack small objects together
+
+Decision, 2026-12-27 23:14
+
+Tags, links and other small objects are packed into compressed groups of 200, which PDF calls object streams. The list of objects is compressed too. This solves L-006.
+
+| Document | Before | After |
+| --- | --- | --- |
+| Table with 10,000 rows and 4 columns | 12.2 MB | 1.9 MB |
+| 2,000 paragraphs on 240 pages | 0.7 MB | 0.4 MB |
+| Invoice on 3 pages | 81 KB | 27 KB |
+
+pdf-writer cannot do this, so `objects.rs` puts the file together. pdf-writer still writes each object. The large table takes about 15 percent longer.
+
+Programs from before 2003, which know only PDF 1.4, cannot open the files. The files already needed PDF 1.7.
