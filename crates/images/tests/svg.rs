@@ -91,7 +91,7 @@ fn lines_become_shapes() {
 #[test]
 fn a_clip_with_several_shapes_becomes_a_mask() {
     let clipped = |clip: &str| {
-        let shapes = r##"<g clip-path="url(#c)"><path d="M0 0h9v9z"/></g>"##;
+        let shapes = r#"<g clip-path="url(#c)"><path d="M0 0h9v9z"/></g>"#;
         let drawing = draw(&svg(&format!(
             r#"<clipPath id="c">{clip}</clipPath>{shapes}"#
         )));
@@ -108,8 +108,8 @@ fn a_clip_with_several_shapes_becomes_a_mask() {
 
 #[test]
 fn content_that_cannot_be_shown_is_an_error() {
-    let blur = r##"<filter id="b"><feGaussianBlur stdDeviation="2"/></filter><path filter="url(#b)" d="M0 0h5v5z"/>"##;
-    let pattern = r##"<pattern id="p" width="2" height="2" patternUnits="userSpaceOnUse"><path d="M0 0h1v1z"/></pattern><path fill="url(#p)" d="M0 0h5v5z"/>"##;
+    let blur = r#"<filter id="b"><feGaussianBlur stdDeviation="2"/></filter><path filter="url(#b)" d="M0 0h5v5z"/>"#;
+    let pattern = r#"<pattern id="p" width="2" height="2" patternUnits="userSpaceOnUse"><path d="M0 0h1v1z"/></pattern><path fill="url(#p)" d="M0 0h5v5z"/>"#;
     for content in [
         "<text>Hello</text>",
         r#"<image width="5" height="5" href="photo.png"/>"#,
