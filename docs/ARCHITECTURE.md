@@ -57,3 +57,4 @@ Rendering returns the PDF and a list of warnings. A warning means that informati
 - The library does not read files, open network connections or search the system for fonts. The caller passes bytes.
 - The same input always gives the same output bytes.
 - Invalid input returns an error. It does not panic.
+- Content that does not fit is reported and never stops rendering. See D-029.

@@ -29,6 +29,16 @@ More examples are in [crates/facade/examples](crates/facade/examples). Run one w
 
 The library uses only the fonts it is given. Inter and Noto Sans can be compiled in with the features `inter` and `noto-sans`. Bold and italic need their own font files.
 
+## When content does not fit
+
+`render` always gives a PDF, whatever the data. An element with a fixed height keeps its place and its content grows past it. `Output::problems` lists what did not fit and names the element by its `id`.
+
+`render_strict` returns the same list as an error. Use it to check a design before it is filled with real data.
+
+```rust
+let name = Paragraph::new(customer_name).height(mm(10.0)).id("customer-name");
+```
+
 ## Goals
 
 - Layout that follows CSS where it can: flex, padding, margin, absolute and relative positions.

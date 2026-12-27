@@ -156,7 +156,7 @@ Extends D-006. Both are available in the optional fonts crate, each in regular, 
 
 Decision, 2026-12-27 17:59
 
-If no font has a character, rendering stops and names the character. PDF/A does not allow missing glyphs, and text that disappears from an invoice must not go unnoticed. Adding a font that has the character solves it.
+Replaced by D-030. If no font has a character, rendering stops and names the character. PDF/A does not allow missing glyphs, and text that disappears from an invoice must not go unnoticed. Adding a font that has the character solves it.
 
 ## D-021: Split words that are wider than the line
 
@@ -231,3 +231,22 @@ A layer starts at the top of the first page of its section and does not push oth
 Decision, 2026-12-27 18:36
 
 The number of pages is known only after the content is laid out. A page number inside the content could change that layout again, so it is an error there.
+
+## D-029: Content that does not fit never stops rendering
+
+Decision, 2026-12-27 19:00
+
+The data of a document is often known only in production, where a failed PDF is worse than an untidy one. Each element decides how it reacts when its content grows:
+
+- An element without a fixed height grows and moves what follows. A minimum height keeps its size while the content is small.
+- An element with a fixed height or an absolute position stays in place. Its content grows past its box and can cover other content.
+
+Rendering returns a list of problems that names each element by its id. Strict rendering returns the same list as an error. It is meant for checking a design before real data is used.
+
+Errors that data cannot cause are still errors in both cases, such as a page without width, a font family that does not exist, or bold text in a family without a bold font.
+
+## D-030: Show a replacement for missing characters
+
+Decision, 2026-12-27 19:00
+
+Replaces D-020, because of D-029. If no font has a character, a replacement is drawn: U+FFFD, a white square or a question mark, whichever a font has. Copying still gives the original character. If a character exists only in a family without the bold or italic that was asked for, that family is used without it. Both are reported as problems.
