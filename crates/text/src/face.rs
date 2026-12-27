@@ -1,4 +1,4 @@
-use drawing::{Drawing, Path};
+use drawing::{Drawing, Path, Transform};
 use std::fmt;
 use std::sync::Arc;
 
@@ -12,7 +12,7 @@ use skrifa::{FontRef, MetadataProvider, Tag};
 
 use crate::FontError;
 use crate::color_glyph::read_color_glyph;
-use crate::outline::{OutlineSize, read_outline};
+use crate::outline::read_outline;
 
 /// One font file. Copies share the same data.
 #[derive(Clone)]
@@ -88,12 +88,11 @@ impl FontFace {
         metrics.h_advance(GlyphId::from(glyph)) / self.0.metrics.units_per_em
     }
 
+    /// The shape of a glyph for a font size of 1.
     pub fn outline(&self, glyph: u16) -> Path {
-        read_outline(
-            &self.0.bytes,
-            skrifa::GlyphId::from(glyph),
-            OutlineSize::One,
-        )
+        let scale = 1.0 / self.0.metrics.units_per_em;
+        read_outline(&self.0.bytes, skrifa::GlyphId::from(glyph))
+            .transformed(Transform::scale(scale, scale))
     }
 
     /// Whether any glyph has its own colors, as in a font for emoji.

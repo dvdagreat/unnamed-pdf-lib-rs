@@ -9,7 +9,7 @@ use skrifa::instance::LocationRef;
 use skrifa::metrics::BoundingBox;
 use skrifa::{FontRef, GlyphId, MetadataProvider};
 
-use crate::outline::{OutlineSize, read_outline};
+use crate::outline::read_outline;
 
 /// The number that fonts use for the color of the surrounding text.
 const SURROUNDING_COLOR: u16 = 0xFFFF;
@@ -92,7 +92,7 @@ impl Painter<'_> {
     }
 
     fn outline(&self, glyph: GlyphId) -> Path {
-        read_outline(self.bytes, glyph, OutlineSize::FontUnits).transformed(self.transform())
+        read_outline(self.bytes, glyph).transformed(self.transform())
     }
 
     fn add_fill(&mut self, glyph: GlyphId, paint: Paint, opacity: f32) {
@@ -430,5 +430,247 @@ const fn to_bounds(bounds: BoundingBox) -> Bounds {
         min_y: bounds.y_min,
         max_x: bounds.x_max,
         max_y: bounds.y_max,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use skrifa::color::Extend;
+
+    use super::*;
+
+    const BLUE: [u8; 3] = [0, 0, 200];
+    const RED: [u8; 3] = [100, 0, 0];
+    const MOVED: Transform = Transform([2.0, 0.0, 0.0, 2.0, 10.0, 0.0]);
+
+    fn painter() -> Painter<'static> {
+        Painter {
+            bytes: fonts::INTER.regular,
+            palette: vec![(BLUE, 1.0), (RED, 0.5)],
+            transforms: vec![Transform::IDENTITY],
+            layers: vec![Group::default()],
+            bounds: Bounds {
+                min_x: 0.0,
+                min_y: 0.0,
+                max_x: 100.0,
+                max_y: 100.0,
+            },
+        }
+    }
+
+    fn solid(palette_index: u16) -> Brush<'static> {
+        Brush::Solid {
+            palette_index,
+            alpha: 0.5,
+        }
+    }
+
+    fn square(color: Color, opacity: f32) -> Shape {
+        Shape::Fill(Fill {
+            path: Path::rect([0.0, 0.0], [100.0, 100.0]),
+            is_even_odd: false,
+            paint: Paint::Color(color),
+            opacity,
+        })
+    }
+
+    fn below() -> Shape {
+        square(Color::Rgb(BLUE), 0.5)
+    }
+
+    fn above() -> Shape {
+        square(Color::Rgb(RED), 0.25)
+    }
+
+    fn stop(offset: f32, red: u8) -> Stop {
+        Stop {
+            offset,
+            color: Color::Rgb([red, 0, 0]),
+            opacity: 1.0,
+        }
+    }
+
+    #[test]
+    fn colors_come_from_the_palette() {
+        let painter = painter();
+        assert_eq!(painter.color(0, 0.5), (Color::Rgb(BLUE), 0.5));
+        assert_eq!(painter.color(1, 0.5), (Color::Rgb(RED), 0.25));
+        let surrounding = (Color::Surrounding, 0.5);
+        assert_eq!(painter.color(SURROUNDING_COLOR, 0.5), surrounding);
+        assert_eq!(painter.color(9, 0.5), surrounding);
+
+        let palette = FontRef::new(fonts::EMOJI).map(|font| read_palette(&font));
+        let palette = palette.unwrap_or_default();
+        assert!(palette.len() > 100);
+        assert!(palette.iter().all(|(_, opacity)| *opacity >= 1.0));
+        assert_ne!(palette[0].0, palette[1].0);
+    }
+
+    #[test]
+    fn clips_and_transforms_apply_to_what_is_drawn_inside() {
+        let mut painter = painter();
+        painter.push_transform(skrifa::color::Transform {
+            xx: 2.0,
+            yy: 2.0,
+            dx: 10.0,
+            ..skrifa::color::Transform::default()
+        });
+        painter.push_clip_box(BoundingBox {
+            x_min: 1.0,
+            y_min: 2.0,
+            x_max: 3.0,
+            y_max: 4.0,
+        });
+        painter.fill(solid(0));
+        painter.pop_clip();
+        painter.push_clip_glyph(GlyphId::new(0));
+        painter.pop_clip();
+        painter.pop_transform();
+        painter.fill_glyph(GlyphId::new(2), None, solid(1));
+
+        let shapes = painter.finish().shapes;
+        let clipped = Shape::Group(Group {
+            clip: Some(Clip {
+                path: Path::rect([1.0, 2.0], [3.0, 4.0]).transformed(MOVED),
+                is_even_odd: false,
+            }),
+            ..Group::new(vec![below()])
+        });
+        assert_eq!(shapes.len(), 2, "a clip without content is left out");
+        assert_eq!(shapes[0], clipped);
+        let outline = read_outline(fonts::INTER.regular, GlyphId::new(2));
+        assert_ne!(outline.steps(), []);
+        assert!(matches!(&shapes[1], Shape::Fill(fill) if fill.path == outline));
+    }
+
+    #[test]
+    fn a_glyph_that_ends_too_early_keeps_its_open_groups() {
+        let mut painter = painter();
+        painter.push_clip_glyph(GlyphId::new(2));
+        painter.fill(solid(0));
+        assert_eq!(painter.finish().shapes.len(), 1);
+    }
+
+    #[test]
+    fn layers_are_combined_as_their_mode_says() {
+        let mix = |mode| {
+            let mut painter = painter();
+            painter.fill(solid(0));
+            painter.push_layer(mode);
+            painter.fill(solid(1));
+            painter.pop_layer_with_mode(mode);
+            painter.finish().shapes
+        };
+        let masked = |mask, shape| {
+            Shape::Group(Group {
+                mask: Some(Mask {
+                    kind: MaskKind::Alpha,
+                    shapes: vec![mask],
+                }),
+                ..Group::new(vec![shape])
+            })
+        };
+        assert_eq!(mix(CompositeMode::Clear), []);
+        assert_eq!(mix(CompositeMode::Src), [above()]);
+        assert_eq!(mix(CompositeMode::Dest), [below()]);
+        assert_eq!(mix(CompositeMode::SrcOver), [below(), above()]);
+        assert_eq!(mix(CompositeMode::DestOver), [above(), below()]);
+        assert_eq!(mix(CompositeMode::SrcIn), [masked(below(), above())]);
+        assert_eq!(mix(CompositeMode::DestIn), [masked(above(), below())]);
+        assert_eq!(
+            mix(CompositeMode::SrcAtop),
+            [below(), masked(below(), above())]
+        );
+
+        let blends = [
+            (CompositeMode::Plus, Blend::Screen),
+            (CompositeMode::Overlay, Blend::Overlay),
+            (CompositeMode::Darken, Blend::Darken),
+            (CompositeMode::Lighten, Blend::Lighten),
+            (CompositeMode::ColorDodge, Blend::ColorDodge),
+            (CompositeMode::ColorBurn, Blend::ColorBurn),
+            (CompositeMode::HardLight, Blend::HardLight),
+            (CompositeMode::SoftLight, Blend::SoftLight),
+            (CompositeMode::Difference, Blend::Difference),
+            (CompositeMode::Exclusion, Blend::Exclusion),
+            (CompositeMode::Multiply, Blend::Multiply),
+            (CompositeMode::HslHue, Blend::Hue),
+            (CompositeMode::HslSaturation, Blend::Saturation),
+            (CompositeMode::HslColor, Blend::Color),
+            (CompositeMode::HslLuminosity, Blend::Luminosity),
+        ];
+        for (mode, blend) in blends {
+            let blended = Shape::Group(Group {
+                blend,
+                ..Group::new(vec![above()])
+            });
+            assert_eq!(mix(mode), [below(), blended]);
+        }
+    }
+
+    #[test]
+    fn a_sweep_gradient_becomes_its_middle_color() {
+        let color_stops = [(1.0, 0), (0.0, 1), (0.5, 0)].map(|(offset, palette_index)| ColorStop {
+            offset,
+            palette_index,
+            alpha: 1.0,
+        });
+        let brush = Brush::SweepGradient {
+            c0: skrifa::raw::types::Point::new(0.0, 0.0),
+            start_angle: 0.0,
+            end_angle: 360.0,
+            color_stops: &color_stops,
+            extend: Extend::Pad,
+        };
+        let painter = painter();
+        let (paint, _) = painter.paint(&brush, Transform::IDENTITY);
+        assert_eq!(paint, Paint::Color(Color::Rgb(BLUE)));
+        let stops = painter.stops(&color_stops);
+        assert!(stops.is_sorted_by_key(|stop| stop.offset));
+    }
+
+    #[test]
+    fn a_circle_with_a_negative_radius_is_cut_off() {
+        let stops = || vec![stop(0.0, 0), stop(0.5, 100), stop(1.0, 200)];
+        let circles = |first, last| [Circle::new(0.0, 0.0, first), Circle::new(40.0, 80.0, last)];
+        let radial = |start, start_radius, end, end_radius| GradientLine::Radial {
+            start,
+            start_radius,
+            end,
+            end_radius,
+        };
+
+        let whole = radial([0.0, 0.0], 10.0, [40.0, 80.0], 30.0);
+        assert_eq!(
+            radial_gradient(circles(10.0, 30.0), stops()),
+            (whole, stops())
+        );
+
+        let (line, cut) = radial_gradient(circles(-10.0, 30.0), stops());
+        assert_eq!(line, radial([10.0, 20.0], 0.0, [40.0, 80.0], 30.0));
+        assert_eq!(cut[0], stop(0.0, 50));
+        assert!((cut[1].offset - 1.0 / 3.0).abs() < 0.001);
+        assert_eq!(cut[2], stop(1.0, 200));
+
+        let (line, cut) = radial_gradient(circles(30.0, -10.0), stops());
+        assert_eq!(line, radial([0.0, 0.0], 30.0, [30.0, 60.0], 0.0));
+        assert_eq!((cut[0], cut[2]), (stop(0.0, 0), stop(1.0, 150)));
+    }
+
+    #[test]
+    fn colors_and_opacity_mix_along_a_gradient() {
+        let clear = Stop {
+            opacity: 0.0,
+            ..stop(0.5, 200)
+        };
+        let middle = mix(&stop(0.25, 100), &clear, 0.375);
+        assert_eq!(middle.color, Color::Rgb([150, 0, 0]));
+        assert!((middle.opacity - 0.5).abs() < 0.001);
+        assert_eq!(mix(&stop(0.5, 10), &stop(0.5, 90), 0.5), stop(0.5, 10));
+        let surrounding = Stop {
+            color: Color::Surrounding,
+            ..stop(0.0, 0)
+        };
+        assert_eq!(mix(&surrounding, &clear, 0.25).color, Color::Surrounding);
     }
 }

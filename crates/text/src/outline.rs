@@ -3,22 +3,13 @@ use skrifa::instance::{LocationRef, Size};
 use skrifa::outline::{DrawSettings, OutlinePen};
 use skrifa::{FontRef, GlyphId, MetadataProvider};
 
-#[derive(Clone, Copy, Debug)]
-pub(crate) enum OutlineSize {
-    /// The letter M is about one unit wide.
-    One,
-    FontUnits,
-}
-
-pub(crate) fn read_outline(font: &[u8], glyph: GlyphId, size: OutlineSize) -> Path {
+/// Reads an outline in the units of the font.
+///
+/// A smaller size would lose detail, because skrifa rounds scaled points to
+/// parts of 64.
+pub(crate) fn read_outline(font: &[u8], glyph: GlyphId) -> Path {
     let mut pen = PathPen::default();
-    let settings = DrawSettings::unhinted(
-        match size {
-            OutlineSize::One => Size::new(1.0),
-            OutlineSize::FontUnits => Size::unscaled(),
-        },
-        LocationRef::default(),
-    );
+    let settings = DrawSettings::unhinted(Size::unscaled(), LocationRef::default());
     let outline = FontRef::new(font)
         .ok()
         .and_then(|font| font.outline_glyphs().get(glyph));
