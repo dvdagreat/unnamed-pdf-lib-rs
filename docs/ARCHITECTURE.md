@@ -33,20 +33,18 @@ These are working names. Final crate names depend on the library name.
 
 Tests, benchmarks, stress tests, fuzz targets and examples live beside the crates in the same workspace.
 
-## Page breaks
+## Layout
 
-Taffy measures and positions content as if the page had no end. Our code then splits the result across pages:
+1. Taffy measures and places components as if the page had no end. Results match CSS.
+2. Page breaks move content that would be cut to the next page. Everything below moves along. The rules are in D-026.
+3. The result is painted on as many pages as it needs.
+4. The number of pages is now known, so headers, footers and the watermark are laid out for each page.
 
-- Paragraphs split between lines.
-- Tables split between rows and repeat their header row.
-- Images and icons never split.
-- A component can ask to stay whole or to start on a new page.
+Tables will repeat their header row on each page. Images and icons will never split.
 
-Headers, footers, watermarks and page numbers are placed on each page after splitting. The total page count is known by then, so "Page 2 of 9" is correct.
+## Stacking order
 
-## Layers
-
-A layer is a named group with a position in the stacking order. Within a layer, later components draw over earlier ones. The watermark sits below all layers. Layers are always visible. See D-014.
+From bottom to top: page background, watermark, header and footer, layers by their order. The content of a section is the layer with order 0. Layers are always visible. See D-014 and D-027.
 
 ## Accessibility
 

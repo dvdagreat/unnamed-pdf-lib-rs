@@ -48,10 +48,10 @@ Times are IST. Unit and integration tests are part of each feature and not liste
 | T-019 | Flex layout | Done | 2026-12-27 17:06 | 2026-12-27 18:31 | 2026-12-27 18:31 |
 | T-020 | Relative and absolute positions | Done | 2026-12-27 17:06 | 2026-12-27 18:31 | 2026-12-27 18:31 |
 | T-021 | Page breaks | Done | 2026-12-27 17:06 | 2026-12-27 18:31 | 2026-12-27 18:31 |
-| T-022 | Headers and footers | To do | 2026-12-27 17:06 |  |  |
-| T-023 | Page numbers | To do | 2026-12-27 17:06 |  |  |
-| T-024 | Watermark | To do | 2026-12-27 17:06 |  |  |
-| T-025 | Layers | To do | 2026-12-27 17:06 |  |  |
+| T-022 | Headers and footers | Done | 2026-12-27 17:06 | 2026-12-27 18:36 | 2026-12-27 18:36 |
+| T-023 | Page numbers | Done | 2026-12-27 17:06 | 2026-12-27 18:36 | 2026-12-27 18:36 |
+| T-024 | Watermark | Done | 2026-12-27 17:06 | 2026-12-27 18:36 | 2026-12-27 18:36 |
+| T-025 | Layers | Done | 2026-12-27 17:06 | 2026-12-27 18:36 | 2026-12-27 18:36 |
 | T-052 | Opacity for a whole component | To do | 2026-12-27 17:36 |  |  |
 
 ## Components

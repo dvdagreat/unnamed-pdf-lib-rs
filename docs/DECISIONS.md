@@ -194,8 +194,40 @@ Limit, 2026-12-27 18:09
 
 Content that is taller than the page runs off the bottom. Page breaks are T-021.
 
+Resolved, 2026-12-27 18:36. See D-026.
+
 ## D-024: Tests read PDFs with lopdf
 
 Decision, 2026-12-27 18:24
 
 lopdf is used only by our tests, to open the finished PDF and check what is inside. It has its own PDF reader and does not build on another PDF library. It is a development dependency, so users of this library never compile it. The library writes PDFs with pdf-writer alone, as set in D-001.
+
+## D-025: Headers and footers sit in the page margin
+
+Decision, 2026-12-27 18:36
+
+They are centered between the edge of the page and the content. If one is taller than its margin, the margin grows, so it never covers the content.
+
+## D-026: How content breaks over pages
+
+Decision, 2026-12-27 18:36
+
+- Text breaks between lines. A single line of a paragraph is never left alone at the end or start of a page.
+- Boxes with content continue on the next page, and their border stays open there. Boxes without content stay in one piece.
+- Columns of a row break independently.
+- Headings stay with the start of what follows them.
+- Any component can start a new page, stay in one piece or stay with the next one.
+
+Browsers follow the same rules when printing, except that they cut empty boxes.
+
+## D-027: Each layer has its own flow
+
+Decision, 2026-12-27 18:36
+
+A layer starts at the top of the first page of its section and does not push other layers. The content of the section has order 0. Higher orders cover it and lower ones lie below it.
+
+## D-028: Page numbers work only in repeated components
+
+Decision, 2026-12-27 18:36
+
+The number of pages is known only after the content is laid out. A page number inside the content could change that layout again, so it is an error there.
