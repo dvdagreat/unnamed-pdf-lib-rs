@@ -43,3 +43,33 @@ page 1, content 10.00 10.00 200.00 x 240.00
   box 10.00 180.24 21.65 x 17.00 border 1.00 #dc2626ff
   text 11.00 194.88 width 19.65 size 10 #000000ff "Low"
   text 34.65 194.88 width 37.23 size 16 #000000ff "Base"
+page 2, content 10.00 10.00 200.00 x 180.00
+  text 10.00 18.88 width 31.46 size 10 #000000ff "Mixed "
+  text 41.46 18.88 width 26.23 size 10 #000000ff "עברית"
+  text 67.69 18.88 width 2.70 size 10 #000000ff " "
+  text 70.39 18.88 width 20.46 size 10 #000000ff "and "
+  text 90.84 18.88 width 27.59 size 10 #000000ff "other "
+  text 118.43 18.88 width 22.27 size 10 #000000ff "שלום"
+  text 140.70 18.88 width 2.70 size 10 #000000ff " "
+  text 143.40 18.88 width 29.00 size 10 #000000ff "words"
+  text 172.40 18.88 width 20.67 size 10 #000000ff " end"
+  line 10.00 20.58 80.84 x 0.68 #000000ff
+  line 90.84 20.58 81.56 x 0.68 #000000ff
+  line 172.40 20.58 20.67 x 0.68 #000000ff
+  link 90.84 10.00 81.56 x 10.24 to https://example.com
+  text 10.00 29.12 width 45.97 size 10 #000000ff "שלום עולם"
+  text 10.00 39.12 width 90.00 size 10 #000000ff "שלום עולם זה משפט"
+  text 7.30 39.12 width 2.70 size 10 #000000ff " "
+  text 16.82 49.12 width 83.18 size 10 #000000ff "ארוך יותר עם מילים"
+  text 10.00 58.88 width 22.64 size 10 #000000ff "Two "
+  text 32.64 58.88 width 25.48 size 10 #000000ff "same"
+  text 58.12 58.88 width 16.24 size 10 #000000ff "link"
+  text 74.37 58.88 width 23.50 size 10 #000000ff " gap "
+  text 97.86 58.88 width 16.24 size 10 #000000ff "link"
+  line 32.64 60.58 25.48 x 0.68 #000000ff
+  link 58.12 50.24 16.24 x 10.00 to https://example.com
+  link 97.86 50.24 16.24 x 10.00 to https://example.com
+  text 10.00 69.93 width 50.35 size 10 #000000ff "Wide table"
+  image 10.00 72.34 60.00 x 40.00
+problem: `table`: the content is 20.0 pt wider than its box
+problem: `picture`: the content is 10.0 pt wider than its box

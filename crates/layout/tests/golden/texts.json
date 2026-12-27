@@ -87,6 +87,67 @@
           ]
         }
       ]
+    },
+    {
+      "page": { "size": { "width": 220, "height": 200 }, "margin": 10 },
+      "children": [
+        {
+          "type": "paragraph",
+          "text": [
+            { "text": "Mixed עברית and " },
+            { "text": "other שלום words", "link": "https://example.com" },
+            { "text": " end" }
+          ],
+          "style": { "underline": true, "lineHeight": 1 }
+        },
+        {
+          "type": "paragraph",
+          "text": "שלום עולם",
+          "style": { "textAlign": "end", "width": 90, "lineHeight": 1 }
+        },
+        {
+          "type": "paragraph",
+          "text": "שלום עולם זה משפט ארוך יותר עם מילים",
+          "style": { "textAlign": "justify", "width": 90, "lineHeight": 1 }
+        },
+        {
+          "type": "paragraph",
+          "text": [
+            { "text": "Two " },
+            { "text": "same", "style": { "underline": true } },
+            { "text": "link", "link": "https://example.com" },
+            { "text": " gap " },
+            { "text": "link", "link": "https://example.com" }
+          ],
+          "style": { "lineHeight": 1 }
+        },
+        {
+          "type": "container",
+          "id": "table",
+          "style": { "width": 50 },
+          "children": [
+            {
+              "type": "table",
+              "cellPadding": 0,
+              "columns": [70],
+              "rows": [["Wide table"]]
+            }
+          ]
+        },
+        {
+          "type": "container",
+          "id": "picture",
+          "style": { "width": 50 },
+          "children": [
+            {
+              "type": "image",
+              "name": "photo",
+              "decorative": true,
+              "style": { "width": 60, "maxWidth": "auto" }
+            }
+          ]
+        }
+      ]
     }
   ]
 }

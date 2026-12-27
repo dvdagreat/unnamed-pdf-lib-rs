@@ -108,6 +108,23 @@
               }
             ]
           ]
+        },
+        {
+          "type": "table",
+          "cellPadding": 0,
+          "columns": [40, 40],
+          "rows": [
+            [
+              {
+                "children": [
+                  { "type": "paragraph", "text": "Bold cell", "style": { "width": 60, "lineHeight": 1 } }
+                ],
+                "id": "outer",
+                "style": { "padding": 2 }
+              },
+              "x"
+            ]
+          ]
         }
       ]
     }
