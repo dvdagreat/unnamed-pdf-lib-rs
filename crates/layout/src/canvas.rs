@@ -149,7 +149,6 @@ impl<'l> Canvas<'l> {
         let frame = TableFrame {
             x: table.x,
             top,
-            width: table.width,
             lines: table.lines,
         };
         let copies: Vec<Vec<TableRow>> = table
@@ -171,8 +170,10 @@ impl<'l> Canvas<'l> {
     ) -> Result<(), LayoutError> {
         for row in rows {
             if let Some(color) = row.background.and_then(Color::if_visible) {
-                let rect = self.on_canvas(table.x, row.top, table.width, row.height);
-                self.paint_box(&filled(rect, color))?;
+                for rect in areas_of_cells(&row.cells) {
+                    let rect = self.on_canvas(rect.x, rect.y, rect.width, rect.height);
+                    self.paint_box(&filled(rect, color))?;
+                }
             }
             let lines: Vec<PaintedBox> = table
                 .lines
@@ -270,9 +271,12 @@ impl<'l> Canvas<'l> {
         Ok(())
     }
 
-    /// Edges that lie on other pages move just out of sight, so that borders and
+    /// Edges that lie on other pages move out of sight, so that borders and
     /// corners stay open where the box continues.
     fn part_on_page(&self, painted: &PaintedBox, page: usize, is_whole: bool) -> PaintedBox {
+        // A border right at the end of the page would shine through a little.
+        const SPARE: f32 = 1.0;
+
         let y = self.local_y(painted.rect.y, page);
         if is_whole {
             return PaintedBox {
@@ -282,7 +286,7 @@ impl<'l> Canvas<'l> {
         }
 
         let border = painted.border.map_or(0.0, |border| border.width);
-        let hidden = border + painted.radii.largest();
+        let hidden = border + painted.radii.largest() + SPARE;
         let page_top = self.content.y;
         let page_bottom = self.content.bottom();
         let top = y.max(page_top - hidden);
@@ -356,11 +360,29 @@ impl<'l> Canvas<'l> {
 struct TableFrame {
     x: f32,
     top: f32,
-    width: f32,
     lines: Option<TableLines>,
 }
 
 /// Header rows for another page. Screen readers read only the original.
+/// The areas behind the cells of a row. Neighbors of the same height share one.
+/// A cell that reaches into other rows has an area of its own.
+fn areas_of_cells(cells: &[Block<'_>]) -> Vec<Rect> {
+    let mut areas: Vec<Rect> = Vec::new();
+    for cell in cells {
+        let area = Rect {
+            x: cell.x,
+            y: cell.y,
+            width: cell.width,
+            height: cell.height,
+        };
+        match areas.last_mut() {
+            Some(last) if last.is_beside(area) => last.width = area.right() - last.x,
+            _ => areas.push(area),
+        }
+    }
+    areas
+}
+
 fn copy_rows<'a>(rows: &[TableRow<'a>], shift: f32) -> Vec<TableRow<'a>> {
     let mut copy = rows.to_vec();
     for row in &mut copy {

@@ -35,6 +35,19 @@ impl Rect {
         self.y + self.height
     }
 
+    /// Whether `next` continues this rectangle to the right.
+    pub(crate) fn is_beside(self, next: Self) -> bool {
+        const TOLERANCE: f32 = 0.01;
+        let differences = [
+            self.right() - next.x,
+            self.y - next.y,
+            self.height - next.height,
+        ];
+        differences
+            .iter()
+            .all(|difference| difference.abs() < TOLERANCE)
+    }
+
     /// The part that is left inside the edges. Width and height can become negative.
     #[must_use]
     pub fn inset(self, edges: Edges) -> Self {

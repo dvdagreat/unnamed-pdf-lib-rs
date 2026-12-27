@@ -187,15 +187,33 @@ fn stretch_to(blocks: &mut [Block<'_>], order: &[usize], old_bottom: f32, new_bo
     }
 }
 
+/// Whether the block or the first one in it starts a new page.
+fn starts_page(block: &Block<'_>) -> bool {
+    block.style.breaks.before
+        || match &block.content {
+            BlockContent::Children(children) => {
+                let first = in_flow_order(children).first().copied();
+                first.is_some_and(|first| starts_page(&children[first]))
+            }
+            _ => false,
+        }
+}
+
 /// Moves a block to `y` and splits its content.
 fn place(block: &mut Block<'_>, y: f32, pages: Pages) {
     let breaks = block.style.breaks;
     let mut target = y;
-    if breaks.before && !pages.is_top(y) {
+    if starts_page(block) && !pages.is_top(y) {
         target = pages.next_top(y);
     }
 
     let shift = target - block.y;
+    let pages = if pages.is_top(target) {
+        let start = first_top(std::slice::from_ref(block)) + shift;
+        Pages { start, ..pages }
+    } else {
+        pages
+    };
     let stays_whole = breaks.keep_together && pages.can_hold(block.height);
     let growth = match &mut block.content {
         content if stays_whole => {
@@ -414,7 +432,7 @@ fn height_with_next(
     let partner = last_kept_together(blocks, order, position);
     let alone = starts[position];
     let next = &blocks[order[partner]];
-    if next.style.breaks.before {
+    if starts_page(next) {
         return alone;
     }
     let together = next.y - blocks[order[position]].y + starts[partner];
@@ -507,8 +525,12 @@ fn move_absolute_blocks(blocks: &mut [Block<'_>], positioned: Movement) {
         let mut moved = 0.0;
         if block.is_out_of_flow() {
             let inset = block.style.inset;
-            let hangs_from_bottom = inset.top == Dimension::Auto && inset.bottom != Dimension::Auto;
-            let shift = if hangs_from_bottom {
+            let has_bottom = inset.bottom != Dimension::Auto;
+            let has_top = inset.top != Dimension::Auto;
+            if has_top && has_bottom && block.style.height == Dimension::Auto {
+                block.height += positioned.bottom - positioned.top;
+            }
+            let shift = if has_bottom && !has_top {
                 positioned.bottom
             } else {
                 positioned.top
