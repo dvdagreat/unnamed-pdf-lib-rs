@@ -2,13 +2,13 @@ use std::ops::RangeInclusive;
 
 use document::{Color, Component, PageSize, Section, pt};
 
-use crate::canvas::{Canvas, TextIds};
+use crate::canvas::Canvas;
 use crate::fragment::{Pages, split_over_pages};
 use crate::geometry::require_valid_edges;
 use crate::problem::{ProblemKind, Problems};
 use crate::repeat::repeated_height;
 use crate::text_block::TextContext;
-use crate::tree::{Block, BlockContent, Room, measure};
+use crate::tree::{Block, Findings, Room, measure};
 use crate::{LayoutError, PaintItem, Rect, Size};
 
 /// Page sides allowed by PDF/A-2, in points.
@@ -47,10 +47,9 @@ pub(crate) struct PageFrame {
 pub(crate) fn layout_section<'a>(
     section: &'a Section,
     context: TextContext<'a>,
-    text_ids: &mut TextIds,
-    problems: &mut Problems,
+    findings: &mut Findings<'_>,
 ) -> Result<SectionPages<'a>, LayoutError> {
-    let frame = page_frame(section, context, problems)?;
+    let frame = page_frame(section, context, findings)?;
     let mut layers: Vec<(i32, &[Component])> = vec![(0, &section.children)];
     layers.extend(
         section
@@ -62,7 +61,7 @@ pub(crate) fn layout_section<'a>(
 
     let mut pages: Vec<Vec<PaintItem>> = vec![Vec::new()];
     for (_, components) in layers {
-        let layer = layout_flow(components, &frame, context, text_ids, problems)?;
+        let layer = layout_flow(components, &frame, context, findings)?;
         if layer.len() > pages.len() {
             pages.resize_with(layer.len(), Vec::new);
         }
@@ -84,23 +83,22 @@ fn layout_flow(
     components: &[Component],
     frame: &PageFrame,
     context: TextContext<'_>,
-    text_ids: &mut TextIds,
-    problems: &mut Problems,
+    findings: &mut Findings<'_>,
 ) -> Result<Vec<Vec<PaintItem>>, LayoutError> {
     let content = frame.content;
     let room = Room {
         width: content.width,
         height: Some(content.height),
     };
-    let mut blocks = measure(components, room, context, problems)?.blocks;
+    let mut blocks = measure(components, room, context, findings)?.blocks;
     let pages = Pages {
         height: content.height,
     };
     split_over_pages(&mut blocks, pages);
     let room_below = frame.size.height - content.bottom();
-    report_past_page_end(&blocks, pages, room_below, problems);
-    let mut canvas = Canvas::new(content, text_ids);
-    canvas.paint(blocks)?;
+    report_past_page_end(&blocks, pages, room_below, findings.problems);
+    let mut canvas = Canvas::new(content);
+    canvas.paint(&blocks)?;
     Ok(canvas.into_pages())
 }
 
@@ -119,8 +117,8 @@ fn report_past_page_end(
                 problems.add(block.element, ProblemKind::PastPageEnd { excess });
             }
         }
-        if let BlockContent::Children(children) = &block.content {
-            report_past_page_end(children, pages, room_below, problems);
+        for group in block.content.groups() {
+            report_past_page_end(group, pages, room_below, problems);
         }
     }
 }
@@ -128,7 +126,7 @@ fn report_past_page_end(
 fn page_frame(
     section: &Section,
     context: TextContext<'_>,
-    problems: &mut Problems,
+    findings: &mut Findings<'_>,
 ) -> Result<PageFrame, LayoutError> {
     let style = &section.page;
     let size = page_size(style.size)?;
@@ -145,7 +143,7 @@ fn page_frame(
 
     for (component, is_header) in [(&section.header, true), (&section.footer, false)] {
         let Some(component) = component else { continue };
-        let height = pt(repeated_height(component, width, context, problems)?);
+        let height = pt(repeated_height(component, width, context, findings)?);
         let mut grown = margin;
         let side = if is_header {
             &mut grown.top
@@ -160,7 +158,7 @@ fn page_frame(
             (margin, content) = (grown, smaller);
         } else {
             let element = component.box_style().id.as_deref();
-            problems.add(element, ProblemKind::CoversContent);
+            findings.problems.add(element, ProblemKind::CoversContent);
         }
     }
     let (top, bottom) = (margin.top.points(), margin.bottom.points());

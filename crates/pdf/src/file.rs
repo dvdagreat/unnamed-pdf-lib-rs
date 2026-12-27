@@ -1,5 +1,5 @@
 use document::Metadata;
-use layout::Page;
+use layout::{Layout, Page};
 use pdf_writer::types::{OutputIntentSubtype, TabOrder};
 use pdf_writer::writers::Resources;
 use pdf_writer::{Filter, Finish, Name, Pdf, Rect, Ref, TextStr};
@@ -11,7 +11,7 @@ use crate::font::UsedFonts;
 use crate::marks::{self, MarkShapes};
 use crate::opacity::{self, OpacityStates};
 use crate::stream::{compress, compressed_stream};
-use crate::tags::Tags;
+use crate::tags::TagWriter;
 use crate::{Accessibility, WriteError, srgb, xmp};
 
 pub(crate) const PRODUCER: &str = "unnamed-pdf";
@@ -25,26 +25,27 @@ const TAG_TREE: Ref = Ref::new(6);
 const DOCUMENT_TAG: Ref = Ref::new(7);
 const FIRST_FREE: Ref = Ref::new(8);
 
-/// Writes pages as a PDF 1.7 file that follows PDF/A-2a.
+/// Writes a layout as a PDF 1.7 file that follows PDF/A-2a.
 ///
 /// The file also claims PDF/UA-1 when `accessibility` is complete.
 pub fn write(
-    pages: &[Page],
+    layout: &Layout,
     fonts: &Fonts,
     metadata: &Metadata,
     accessibility: Accessibility,
 ) -> Result<Vec<u8>, WriteError> {
     let mut pdf = Pdf::new();
-    let mut tags = Tags::default();
     let mut shared = SharedObjects {
         next: FIRST_FREE,
         opacity: OpacityStates::default(),
         fonts: UsedFonts::new(fonts),
         marks: MarkShapes::default(),
+        tags: TagWriter::new(&layout.tags),
     };
-    let page_ids = pages
+    let page_ids = layout
+        .pages
         .iter()
-        .map(|page| write_page(&mut pdf, page, &mut shared, &mut tags))
+        .map(|page| write_page(&mut pdf, page, &mut shared))
         .collect::<Result<Vec<Ref>, _>>()?;
 
     pdf.pages(PAGE_TREE)
@@ -53,7 +54,9 @@ pub fn write(
     shared.opacity.write(&mut pdf);
     shared.fonts.write(&mut pdf, &mut shared.next)?;
     shared.marks.write(&mut pdf, fonts)?;
-    tags.write(&mut pdf, TAG_TREE, DOCUMENT_TAG, &mut shared.next);
+    shared
+        .tags
+        .write(&mut pdf, TAG_TREE, DOCUMENT_TAG, &mut shared.next);
     write_info(&mut pdf, metadata);
     pdf.metadata(XMP, xmp::packet(metadata, accessibility).as_bytes());
     pdf.icc_profile(COLOR_PROFILE, &compress(&srgb::profile()))
@@ -72,21 +75,21 @@ pub(crate) struct SharedObjects<'a> {
     pub(crate) opacity: OpacityStates,
     pub(crate) fonts: UsedFonts<'a>,
     pub(crate) marks: MarkShapes,
+    pub(crate) tags: TagWriter<'a>,
 }
 
 fn write_page(
     pdf: &mut Pdf,
     page: &Page,
     shared: &mut SharedObjects<'_>,
-    tags: &mut Tags,
 ) -> Result<Ref, WriteError> {
     let page_id = shared.next.bump();
     let content_id = shared.next.bump();
 
-    let content = draw_page(page, shared)?;
+    let mut content = draw_page(page, shared)?;
     compressed_stream(pdf, content_id, &compress(&content.instructions));
-    let tag_list = (!content.texts.is_empty())
-        .then(|| tags.add_page(page_id, &content.texts, &mut shared.next));
+    let tags = std::mem::take(&mut content.tags);
+    let tag_list = (!tags.is_empty()).then(|| shared.tags.add_page(page_id, tags));
 
     let mut dictionary = pdf.page(page_id);
     dictionary

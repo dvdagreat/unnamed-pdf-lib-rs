@@ -83,7 +83,8 @@ pub enum TextAlign {
 pub struct TextBlock {
     pub spans: Vec<Span>,
     pub style: TextStyle,
-    pub align: TextAlign,
+    /// Without a value, the alignment comes from the surrounding component.
+    pub align: Option<TextAlign>,
     /// A multiple of the font size. Without it, the font decides.
     pub line_height: Option<f32>,
     pub box_style: BoxStyle,
@@ -98,7 +99,7 @@ macro_rules! text_block_methods {
         }
 
         pub fn align(mut self, align: TextAlign) -> Self {
-            self.content.align = align;
+            self.content.align = Some(align);
             self
         }
 

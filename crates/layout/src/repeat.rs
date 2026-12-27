@@ -2,11 +2,10 @@
 
 use document::{Align, Component, Container, Justify, SpanContent, TextBlock, Watermark, pt};
 
-use crate::canvas::{Canvas, TextIds};
+use crate::canvas::Canvas;
 use crate::page::{PageFrame, SectionPages};
-use crate::problem::Problems;
 use crate::text_block::{PageNumbers, TextContext};
-use crate::tree::{Room, measure};
+use crate::tree::{Findings, Room, measure};
 use crate::{LayoutError, PaintItem, Rect, RotatedItems};
 
 /// Page numbers of this length are assumed when measuring, before the real count is known.
@@ -19,7 +18,7 @@ pub(crate) fn repeated_height(
     component: &Component,
     width: f32,
     context: TextContext<'_>,
-    problems: &mut Problems,
+    findings: &mut Findings<'_>,
 ) -> Result<f32, LayoutError> {
     let room = Room {
         width,
@@ -29,7 +28,7 @@ pub(crate) fn repeated_height(
         repeated: Some(PLACEHOLDER),
         ..context
     };
-    Ok(measure(std::slice::from_ref(component), room, context, problems)?.height)
+    Ok(measure(std::slice::from_ref(component), room, context, findings)?.height)
 }
 
 /// The repeated components of one section, from bottom to top.
@@ -83,8 +82,7 @@ impl<'a> RepeatedItems<'a> {
     pub(crate) fn on_page(
         &mut self,
         numbers: PageNumbers,
-        text_ids: &mut TextIds,
-        problems: &mut Problems,
+        findings: &mut Findings<'_>,
     ) -> Result<Vec<PaintItem>, LayoutError> {
         let context = TextContext {
             repeated: Some(numbers),
@@ -96,7 +94,7 @@ impl<'a> RepeatedItems<'a> {
                 items.extend(drawn.iter().cloned());
                 continue;
             }
-            let drawn = part.content.draw(context, text_ids, problems)?;
+            let drawn = part.content.draw(context, findings)?;
             if part.is_constant {
                 part.drawn = Some(drawn.clone());
             }
@@ -139,8 +137,7 @@ impl RepeatedContent<'_> {
     fn draw(
         &self,
         context: TextContext<'_>,
-        text_ids: &mut TextIds,
-        problems: &mut Problems,
+        findings: &mut Findings<'_>,
     ) -> Result<Vec<PaintItem>, LayoutError> {
         match self {
             Self::Watermark {
@@ -153,9 +150,9 @@ impl RepeatedContent<'_> {
                     height: Some(area.height),
                 };
                 let blocks =
-                    measure(std::slice::from_ref(page.as_ref()), room, context, problems)?.blocks;
-                let mut canvas = Canvas::single(*area, text_ids);
-                canvas.paint(blocks)?;
+                    measure(std::slice::from_ref(page.as_ref()), room, context, findings)?.blocks;
+                let mut canvas = Canvas::single(*area);
+                canvas.paint(&blocks)?;
                 Ok(vec![PaintItem::Rotated(RotatedItems {
                     degrees: *degrees,
                     center_x: area.width / 2.0,
@@ -168,13 +165,13 @@ impl RepeatedContent<'_> {
                     width: area.width,
                     height: None,
                 };
-                let measured = measure(std::slice::from_ref(*component), room, context, problems)?;
+                let measured = measure(std::slice::from_ref(*component), room, context, findings)?;
                 let origin = Rect {
                     y: area.y + (area.height - measured.height) / 2.0,
                     ..*area
                 };
-                let mut canvas = Canvas::single(origin, text_ids);
-                canvas.paint(measured.blocks)?;
+                let mut canvas = Canvas::single(origin);
+                canvas.paint(&measured.blocks)?;
                 Ok(canvas.into_items())
             }
         }
@@ -191,5 +188,12 @@ fn has_page_number(component: &Component) -> bool {
         Component::Container(container) => container.children.iter().any(has_page_number),
         Component::Heading(heading) => in_text(&heading.content),
         Component::Paragraph(paragraph) => in_text(&paragraph.content),
+        Component::Table(table) => table
+            .header
+            .iter()
+            .chain(&table.rows)
+            .flat_map(|row| &row.cells)
+            .flat_map(|cell| &cell.content.children)
+            .any(has_page_number),
     }
 }

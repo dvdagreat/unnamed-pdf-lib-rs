@@ -3,10 +3,12 @@
 //! Content that would cross the end of a page moves down to the next one, and
 //! everything below it moves along.
 
+use std::ops::Range;
+
 use document::{Dimension, Position};
 use text::Line;
 
-use crate::tree::{Block, BlockContent, TextLines};
+use crate::tree::{Block, BlockContent, TableRow, TableRows, TextLines};
 
 /// Differences below this many points are rounding noise.
 const TOLERANCE: f32 = 0.01;
@@ -143,19 +145,16 @@ fn place(block: &mut Block<'_>, y: f32, pages: Pages) {
     let shift = target - block.y;
     let stays_whole = breaks.keep_together && block.height <= pages.height + TOLERANCE;
     let growth = match &mut block.content {
-        BlockContent::Children(children) if stays_whole => {
-            translate(children, shift);
+        content if stays_whole => {
+            translate_content(content, shift);
             0.0
         }
         BlockContent::Children(children) => {
             let movement = place_children(children, shift, pages);
             movement.bottom - movement.top
         }
-        BlockContent::Text(text) if stays_whole => {
-            translate_lines(text, shift);
-            0.0
-        }
         BlockContent::Text(text) => place_lines(text, shift, pages),
+        BlockContent::Table(table) => place_rows(table, shift, pages),
     };
     block.y += shift;
     block.height += growth.max(0.0);
@@ -164,11 +163,92 @@ fn place(block: &mut Block<'_>, y: f32, pages: Pages) {
 fn translate(blocks: &mut [Block<'_>], shift: f32) {
     for block in blocks.iter_mut().filter(|block| !block.is_out_of_flow()) {
         block.y += shift;
-        match &mut block.content {
-            BlockContent::Children(children) => translate(children, shift),
-            BlockContent::Text(text) => translate_lines(text, shift),
-        }
+        translate_content(&mut block.content, shift);
     }
+}
+
+pub(crate) fn translate_content(content: &mut BlockContent<'_>, shift: f32) {
+    match content {
+        BlockContent::Children(children) => translate(children, shift),
+        BlockContent::Text(text) => translate_lines(text, shift),
+        BlockContent::Table(table) => translate_rows(table, 0..table.rows.len(), shift),
+    }
+}
+
+fn translate_rows(table: &mut TableRows<'_>, rows: Range<usize>, shift: f32) {
+    for row in &mut table.rows[rows] {
+        row.top += shift;
+        translate(&mut row.cells, shift);
+    }
+}
+
+/// Places table rows and returns how much taller the table became.
+///
+/// Rows stay in one piece if they fit on a page. Each page starts with a copy
+/// of the header.
+fn place_rows(table: &mut TableRows<'_>, shift: f32, pages: Pages) -> f32 {
+    let header_height = table.header_height();
+    let repeats_header = table.header_count > 0 && header_height < pages.height / 2.0;
+    let old_bottom = table.rows.last().map_or(0.0, TableRow::bottom);
+    translate_rows(table, 0..table.header_count, shift);
+
+    let copy_height = if repeats_header { header_height } else { 0.0 };
+    let mut moved = shift;
+    let mut start = table.header_count;
+    // Where rows begin on the current page. A row there cannot move further up.
+    let mut page_start = f32::NEG_INFINITY;
+    while start < table.rows.len() {
+        let end = table.group_end(start);
+        let top = table.rows[start].top + moved;
+        let height = table.rows[end - 1].bottom() - table.rows[start].top;
+        let fits_on_a_page = height + copy_height <= pages.height + TOLERANCE;
+
+        let is_below_others = start > table.header_count && top > page_start + TOLERANCE;
+        let page_top = if is_below_others && pages.is_top(top) {
+            Some(top)
+        } else if top > page_start + TOLERANCE && fits_on_a_page && !pages.fits(top, height) {
+            Some(pages.next_top(top))
+        } else {
+            None
+        };
+        if let Some(page_top) = page_top {
+            if repeats_header {
+                table.header_copies.push(page_top);
+            }
+            page_start = page_top + copy_height;
+            moved = page_start - table.rows[start].top;
+        }
+        if fits_on_a_page {
+            translate_rows(table, start..end, moved);
+        } else {
+            moved += split_rows(table, start..end, moved, pages);
+        }
+        start = end;
+    }
+    table.rows.last().map_or(0.0, TableRow::bottom) - old_bottom - shift
+}
+
+/// Splits rows that are taller than a page and returns how much taller they became.
+fn split_rows(table: &mut TableRows<'_>, rows: Range<usize>, shift: f32, pages: Pages) -> f32 {
+    let rows = &mut table.rows[rows];
+    let counts: Vec<usize> = rows.iter().map(|row| row.cells.len()).collect();
+    let mut cells: Vec<Block> = rows
+        .iter_mut()
+        .flat_map(|row| std::mem::take(&mut row.cells))
+        .collect();
+    let movement = place_children(&mut cells, shift, pages);
+
+    let mut cells = cells.into_iter();
+    let mut end = f32::NEG_INFINITY;
+    for (row, count) in rows.iter_mut().zip(counts) {
+        row.cells = cells.by_ref().take(count).collect();
+        let tops = row.cells.iter().map(|cell| cell.y);
+        row.top = tops.fold(f32::INFINITY, f32::min).max(end);
+        let bottoms = row.cells.iter().map(Block::bottom);
+        end = bottoms.fold(row.top, f32::max);
+        row.height = end - row.top;
+    }
+    movement.bottom - movement.top
 }
 
 fn translate_lines(text: &mut TextLines<'_>, shift: f32) {
@@ -255,7 +335,21 @@ fn smallest_start(block: &Block<'_>) -> f32 {
         BlockContent::Text(text) if text.lines.is_empty() => block.height,
         BlockContent::Text(text) => text.tops[0] - block.y + first_lines_height(text),
         BlockContent::Children(children) => smallest_start_of_children(block, children),
+        BlockContent::Table(table) => smallest_start_of_rows(block, table),
     }
+}
+
+/// A header is never alone at the end of a page.
+fn smallest_start_of_rows(block: &Block<'_>, table: &TableRows<'_>) -> f32 {
+    let Some(first) = table.rows.first() else {
+        return block.height;
+    };
+    let last = if table.header_count < table.rows.len() {
+        table.group_end(table.header_count) - 1
+    } else {
+        table.rows.len() - 1
+    };
+    first.top - block.y + table.rows[last].bottom() - first.top
 }
 
 fn smallest_start_of_children(block: &Block<'_>, children: &[Block<'_>]) -> f32 {
@@ -288,10 +382,7 @@ fn move_absolute_blocks(blocks: &mut [Block<'_>], positioned: Movement) {
             };
             block.y += shift;
             moved = shift;
-            match &mut block.content {
-                BlockContent::Children(children) => translate(children, shift),
-                BlockContent::Text(text) => translate_lines(text, shift),
-            }
+            translate_content(&mut block.content, shift);
         }
         let inner = match block.style.position {
             Position::Static => positioned,
@@ -304,8 +395,8 @@ fn move_absolute_blocks(blocks: &mut [Block<'_>], positioned: Movement) {
                 bottom: moved,
             },
         };
-        if let BlockContent::Children(children) = &mut block.content {
-            move_absolute_blocks(children, inner);
+        for group in block.content.groups_mut() {
+            move_absolute_blocks(group, inner);
         }
     }
 }

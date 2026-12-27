@@ -3,6 +3,7 @@ use std::collections::BTreeSet;
 use document::{Color, Edges, pt};
 use layout::{
     Page, PaintItem, PaintedBorder, PaintedBox, PaintedRun, PaintedText, Radii, Rect, RotatedItems,
+    TagId,
 };
 use pdf_writer::types::ArtifactType;
 use pdf_writer::{Content, Name, Ref};
@@ -12,7 +13,6 @@ use crate::font::UNITS_PER_SIZE;
 use crate::glyphs::show_run;
 use crate::marks::{self, PlacedMark};
 use crate::path::add_rect;
-use crate::tags::{TextTag, struct_role};
 use crate::{WriteError, opacity};
 
 /// Decoration is marked as an artifact so that screen readers skip it.
@@ -24,8 +24,8 @@ pub(crate) struct PageContent {
     pub(crate) alphas: BTreeSet<u8>,
     pub(crate) fonts: BTreeSet<Ref>,
     pub(crate) marks: BTreeSet<Ref>,
-    /// The texts in the order they are drawn, which is how the page numbers them.
-    pub(crate) texts: Vec<TextTag>,
+    /// The tags in the order they are drawn, which is how the page numbers them.
+    pub(crate) tags: Vec<TagId>,
 }
 
 pub(crate) fn draw_page(
@@ -40,7 +40,7 @@ pub(crate) fn draw_page(
         alphas: BTreeSet::new(),
         fonts: BTreeSet::new(),
         marks: BTreeSet::new(),
-        texts: Vec::new(),
+        tags: Vec::new(),
     };
     if let Some(color) = page.background {
         painter.draw_background(Rect::covering(page.size), color);
@@ -53,7 +53,7 @@ pub(crate) fn draw_page(
         alphas: painter.alphas,
         fonts: painter.fonts,
         marks: painter.marks,
-        texts: painter.texts,
+        tags: painter.tags,
     })
 }
 
@@ -85,7 +85,7 @@ struct Painter {
     alphas: BTreeSet<u8>,
     fonts: BTreeSet<Ref>,
     marks: BTreeSet<Ref>,
-    texts: Vec<TextTag>,
+    tags: Vec<TagId>,
 }
 
 /// What the viewer goes back to after a temporary change.
@@ -183,7 +183,7 @@ impl Painter {
         painted: &PaintedText,
         shared: &mut SharedObjects<'_>,
     ) -> Result<(), WriteError> {
-        self.begin_tagged(painted);
+        self.begin_tagged(painted.tag, shared);
         let mut marks = Vec::new();
         self.content.begin_text();
         for run in &painted.runs {
@@ -239,8 +239,9 @@ impl Painter {
         }
     }
 
-    fn begin_tagged(&mut self, painted: &PaintedText) {
-        let Some(role) = struct_role(painted.role) else {
+    /// Content without a tag repeats on several pages, so screen readers skip it.
+    fn begin_tagged(&mut self, tag: Option<TagId>, shared: &SharedObjects<'_>) {
+        let Some(tag) = tag else {
             self.content
                 .begin_marked_content_with_properties(ARTIFACT)
                 .properties()
@@ -248,15 +249,12 @@ impl Painter {
                 .kind(ArtifactType::Pagination);
             return;
         };
-        let marker = i32::try_from(self.texts.len()).unwrap_or(i32::MAX);
+        let marker = i32::try_from(self.tags.len()).unwrap_or(i32::MAX);
         self.content
-            .begin_marked_content_with_properties(role.to_name())
+            .begin_marked_content_with_properties(shared.tags.role(tag).to_name())
             .properties()
             .identify(marker);
-        self.texts.push(TextTag {
-            text: painted.id,
-            role,
-        });
+        self.tags.push(tag);
     }
 
     fn fill_rect(&mut self, rect: Rect, radii: Radii, color: Color) {

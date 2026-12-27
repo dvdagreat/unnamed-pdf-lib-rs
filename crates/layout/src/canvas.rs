@@ -1,52 +1,47 @@
 //! Turns placed blocks into drawing instructions for each page.
 
-use document::{Border, BoxStyle, Color, Corners};
+use document::{Border, BoxStyle, Color, Corners, TableLines};
 
 use crate::fragment::Pages;
 use crate::paint::{PaintItem, PaintedBorder, PaintedBox, Radii};
 use crate::text_block::PlacedLine;
-use crate::tree::{Block, BlockContent, TextLines};
+use crate::tree::{Block, BlockContent, TableRow, TableRows, TextLines};
 use crate::{LayoutError, Rect};
 
 const PAGE_LIMIT: usize = 100_000;
 
-/// Numbers the texts of a document, so that parts of the same text can be linked.
-#[derive(Default)]
-pub(crate) struct TextIds(usize);
-
-impl TextIds {
-    fn next(&mut self) -> usize {
-        self.0 += 1;
-        self.0
-    }
-}
-
 /// Pages that grow in number as blocks are painted on them.
-pub(crate) struct Canvas<'a> {
+pub(crate) struct Canvas {
     pages: Pages,
     /// Where the content starts on each page.
     content: Rect,
     items: Vec<Vec<PaintItem>>,
-    text_ids: &'a mut TextIds,
 }
 
-impl<'a> Canvas<'a> {
-    pub(crate) fn new(content: Rect, text_ids: &'a mut TextIds) -> Self {
+/// How to paint blocks that may appear more than once.
+#[derive(Clone, Copy, Default)]
+struct Copying {
+    shift: f32,
+    /// Screen readers read only the original.
+    is_copy: bool,
+}
+
+impl Canvas {
+    pub(crate) fn new(content: Rect) -> Self {
         Self {
             pages: Pages {
                 height: content.height,
             },
             content,
             items: vec![Vec::new()],
-            text_ids,
         }
     }
 
     /// A canvas for components that do not continue on other pages.
-    pub(crate) fn single(origin: Rect, text_ids: &'a mut TextIds) -> Self {
+    pub(crate) fn single(origin: Rect) -> Self {
         Self {
             pages: Pages { height: f32::MAX },
-            ..Self::new(origin, text_ids)
+            ..Self::new(origin)
         }
     }
 
@@ -58,12 +53,95 @@ impl<'a> Canvas<'a> {
         self.items
     }
 
-    pub(crate) fn paint(&mut self, blocks: Vec<Block<'_>>) -> Result<(), LayoutError> {
+    pub(crate) fn paint(&mut self, blocks: &[Block<'_>]) -> Result<(), LayoutError> {
+        self.paint_blocks(blocks, Copying::default())
+    }
+
+    fn paint_blocks(&mut self, blocks: &[Block<'_>], copying: Copying) -> Result<(), LayoutError> {
         for block in blocks {
-            self.paint_box(&block)?;
-            match block.content {
-                BlockContent::Children(children) => self.paint(children)?,
-                BlockContent::Text(text) => self.paint_text(*text)?,
+            let rect = self.on_canvas(block.x, block.y + copying.shift, block.width, block.height);
+            if let Some(painted) = visible_box(block.style, rect) {
+                self.paint_box(&painted)?;
+            }
+            match &block.content {
+                BlockContent::Children(children) => self.paint_blocks(children, copying)?,
+                BlockContent::Text(text) => self.paint_text(text, copying)?,
+                BlockContent::Table(table) => self.paint_table(table, copying)?,
+            }
+        }
+        Ok(())
+    }
+
+    /// `x` becomes a position on the page. `y` stays on the endless page.
+    fn on_canvas(&self, x: f32, y: f32, width: f32, height: f32) -> Rect {
+        Rect {
+            x: x + self.content.x,
+            y,
+            width,
+            height,
+        }
+    }
+
+    fn paint_table(&mut self, table: &TableRows<'_>, copying: Copying) -> Result<(), LayoutError> {
+        let (header, body) = table.rows.split_at(table.header_count);
+        let Some(first) = table.rows.first() else {
+            return Ok(());
+        };
+        self.paint_rows(table, header, copying)?;
+        for top in &table.header_copies {
+            let copy = Copying {
+                shift: top - first.top + copying.shift,
+                is_copy: true,
+            };
+            self.paint_rows(table, header, copy)?;
+        }
+        self.paint_rows(table, body, copying)
+    }
+
+    fn paint_rows(
+        &mut self,
+        table: &TableRows<'_>,
+        rows: &[TableRow<'_>],
+        copying: Copying,
+    ) -> Result<(), LayoutError> {
+        for row in rows {
+            if let Some(color) = row.background.and_then(Color::if_visible) {
+                let rect =
+                    self.on_canvas(table.x, row.top + copying.shift, table.width, row.height);
+                self.paint_box(&filled(rect, color))?;
+            }
+            self.paint_blocks(&row.cells, copying)?;
+            if let Some(lines) = &table.lines {
+                self.paint_cell_lines(table, row, lines, copying)?;
+            }
+        }
+        Ok(())
+    }
+
+    /// Draws the lines above and to the left of each cell, except at the edges of the table.
+    fn paint_cell_lines(
+        &mut self,
+        table: &TableRows<'_>,
+        row: &TableRow<'_>,
+        lines: &TableLines,
+        copying: Copying,
+    ) -> Result<(), LayoutError> {
+        const TOLERANCE: f32 = 0.01;
+
+        let width = lines.width.points();
+        let Some(color) = lines.color.if_visible().filter(|_| width > 0.0) else {
+            return Ok(());
+        };
+        let table_top = table.rows.first().map_or(0.0, |first| first.top);
+        for cell in &row.cells {
+            let top = cell.y + copying.shift;
+            if lines.between_rows && cell.y > table_top + TOLERANCE {
+                let line = self.on_canvas(cell.x, top - width / 2.0, cell.width, width);
+                self.paint_box(&filled(line, color))?;
+            }
+            if lines.between_columns && cell.x > table.x + TOLERANCE {
+                let line = self.on_canvas(cell.x - width / 2.0, top, width, cell.height);
+                self.paint_box(&filled(line, color))?;
             }
         }
         Ok(())
@@ -85,20 +163,14 @@ impl<'a> Canvas<'a> {
         y - self.pages.top_of(page) + self.content.y
     }
 
-    fn paint_box(&mut self, block: &Block<'_>) -> Result<(), LayoutError> {
-        let rect = Rect {
-            x: block.x + self.content.x,
-            y: block.y,
-            width: block.width,
-            height: block.height,
-        };
-        let Some(painted) = visible_box(block.style, rect) else {
-            return Ok(());
-        };
-        let first = self.pages.index_at(rect.y);
-        let last = self.pages.last_index_before(rect.bottom()).max(first);
+    fn paint_box(&mut self, painted: &PaintedBox) -> Result<(), LayoutError> {
+        let first = self.pages.index_at(painted.rect.y);
+        let last = self
+            .pages
+            .last_index_before(painted.rect.bottom())
+            .max(first);
         for page in first..=last {
-            let part = self.part_on_page(&painted, page, first == last);
+            let part = self.part_on_page(painted, page, first == last);
             self.add(page, PaintItem::Box(part))?;
         }
         Ok(())
@@ -137,9 +209,12 @@ impl<'a> Canvas<'a> {
         }
     }
 
-    fn paint_text(&mut self, text: TextLines<'_>) -> Result<(), LayoutError> {
-        let id = self.text_ids.next();
-        let mut lines = text.lines.into_iter().zip(text.tops).peekable();
+    fn paint_text(&mut self, text: &TextLines<'_>, copying: Copying) -> Result<(), LayoutError> {
+        let mut lines = text
+            .lines
+            .iter()
+            .zip(text.tops.iter().map(|top| top + copying.shift))
+            .peekable();
         while let Some(&(_, top)) = lines.peek() {
             let page = self.pages.index_at(top);
             let mut on_page = Vec::new();
@@ -147,17 +222,30 @@ impl<'a> Canvas<'a> {
                 lines.next_if(|&(_, top)| self.pages.index_at(top) == page)
             {
                 on_page.push(PlacedLine {
-                    line,
+                    line: line.clone(),
                     x: text.x + self.content.x,
                     top: self.local_y(top, page),
                 });
             }
-            let painted = text.text.paint(id, on_page, text.width);
+            let mut painted = text.text.paint(on_page, text.width);
+            if copying.is_copy {
+                painted.tag = None;
+            }
             if !painted.runs.is_empty() {
                 self.add(page, PaintItem::Text(painted))?;
             }
         }
         Ok(())
+    }
+}
+
+fn filled(rect: Rect, color: Color) -> PaintedBox {
+    PaintedBox {
+        rect,
+        visible: None,
+        radii: Radii::default(),
+        background: Some(color),
+        border: None,
     }
 }
 

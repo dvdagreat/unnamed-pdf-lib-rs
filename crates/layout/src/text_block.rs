@@ -10,7 +10,8 @@ use text::{
 };
 
 use crate::geometry::require_valid;
-use crate::paint::{PaintedLine, PaintedRun, PaintedText, TextRole};
+use crate::paint::{PaintedLine, PaintedRun, PaintedText};
+use crate::tags::TagId;
 use crate::{LayoutError, Rect};
 
 /// The size of 16 CSS pixels.
@@ -26,6 +27,13 @@ pub(crate) struct TextContext<'a> {
     pub(crate) repeated: Option<PageNumbers>,
 }
 
+/// What text takes over from the components around it.
+#[derive(Clone, Copy)]
+pub(crate) struct Inherited<'s> {
+    pub(crate) style: &'s TextStyle,
+    pub(crate) align: TextAlign,
+}
+
 #[derive(Clone, Copy)]
 pub(crate) struct PageNumbers {
     pub(crate) current: usize,
@@ -37,7 +45,7 @@ pub(crate) struct PreparedText<'a> {
     shaped: ShapedText<'a>,
     spans: Vec<SpanPaint>,
     align: TextAlign,
-    role: TextRole,
+    tag: Option<TagId>,
     /// The latest result, because the layout engine asks for the same width repeatedly.
     measured: Option<Measured>,
 }
@@ -63,7 +71,8 @@ struct SpanPaint {
     strikethrough: bool,
 }
 
-pub(crate) struct TextSize {
+/// The size of content that is measured by itself.
+pub(crate) struct ContentSize {
     pub(crate) width: f32,
     pub(crate) height: f32,
     pub(crate) first_baseline: Option<f32>,
@@ -82,32 +91,37 @@ pub(crate) enum WidthLimit {
 impl<'a> PreparedText<'a> {
     pub(crate) fn paragraph(
         block: &TextBlock,
+        inherited: Inherited<'_>,
         context: TextContext<'a>,
+        tag: Option<TagId>,
     ) -> Result<Self, LayoutError> {
-        let style = block.style.clone().or(context.style);
-        Self::new(block, &style, TextRole::Paragraph, context)
+        let style = block.style.clone().or(inherited.style);
+        Self::new(block, &style, inherited.align, context, tag)
     }
 
     pub(crate) fn heading(
         block: &TextBlock,
         level: HeadingLevel,
+        inherited: Inherited<'_>,
         context: TextContext<'a>,
+        tag: Option<TagId>,
     ) -> Result<Self, LayoutError> {
-        let base_size = context.style.size.unwrap_or(DEFAULT_SIZE);
+        let base_size = inherited.style.size.unwrap_or(DEFAULT_SIZE);
         let heading_style = TextStyle {
             size: Some(base_size * heading_scale(level)),
             bold: Some(true),
             ..TextStyle::default()
         };
-        let style = block.style.clone().or(&heading_style).or(context.style);
-        Self::new(block, &style, TextRole::Heading(level), context)
+        let style = block.style.clone().or(&heading_style).or(inherited.style);
+        Self::new(block, &style, inherited.align, context, tag)
     }
 
     fn new(
         block: &TextBlock,
         style: &TextStyle,
-        role: TextRole,
+        align: TextAlign,
         context: TextContext<'a>,
+        tag: Option<TagId>,
     ) -> Result<Self, LayoutError> {
         if let Some(factor) = block.line_height {
             require_valid("line height", pt(factor))?;
@@ -139,12 +153,8 @@ impl<'a> PreparedText<'a> {
             fonts: context.fonts,
             shaped: ShapedText::new(&spans, context.fonts, options)?,
             spans: styles.iter().map(span_paint).collect(),
-            align: block.align,
-            role: if context.repeated.is_some() {
-                TextRole::Decoration
-            } else {
-                role
-            },
+            align: block.align.unwrap_or(align),
+            tag,
             measured: None,
         })
     }
@@ -153,14 +163,14 @@ impl<'a> PreparedText<'a> {
         self.shaped.problems()
     }
 
-    pub(crate) fn measure(&mut self, limit: WidthLimit) -> Result<TextSize, TextError> {
+    pub(crate) fn measure(&mut self, limit: WidthLimit) -> Result<ContentSize, TextError> {
         let max_width = match limit {
             WidthLimit::Exact(width) => width,
             WidthLimit::Narrowest => self.shaped.min_width(),
             WidthLimit::Unlimited => f32::INFINITY,
         };
         let lines = self.lines(max_width)?;
-        Ok(TextSize {
+        Ok(ContentSize {
             width: lines.iter().map(|line| line.width).fold(0.0, f32::max),
             height: lines.iter().map(Line::height).sum(),
             first_baseline: lines.first().map(|line| line.above),
@@ -194,7 +204,7 @@ impl<'a> PreparedText<'a> {
     }
 
     /// Paints lines that belong to the same page.
-    pub(crate) fn paint(&self, id: usize, lines: Vec<PlacedLine>, width: f32) -> PaintedText {
+    pub(crate) fn paint(&self, lines: Vec<PlacedLine>, width: f32) -> PaintedText {
         let mut runs = Vec::new();
         let mut decorations = Vec::new();
         for PlacedLine { mut line, x, top } in lines {
@@ -208,8 +218,7 @@ impl<'a> PreparedText<'a> {
             );
         }
         PaintedText {
-            id,
-            role: self.role,
+            tag: self.tag,
             text: self.shaped.text().into(),
             runs,
             decorations,

@@ -1,5 +1,5 @@
 use crate::box_style::box_style_methods;
-use crate::{BoxStyle, Component, Length};
+use crate::{BoxStyle, Component, Length, TextAlign, TextStyle};
 
 /// A box that can hold other components.
 ///
@@ -13,6 +13,10 @@ pub struct Container {
     pub direction: Option<FlexDirection>,
     /// Has an effect only when there is a direction.
     pub flex: FlexStyle,
+    /// The style of text inside that does not set its own.
+    pub text_style: TextStyle,
+    /// The alignment of text inside that does not set its own.
+    pub text_align: Option<TextAlign>,
     pub children: Vec<Component>,
 }
 
@@ -105,6 +109,18 @@ impl Container {
     pub const fn gap(mut self, gap: Length) -> Self {
         self.flex.row_gap = gap;
         self.flex.column_gap = gap;
+        self
+    }
+
+    /// Sets the style of text inside that does not set its own.
+    pub fn text_style(mut self, style: TextStyle) -> Self {
+        self.text_style = style;
+        self
+    }
+
+    /// Sets the alignment of text inside that does not set its own.
+    pub const fn text_align(mut self, align: TextAlign) -> Self {
+        self.text_align = Some(align);
         self
     }
 

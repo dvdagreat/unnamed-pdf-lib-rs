@@ -1,5 +1,6 @@
 //! Places the components of a document on pages.
 
+mod builder;
 mod canvas;
 mod error;
 mod fragment;
@@ -9,31 +10,34 @@ mod paint;
 mod problem;
 mod repeat;
 mod style;
+mod table;
+mod tags;
 mod text_block;
 mod tree;
 
 use document::Document;
 use text::Fonts;
 
-use canvas::TextIds;
 use page::layout_section;
 use problem::Problems;
 use repeat::RepeatedItems;
 use text_block::{PageNumbers, TextContext};
+use tree::Findings;
 
 pub use error::LayoutError;
 pub use geometry::{Rect, Size};
 pub use page::Page;
 pub use paint::{
-    PaintItem, PaintedBorder, PaintedBox, PaintedLine, PaintedRun, PaintedText, Radii,
-    RotatedItems, TextRole,
+    PaintItem, PaintedBorder, PaintedBox, PaintedLine, PaintedRun, PaintedText, Radii, RotatedItems,
 };
 pub use problem::{ContentProblem, ProblemKind};
+pub use tags::{CellNames, Tag, TagId, TagKind, Tags};
 
 /// Pages that are ready to be drawn, and what did not fit on them.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Layout {
     pub pages: Vec<Page>,
+    pub tags: Tags,
     pub problems: Vec<ContentProblem>,
 }
 
@@ -51,12 +55,16 @@ pub fn layout(document: &Document, fonts: &Fonts) -> Result<Layout, LayoutError>
         language: document.metadata.language.as_deref(),
         repeated: None,
     };
-    let mut text_ids = TextIds::default();
     let mut problems = Problems::default();
+    let mut tags = Tags::default();
+    let mut findings = Findings {
+        problems: &mut problems,
+        tags: &mut tags,
+    };
     let sections = document
         .sections
         .iter()
-        .map(|section| layout_section(section, context, &mut text_ids, &mut problems))
+        .map(|section| layout_section(section, context, &mut findings))
         .collect::<Result<Vec<_>, _>>()?;
 
     let count = sections.iter().map(|section| section.pages.len()).sum();
@@ -68,7 +76,7 @@ pub fn layout(document: &Document, fonts: &Fonts) -> Result<Layout, LayoutError>
                 current: pages.len() + 1,
                 count,
             };
-            let mut all_items = repeated.on_page(numbers, &mut text_ids, &mut problems)?;
+            let mut all_items = repeated.on_page(numbers, &mut findings)?;
             all_items.extend(items);
             pages.push(Page {
                 size: section.frame.size,
@@ -80,6 +88,7 @@ pub fn layout(document: &Document, fonts: &Fonts) -> Result<Layout, LayoutError>
     }
     Ok(Layout {
         pages,
+        tags,
         problems: problems.into_vec(),
     })
 }

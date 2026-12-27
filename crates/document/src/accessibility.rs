@@ -76,6 +76,16 @@ fn collect_heading_levels(components: &[Component], levels: &mut Vec<HeadingLeve
             }
             Component::Heading(heading) => levels.push(heading.level),
             Component::Paragraph(_) => {}
+            Component::Table(table) => {
+                for cell in table
+                    .header
+                    .iter()
+                    .chain(&table.rows)
+                    .flat_map(|row| &row.cells)
+                {
+                    collect_heading_levels(&cell.content.children, levels);
+                }
+            }
         }
     }
 }

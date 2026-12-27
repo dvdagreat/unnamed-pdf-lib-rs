@@ -1,10 +1,10 @@
 use std::ops::Range;
 use std::sync::Arc;
 
-use document::{Color, HeadingLevel};
+use document::Color;
 use text::{FontId, Glyph};
 
-use crate::Rect;
+use crate::{Rect, TagId};
 
 /// One drawing instruction. Later items cover earlier ones.
 #[derive(Clone, Debug, PartialEq)]
@@ -24,20 +24,11 @@ pub struct RotatedItems {
     pub items: Vec<PaintItem>,
 }
 
-/// What a text means, for screen readers.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum TextRole {
-    Paragraph,
-    Heading(HeadingLevel),
-    /// Text that repeats on every page, such as a page number.
-    Decoration,
-}
-
 #[derive(Clone, Debug, PartialEq)]
 pub struct PaintedText {
-    /// The same for all parts of a text that continues on another page.
-    pub id: usize,
-    pub role: TextRole,
+    /// The same for all parts of a text that continues on another page. Text
+    /// without a tag repeats on several pages, and screen readers skip it.
+    pub tag: Option<TagId>,
     /// The complete text, even if only a part is on this page.
     pub text: Arc<str>,
     /// Ordered as in the text.

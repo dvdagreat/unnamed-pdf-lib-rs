@@ -27,11 +27,11 @@ pub mod bundled;
 use pdf::Accessibility;
 
 pub use document::{
-    AccessibilityWarning, Align, Border, BoxStyle, BreakStyle, Color, Component, Container,
-    Corners, Dimension, Document, Edges, FlexDirection, FlexItemStyle, FlexStyle, Heading,
-    HeadingLevel, Justify, Layer, Length, Metadata, PageSize, PageStyle, Paragraph,
-    ParseColorError, Position, Section, Span, SpanContent, TextAlign, TextBlock, TextStyle,
-    Watermark, cm, inch, mm, percent, pt, px,
+    AccessibilityWarning, Align, Border, BoxStyle, BreakStyle, Cell, Color, Column, ColumnWidth,
+    Component, Container, Corners, Dimension, Document, Edges, FlexDirection, FlexItemStyle,
+    FlexStyle, Heading, HeadingLevel, Justify, Layer, Length, Metadata, PageSize, PageStyle,
+    Paragraph, ParseColorError, Position, Row, Section, Span, SpanContent, Table, TableLines,
+    TextAlign, TextBlock, TextStyle, VerticalAlign, Watermark, cm, inch, mm, percent, pt, px,
 };
 pub use layout::{ContentProblem, LayoutError, ProblemKind};
 pub use pdf::WriteError;
@@ -80,7 +80,7 @@ pub fn render(document: &Document, fonts: &Fonts) -> Result<Output, RenderError>
         Accessibility::Incomplete
     };
     Ok(Output {
-        bytes: pdf::write(&layout.pages, fonts, &document.metadata, accessibility)?,
+        bytes: pdf::write(&layout, fonts, &document.metadata, accessibility)?,
         warnings,
         problems: layout.problems,
     })
