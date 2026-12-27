@@ -1,0 +1,57 @@
+name: Weekly tests
+
+on:
+  schedule:
+    - cron: "17 3 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  fuzz:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: design
+            examples: crates/json/tests/contract
+            options: -dict=fuzz/design.dict -max_len=20000
+          - target: font
+            examples: tests/fonts
+            options: -max_len=250000
+          - target: image
+            examples: tests/images
+            options: -max_len=20000
+    steps:
+      - uses: actions/checkout@v7
+      - run: rustup toolchain install nightly --profile minimal && rustup default nightly
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: fuzz
+      - run: cargo install cargo-fuzz --locked
+      - name: Fuzz for ten minutes
+        run: |
+          mkdir -p fuzz/corpus/${{ matrix.target }}
+          cargo fuzz run ${{ matrix.target }} fuzz/corpus/${{ matrix.target }} ${{ matrix.examples }} -- \
+            -max_total_time=600 -timeout=20 ${{ matrix.options }}
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: failing-input-${{ matrix.target }}
+          path: fuzz/artifacts
+
+  properties:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: rustup toolchain install stable --profile minimal && rustup default stable
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo test --locked -p unnamed-pdf --test properties
+        env:
+          PROPTEST_CASES: 10000
+          CARGO_PROFILE_TEST_OPT_LEVEL: 2
