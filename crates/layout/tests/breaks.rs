@@ -42,7 +42,7 @@ fn texts(page: &Page) -> Vec<&PaintedText> {
         .iter()
         .filter_map(|item| match item {
             PaintItem::Text(text) => Some(text),
-            PaintItem::Box(_) => None,
+            PaintItem::Box(_) | PaintItem::Rotated(_) => None,
         })
         .collect()
 }
@@ -52,7 +52,7 @@ fn boxes(page: &Page) -> Vec<&PaintedBox> {
         .iter()
         .filter_map(|item| match item {
             PaintItem::Box(painted) => Some(painted),
-            PaintItem::Text(_) => None,
+            PaintItem::Text(_) | PaintItem::Rotated(_) => None,
         })
         .collect()
 }

@@ -5,7 +5,8 @@ use std::collections::BTreeMap;
 use lopdf::{Dictionary, Document as PdfFile, Object};
 use unnamed_pdf::{
     AccessibilityWarning, Color, Document, FontFamily, FontStyle, Fonts, Heading, HeadingLevel,
-    LayoutError, PageSize, Paragraph, RenderError, Section, Span, TextError, bundled, render,
+    LayoutError, PageSize, Paragraph, RenderError, Section, Span, TextError, Watermark, bundled,
+    render,
 };
 
 fn document(section: Section) -> Document {
@@ -210,5 +211,40 @@ fn skipped_heading_levels_give_a_warning() {
     assert_eq!(
         output.warnings[0].to_string(),
         "a level 3 heading follows a level 1 heading, so a level is skipped"
+    );
+}
+
+#[test]
+fn a_text_that_continues_on_the_next_page_has_one_tag() {
+    let lines = vec!["line"; 80].join("\n");
+    let file = open(a4().child(Paragraph::new(lines)), &inter());
+    let tags = dictionaries(&file, b"StructElem");
+    let paragraph = tags
+        .iter()
+        .find(|tag| tag.get(b"S").unwrap().as_name().unwrap() == b"P")
+        .unwrap();
+    let parts = paragraph.get(b"K").unwrap().as_array().unwrap();
+    let page_of = |part: &Object| part.as_dict().unwrap().get(b"Pg").unwrap().clone();
+
+    assert_eq!(tags.len(), 2);
+    assert_eq!(parts.len(), 2);
+    assert_ne!(page_of(&parts[0]), page_of(&parts[1]));
+}
+
+#[test]
+fn repeated_text_is_not_tagged() {
+    let section = a4()
+        .header(Paragraph::new("Header"))
+        .footer(Paragraph::new("Page ").span(Span::page_number()));
+    let document =
+        document(section).watermark(Watermark::new(Paragraph::new("DRAFT")).rotate(30.0));
+    let output = render(&document, &inter()).unwrap();
+    let file = PdfFile::load_mem(&output.bytes).unwrap();
+
+    assert_eq!(dictionaries(&file, b"StructElem").len(), 1);
+    let compact = page_instructions(&file).replace(['\n', ' '], "");
+    assert_eq!(
+        compact.matches("/Artifact<</Type/Pagination>>BDC").count(),
+        3
     );
 }

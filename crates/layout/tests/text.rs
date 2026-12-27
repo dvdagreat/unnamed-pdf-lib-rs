@@ -25,7 +25,7 @@ fn try_texts(section: Section) -> Result<Vec<PaintedText>, LayoutError> {
         .into_iter()
         .filter_map(|item| match item {
             PaintItem::Text(text) => Some(text),
-            PaintItem::Box(_) => None,
+            PaintItem::Box(_) | PaintItem::Rotated(_) => None,
         })
         .collect())
 }
