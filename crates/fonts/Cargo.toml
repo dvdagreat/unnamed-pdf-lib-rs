@@ -1,0 +1,20 @@
+[package]
+name = "unnamed-pdf-fonts"
+description = "Fonts that can be compiled into a program"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license = "(MIT OR Apache-2.0) AND OFL-1.1"
+repository.workspace = true
+publish.workspace = true
+
+[lib]
+name = "fonts"
+
+[features]
+default = ["inter", "noto-sans"]
+inter = []
+noto-sans = []
+
+[lints]
+workspace = true
