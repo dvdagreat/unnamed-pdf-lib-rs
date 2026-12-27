@@ -1,17 +1,27 @@
 //! Measures and positions components with Taffy.
 
 use document::{Border, BoxStyle, Color, Component, Container, Corners, Length};
-use taffy::{AvailableSpace, Dimension, Display, NodeId, Style, TaffyTree, style_helpers};
+use taffy::{
+    AvailableSpace, Dimension, Display, NodeId, Style, TaffyTree, compute_leaf_layout,
+    style_helpers,
+};
+use text::TextError;
 
 use crate::geometry::require_valid;
 use crate::paint::{PaintItem, PaintedBorder, PaintedBox, Radii};
+use crate::text_block::{PreparedText, TextContext, WidthLimit};
 use crate::{LayoutError, Rect};
 
 /// Places components from top to bottom inside `area`.
-pub(crate) fn place(children: &[Component], area: Rect) -> Result<Vec<PaintItem>, LayoutError> {
+pub(crate) fn place(
+    children: &[Component],
+    area: Rect,
+    context: TextContext<'_>,
+) -> Result<Vec<PaintItem>, LayoutError> {
     let mut flow = Flow {
         tree: TaffyTree::with_capacity(children.len() + 1),
         items: Vec::new(),
+        context,
     };
     let nodes = flow.add_all(children)?;
     let root_style = Style {
@@ -23,27 +33,33 @@ pub(crate) fn place(children: &[Component], area: Rect) -> Result<Vec<PaintItem>
         ..Style::default()
     };
     let root = flow.tree.new_with_children(root_style, &nodes)?;
-    let available = taffy::Size {
-        width: AvailableSpace::Definite(area.width),
-        height: AvailableSpace::Definite(area.height),
-    };
     flow.tree.disable_rounding();
-    flow.tree.compute_layout(root, available)?;
+    flow.compute(root, area)?;
     flow.paint_children(children, root, area.x, area.y)?;
     Ok(flow.items)
 }
 
-struct Flow {
-    tree: TaffyTree,
+struct Flow<'a> {
+    tree: TaffyTree<PreparedText<'a>>,
     items: Vec<PaintItem>,
+    context: TextContext<'a>,
 }
 
-impl Flow {
+impl<'a> Flow<'a> {
     fn add_all(&mut self, components: &[Component]) -> Result<Vec<NodeId>, LayoutError> {
         components
             .iter()
             .map(|component| match component {
                 Component::Container(container) => self.add_container(container),
+                Component::Heading(heading) => {
+                    let text =
+                        PreparedText::heading(&heading.content, heading.level, self.context)?;
+                    self.add_text(text)
+                }
+                Component::Paragraph(paragraph) => {
+                    let text = PreparedText::paragraph(&paragraph.content, self.context)?;
+                    self.add_text(text)
+                }
             })
             .collect()
     }
@@ -52,6 +68,27 @@ impl Flow {
         let style = taffy_style(&container.style)?;
         let children = self.add_all(&container.children)?;
         Ok(self.tree.new_with_children(style, &children)?)
+    }
+
+    fn compute(&mut self, root: NodeId, area: Rect) -> Result<(), LayoutError> {
+        let available = taffy::Size {
+            width: AvailableSpace::Definite(area.width),
+            height: AvailableSpace::Definite(area.height),
+        };
+        let mut failure = None;
+        self.tree
+            .compute_layout_with_measure(root, available, |input, _, text, style| {
+                compute_leaf_layout(
+                    input,
+                    style,
+                    |_, _| 0.0,
+                    |known, available| match text {
+                        Some(text) => measure_text(text, known, available, &mut failure),
+                        None => taffy::Size::ZERO,
+                    },
+                )
+            })?;
+        failure.map_or(Ok(()), |error| Err(error.into()))
     }
 
     fn paint_children(
@@ -76,9 +113,44 @@ impl Flow {
                         .extend(painted_box(&container.style, rect).map(PaintItem::Box));
                     self.paint_children(&container.children, node, rect.x, rect.y)?;
                 }
+                Component::Heading(_) | Component::Paragraph(_) => self.paint_text(node, rect)?,
             }
         }
         Ok(())
+    }
+
+    fn add_text(&mut self, text: PreparedText<'a>) -> Result<NodeId, LayoutError> {
+        Ok(self.tree.new_leaf_with_context(Style::default(), text)?)
+    }
+
+    fn paint_text(&mut self, node: NodeId, rect: Rect) -> Result<(), LayoutError> {
+        if let Some(text) = self.tree.get_node_context_mut(node) {
+            self.items.extend(text.paint(rect)?.map(PaintItem::Text));
+        }
+        Ok(())
+    }
+}
+
+fn measure_text(
+    text: &mut PreparedText<'_>,
+    known: taffy::Size<Option<f32>>,
+    available: taffy::Size<AvailableSpace>,
+    failure: &mut Option<TextError>,
+) -> taffy::Size<f32> {
+    let limit = match (known.width, available.width) {
+        (Some(width), _) | (None, AvailableSpace::Definite(width)) => WidthLimit::Exact(width),
+        (None, AvailableSpace::MinContent) => WidthLimit::Narrowest,
+        (None, AvailableSpace::MaxContent) => WidthLimit::Unlimited,
+    };
+    match text.measure(limit) {
+        Ok((width, height)) => taffy::Size {
+            width: known.width.unwrap_or(width),
+            height: known.height.unwrap_or(height),
+        },
+        Err(error) => {
+            *failure = Some(error);
+            taffy::Size::ZERO
+        }
     }
 }
 

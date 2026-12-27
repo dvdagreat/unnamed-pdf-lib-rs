@@ -3,6 +3,7 @@ use std::ops::RangeInclusive;
 use document::{Color, PageSize, PageStyle, Section};
 
 use crate::geometry::require_valid_edges;
+use crate::text_block::TextContext;
 use crate::{LayoutError, PaintItem, Rect, Size, flow};
 
 /// Page sides allowed by PDF/A-2, in points.
@@ -17,14 +18,17 @@ pub struct Page {
     pub items: Vec<PaintItem>,
 }
 
-pub(crate) fn layout_section(section: &Section) -> Result<Page, LayoutError> {
+pub(crate) fn layout_section(
+    section: &Section,
+    context: TextContext<'_>,
+) -> Result<Page, LayoutError> {
     let size = page_size(section.page.size)?;
     let content = content_area(size, &section.page)?;
     Ok(Page {
         size,
         content,
         background: section.page.background.and_then(Color::if_visible),
-        items: flow::place(&section.children, content)?,
+        items: flow::place(&section.children, content, context)?,
     })
 }
 

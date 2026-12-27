@@ -14,7 +14,11 @@ name = "layout"
 [dependencies]
 document.workspace = true
 taffy.workspace = true
+text.workspace = true
 thiserror.workspace = true
+
+[dev-dependencies]
+fonts = { workspace = true, features = ["inter"] }
 
 [lints]
 workspace = true

@@ -1,9 +1,11 @@
-use crate::{Metadata, Section};
+use crate::{Metadata, Section, TextStyle};
 
 #[derive(Clone, Debug, Default, PartialEq)]
 #[must_use]
 pub struct Document {
     pub metadata: Metadata,
+    /// The text style that components start from.
+    pub text_style: TextStyle,
     pub sections: Vec<Section>,
 }
 
@@ -35,6 +37,12 @@ impl Document {
 
     pub fn keyword(mut self, keyword: impl Into<String>) -> Self {
         self.metadata.keywords.push(keyword.into());
+        self
+    }
+
+    /// Sets the style of all text that does not set its own.
+    pub fn text_style(mut self, style: TextStyle) -> Self {
+        self.text_style = style;
         self
     }
 

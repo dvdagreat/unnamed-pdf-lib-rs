@@ -1,29 +1,49 @@
 //! Build PDFs from components.
 //!
 //! ```
-//! use unnamed_pdf::{Color, Document, PageSize, Section, mm, render};
+//! # fn main() -> Result<(), Box<dyn std::error::Error>> {
+//! use unnamed_pdf::{Document, Fonts, Heading, PageSize, Paragraph, Section, bundled, mm, render};
 //!
+//! let fonts = Fonts::new().family(bundled::inter()?);
 //! let document = Document::new()
 //!     .title("Monthly report")
 //!     .language("en")
 //!     .section(
 //!         Section::new(PageSize::A4)
 //!             .margin(mm(20.0))
-//!             .background(Color::rgb(250, 248, 240)),
+//!             .child(Heading::new("Monthly report"))
+//!             .child(Paragraph::new("Sales grew in every region.")),
 //!     );
-//! let output = render(&document)?;
+//! let output = render(&document, &fonts)?;
 //! assert!(output.bytes.starts_with(b"%PDF-1.7"));
 //! assert!(output.warnings.is_empty());
-//! # Ok::<(), unnamed_pdf::RenderError>(())
+//! # Ok(())
+//! # }
 //! ```
+
+#[cfg(any(feature = "inter", feature = "noto-sans"))]
+pub mod bundled;
 
 use pdf::Accessibility;
 
 pub use document::{
     AccessibilityWarning, Border, BoxStyle, Color, Component, Container, Corners, Document, Edges,
-    Length, Metadata, PageSize, PageStyle, ParseColorError, Section, cm, inch, mm, pt, px,
+    Heading, HeadingLevel, Length, Metadata, PageSize, PageStyle, Paragraph, ParseColorError,
+    Section, Span, TextAlign, TextBlock, TextStyle, cm, inch, mm, pt, px,
 };
-pub use layout::LayoutError as RenderError;
+pub use layout::LayoutError;
+pub use pdf::WriteError;
+pub use text::{FontError, FontFamily, FontStyle, Fonts, TextError};
+
+#[derive(Clone, Debug, PartialEq, thiserror::Error)]
+#[non_exhaustive]
+pub enum RenderError {
+    #[error(transparent)]
+    Layout(#[from] LayoutError),
+
+    #[error(transparent)]
+    Write(#[from] WriteError),
+}
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Output {
@@ -34,8 +54,8 @@ pub struct Output {
 }
 
 /// Turns a document into a PDF file.
-pub fn render(document: &Document) -> Result<Output, RenderError> {
-    let pages = layout::layout(document)?;
+pub fn render(document: &Document, fonts: &Fonts) -> Result<Output, RenderError> {
+    let pages = layout::layout(document, fonts)?;
     let warnings = document.accessibility_warnings();
     let accessibility = if warnings.is_empty() {
         Accessibility::Complete
@@ -43,7 +63,7 @@ pub fn render(document: &Document) -> Result<Output, RenderError> {
         Accessibility::Incomplete
     };
     Ok(Output {
-        bytes: pdf::write(&pages, &document.metadata, accessibility),
+        bytes: pdf::write(&pages, fonts, &document.metadata, accessibility)?,
         warnings,
     })
 }

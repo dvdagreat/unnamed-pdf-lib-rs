@@ -11,10 +11,23 @@ publish.workspace = true
 [lib]
 name = "unnamed_pdf"
 
+[features]
+default = []
+# Fonts that are compiled into the program.
+inter = ["dep:fonts", "fonts/inter"]
+noto-sans = ["dep:fonts", "fonts/noto-sans"]
+
 [dependencies]
 document.workspace = true
 layout.workspace = true
+fonts = { workspace = true, optional = true }
 pdf.workspace = true
+text.workspace = true
+thiserror.workspace = true
+
+[dev-dependencies]
+lopdf.workspace = true
+unnamed-pdf = { path = ".", features = ["inter", "noto-sans"] }
 
 [lints]
 workspace = true

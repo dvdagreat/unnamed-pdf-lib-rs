@@ -1,11 +1,18 @@
 use std::collections::BTreeSet;
 
 use document::{Color, Edges, pt};
-use layout::{Page, PaintItem, PaintedBorder, PaintedBox, Radii, Rect};
-use pdf_writer::{Content, Name};
+use layout::{
+    Page, PaintItem, PaintedBorder, PaintedBox, PaintedRun, PaintedText, Radii, Rect, TextRole,
+};
+use pdf_writer::{Content, Name, Ref};
 
-use crate::opacity;
+use crate::file::SharedObjects;
+use crate::font::UNITS_PER_SIZE;
+use crate::glyphs::show_run;
+use crate::marks::{self, PlacedMark};
 use crate::path::add_rect;
+use crate::tags::struct_role;
+use crate::{WriteError, opacity};
 
 /// Decoration is marked as an artifact so that screen readers skip it.
 const ARTIFACT: Name = Name(b"Artifact");
@@ -14,26 +21,46 @@ const ARTIFACT: Name = Name(b"Artifact");
 pub(crate) struct PageContent {
     pub(crate) instructions: Vec<u8>,
     pub(crate) alphas: BTreeSet<u8>,
+    pub(crate) fonts: BTreeSet<Ref>,
+    pub(crate) marks: BTreeSet<Ref>,
+    /// The meaning of each text, by its number on the page.
+    pub(crate) roles: Vec<TextRole>,
 }
 
-pub(crate) fn draw_page(page: &Page) -> PageContent {
+pub(crate) fn draw_page(
+    page: &Page,
+    shared: &mut SharedObjects<'_>,
+) -> Result<PageContent, WriteError> {
     let mut painter = Painter {
         content: Content::new(),
         page_height: page.size.height,
         fill: None,
         alpha: u8::MAX,
         alphas: BTreeSet::new(),
+        fonts: BTreeSet::new(),
+        marks: BTreeSet::new(),
+        roles: Vec::new(),
     };
     if let Some(color) = page.background {
         painter.draw_background(Rect::covering(page.size), color);
     }
     for item in &page.items {
-        painter.draw(item);
+        match item {
+            PaintItem::Box(painted) => painter.draw_box(painted),
+            PaintItem::Text(painted) => painter.draw_text(painted, shared)?,
+        }
     }
-    PageContent {
+    Ok(PageContent {
         instructions: painter.content.finish().to_vec(),
         alphas: painter.alphas,
-    }
+        fonts: painter.fonts,
+        marks: painter.marks,
+        roles: painter.roles,
+    })
+}
+
+pub(crate) fn with_font_name<T>(font: Ref, use_name: impl FnOnce(Name) -> T) -> T {
+    use_name(Name(format!("Font{}", font.get()).as_bytes()))
 }
 
 /// Ends the background under the middle of an opaque border.
@@ -58,15 +85,12 @@ struct Painter {
     fill: Option<Color>,
     alpha: u8,
     alphas: BTreeSet<u8>,
+    fonts: BTreeSet<Ref>,
+    marks: BTreeSet<Ref>,
+    roles: Vec<TextRole>,
 }
 
 impl Painter {
-    fn draw(&mut self, item: &PaintItem) {
-        match item {
-            PaintItem::Box(painted) => self.draw_box(painted),
-        }
-    }
-
     fn draw_background(&mut self, rect: Rect, color: Color) {
         self.content.begin_marked_content(ARTIFACT);
         self.fill_rect(rect, Radii::default(), color);
@@ -83,6 +107,76 @@ impl Painter {
             self.fill_border(painted.rect, painted.radii, border);
         }
         self.content.end_marked_content();
+    }
+
+    fn draw_text(
+        &mut self,
+        painted: &PaintedText,
+        shared: &mut SharedObjects<'_>,
+    ) -> Result<(), WriteError> {
+        self.begin_tagged(painted.role);
+        let mut marks = Vec::new();
+        self.content.begin_text();
+        for run in &painted.runs {
+            let font = shared.fonts.get(run.font, &mut shared.next)?;
+            self.fonts.insert(font.reference);
+            self.set_fill(run.color);
+            with_font_name(font.reference, |name| {
+                self.content.set_font(name, run.size);
+            });
+            let baseline = self.page_height - run.baseline;
+            marks.push(show_run(
+                &mut self.content,
+                font,
+                run,
+                &painted.text,
+                baseline,
+            ));
+        }
+        self.content.end_text();
+        for (run, marks) in painted.runs.iter().zip(marks) {
+            self.draw_marks(run, &marks, shared);
+        }
+        self.content.end_marked_content();
+
+        if !painted.decorations.is_empty() {
+            self.content.begin_marked_content(ARTIFACT);
+            for line in &painted.decorations {
+                self.fill_rect(line.rect, Radii::default(), line.color);
+            }
+            self.content.end_marked_content();
+        }
+        Ok(())
+    }
+
+    fn draw_marks(
+        &mut self,
+        run: &PaintedRun,
+        marks: &[PlacedMark],
+        shared: &mut SharedObjects<'_>,
+    ) {
+        let scale = run.size / UNITS_PER_SIZE;
+        for mark in marks {
+            let shape = shared.marks.id_for(run.font, mark.glyph, &mut shared.next);
+            self.marks.insert(shape);
+            self.set_fill(run.color);
+            self.content
+                .save_state()
+                .transform([scale, 0.0, 0.0, scale, mark.x, mark.y]);
+            marks::with_name(shape, |name| {
+                self.content.x_object(name);
+            });
+            self.content.restore_state();
+        }
+    }
+
+    fn begin_tagged(&mut self, role: TextRole) {
+        let marker = i32::try_from(self.roles.len()).unwrap_or(i32::MAX);
+        self.content
+            .begin_marked_content_with_properties(struct_role(role).to_name())
+            .properties()
+            .identify(marker);
+        self.roles.push(role);
     }
 
     fn fill_rect(&mut self, rect: Rect, radii: Radii, color: Color) {

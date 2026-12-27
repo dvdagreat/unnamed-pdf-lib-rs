@@ -13,6 +13,9 @@ pub enum LayoutError {
     #[error("page margin and padding leave no room for content")]
     NoRoomForContent,
 
+    #[error(transparent)]
+    Text(#[from] text::TextError),
+
     #[error("the layout engine failed: {0}")]
     Engine(#[from] taffy::TaffyError),
 }

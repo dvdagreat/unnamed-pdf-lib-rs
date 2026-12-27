@@ -1,4 +1,7 @@
-use document::Color;
+use std::ops::Range;
+
+use document::{Color, HeadingLevel};
+use text::{FontId, Glyph};
 
 use crate::Rect;
 
@@ -6,6 +9,44 @@ use crate::Rect;
 #[derive(Clone, Debug, PartialEq)]
 pub enum PaintItem {
     Box(PaintedBox),
+    Text(PaintedText),
+}
+
+/// What a text means, for screen readers.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum TextRole {
+    Paragraph,
+    Heading(HeadingLevel),
+}
+
+#[derive(Clone, Debug, PartialEq)]
+pub struct PaintedText {
+    pub role: TextRole,
+    pub text: String,
+    /// Ordered as in the text.
+    pub runs: Vec<PaintedRun>,
+    /// Underlines and strikethroughs, drawn over the text.
+    pub decorations: Vec<PaintedLine>,
+}
+
+/// Glyphs that share a font, size and color.
+#[derive(Clone, Debug, PartialEq)]
+pub struct PaintedRun {
+    pub font: FontId,
+    pub size: f32,
+    pub color: Color,
+    pub x: f32,
+    pub baseline: f32,
+    /// Byte offsets into [`PaintedText::text`].
+    pub range: Range<usize>,
+    /// Ordered from left to right.
+    pub glyphs: Vec<Glyph>,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct PaintedLine {
+    pub rect: Rect,
+    pub color: Color,
 }
 
 /// The visible parts of a box.

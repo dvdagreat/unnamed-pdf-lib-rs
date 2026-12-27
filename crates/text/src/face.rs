@@ -1,14 +1,15 @@
 use std::fmt;
 use std::sync::Arc;
 
-use harfrust::Font;
 use harfrust::font::Blob;
 use harfrust::font::charmap::Charmap;
+use harfrust::{Font, GlyphId};
 use skrifa::instance::{LocationRef, Size};
 use skrifa::string::StringId;
 use skrifa::{FontRef, MetadataProvider, Tag};
 
-use crate::FontError;
+use crate::outline::read_outline;
+use crate::{FontError, OutlineStep};
 
 /// One font file. Copies share the same data.
 #[derive(Clone)]
@@ -19,6 +20,7 @@ struct FaceData {
     font: Font,
     metrics: FontMetrics,
     postscript_name: String,
+    has_cff_outlines: bool,
 }
 
 /// Measurements for a font size of 1. Multiply by the font size to use them.
@@ -56,11 +58,13 @@ impl FontFace {
         }
         let metrics = read_metrics(&tables);
         let postscript_name = read_postscript_name(&tables);
+        let has_cff_outlines = tables.table_data(Tag::new(b"glyf")).is_none();
         Ok(Self(Arc::new(FaceData {
             bytes,
             font,
             metrics,
             postscript_name,
+            has_cff_outlines,
         })))
     }
 
@@ -70,6 +74,21 @@ impl FontFace {
 
     pub fn metrics(&self) -> &FontMetrics {
         &self.0.metrics
+    }
+
+    /// The width of a glyph for a font size of 1, before kerning.
+    pub fn advance(&self, glyph: u16) -> f32 {
+        let metrics = self.0.font.glyph_metrics();
+        metrics.h_advance(GlyphId::from(glyph)) / self.0.metrics.units_per_em
+    }
+
+    pub fn outline(&self, glyph: u16) -> Vec<OutlineStep> {
+        read_outline(&self.0.bytes, glyph)
+    }
+
+    /// Whether the glyphs are stored as CFF instead of TrueType outlines.
+    pub fn has_cff_outlines(&self) -> bool {
+        self.0.has_cff_outlines
     }
 
     pub fn postscript_name(&self) -> &str {

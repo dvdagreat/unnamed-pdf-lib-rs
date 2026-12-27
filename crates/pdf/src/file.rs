@@ -1,13 +1,18 @@
 use document::Metadata;
 use layout::Page;
-use pdf_writer::types::{OutputIntentSubtype, StructRole};
-use pdf_writer::writers::StructTreeRoot;
-use pdf_writer::{Finish, Name, Pdf, Rect, Ref, TextStr};
+use pdf_writer::types::{OutputIntentSubtype, TabOrder};
+use pdf_writer::writers::Resources;
+use pdf_writer::{Filter, Finish, Name, Pdf, Rect, Ref, TextStr};
+use text::Fonts;
 use xxhash_rust::xxh3::xxh3_128;
 
-use crate::content::draw_page;
+use crate::content::{PageContent, draw_page, with_font_name};
+use crate::font::UsedFonts;
+use crate::marks::{self, MarkShapes};
 use crate::opacity::{self, OpacityStates};
-use crate::{Accessibility, srgb, xmp};
+use crate::stream::{compress, compressed_stream};
+use crate::tags::Tags;
+use crate::{Accessibility, WriteError, srgb, xmp};
 
 pub(crate) const PRODUCER: &str = "unnamed-pdf";
 
@@ -23,58 +28,114 @@ const FIRST_FREE: Ref = Ref::new(8);
 /// Writes pages as a PDF 1.7 file that follows PDF/A-2a.
 ///
 /// The file also claims PDF/UA-1 when `accessibility` is complete.
-pub fn write(pages: &[Page], metadata: &Metadata, accessibility: Accessibility) -> Vec<u8> {
+pub fn write(
+    pages: &[Page],
+    fonts: &Fonts,
+    metadata: &Metadata,
+    accessibility: Accessibility,
+) -> Result<Vec<u8>, WriteError> {
     let mut pdf = Pdf::new();
-    let mut next = FIRST_FREE;
-    let mut opacity = OpacityStates::default();
-
-    let page_ids: Vec<Ref> = pages
+    let mut tags = Tags::default();
+    let mut shared = SharedObjects {
+        next: FIRST_FREE,
+        opacity: OpacityStates::default(),
+        fonts: UsedFonts::new(fonts),
+        marks: MarkShapes::default(),
+    };
+    let page_ids = pages
         .iter()
-        .map(|page| write_page(&mut pdf, &mut next, &mut opacity, page))
-        .collect();
+        .map(|page| write_page(&mut pdf, page, &mut shared, &mut tags))
+        .collect::<Result<Vec<Ref>, _>>()?;
+
     pdf.pages(PAGE_TREE)
         .count(i32::try_from(page_ids.len()).unwrap_or(i32::MAX))
         .kids(page_ids);
-
-    opacity.write(&mut pdf);
+    shared.opacity.write(&mut pdf);
+    shared.fonts.write(&mut pdf, &mut shared.next)?;
+    shared.marks.write(&mut pdf, fonts)?;
+    tags.write(&mut pdf, TAG_TREE, DOCUMENT_TAG, &mut shared.next);
     write_info(&mut pdf, metadata);
     pdf.metadata(XMP, xmp::packet(metadata, accessibility).as_bytes());
-    pdf.icc_profile(COLOR_PROFILE, &srgb::profile()).n(3);
-    write_tags(&mut pdf);
+    pdf.icc_profile(COLOR_PROFILE, &compress(&srgb::profile()))
+        .n(3)
+        .filter(Filter::FlateDecode);
     write_catalog(&mut pdf, metadata);
 
     let id = xxh3_128(pdf.as_bytes()).to_be_bytes().to_vec();
     pdf.set_file_id((id.clone(), id));
-    pdf.finish()
+    Ok(pdf.finish())
 }
 
-fn write_page(pdf: &mut Pdf, next: &mut Ref, opacity: &mut OpacityStates, page: &Page) -> Ref {
-    let page_id = next.bump();
-    let content_id = next.bump();
+/// Objects that several pages can use, and the next free object number.
+pub(crate) struct SharedObjects<'a> {
+    pub(crate) next: Ref,
+    pub(crate) opacity: OpacityStates,
+    pub(crate) fonts: UsedFonts<'a>,
+    pub(crate) marks: MarkShapes,
+}
 
-    let content = draw_page(page);
-    pdf.stream(content_id, &content.instructions);
+fn write_page(
+    pdf: &mut Pdf,
+    page: &Page,
+    shared: &mut SharedObjects<'_>,
+    tags: &mut Tags,
+) -> Result<Ref, WriteError> {
+    let page_id = shared.next.bump();
+    let content_id = shared.next.bump();
+
+    let content = draw_page(page, shared)?;
+    compressed_stream(pdf, content_id, &compress(&content.instructions));
+    let tag_list = (!content.roles.is_empty())
+        .then(|| tags.add_page(page_id, &content.roles, &mut shared.next));
 
     let mut dictionary = pdf.page(page_id);
     dictionary
         .parent(PAGE_TREE)
         .media_box(Rect::new(0.0, 0.0, page.size.width, page.size.height))
         .contents(content_id);
+    if let Some(tag_list) = tag_list {
+        dictionary
+            .struct_parents(tag_list)
+            .tab_order(TabOrder::StructureOrder);
+    }
     if !content.alphas.is_empty() {
         dictionary.group().transparency().color_space().device_rgb();
     }
-    let mut resources = dictionary.resources();
+    write_resources(&mut dictionary.resources(), content, shared);
+    dictionary.finish();
+    Ok(page_id)
+}
+
+/// Names the shared objects that a page uses.
+fn write_resources(
+    resources: &mut Resources<'_>,
+    content: PageContent,
+    shared: &mut SharedObjects<'_>,
+) {
     let mut states = resources.ext_g_states();
     for alpha in content.alphas {
-        let id = opacity.id_for(alpha, next);
+        let id = shared.opacity.id_for(alpha, &mut shared.next);
         opacity::with_name(alpha, |name| {
             states.pair(name, id);
         });
     }
     states.finish();
-    resources.finish();
-    dictionary.finish();
-    page_id
+
+    let mut fonts = resources.fonts();
+    for font in content.fonts {
+        with_font_name(font, |name| {
+            fonts.pair(name, font);
+        });
+    }
+    fonts.finish();
+
+    let mut shapes = resources.x_objects();
+    for shape in content.marks {
+        marks::with_name(shape, |name| {
+            shapes.pair(name, shape);
+        });
+    }
+    shapes.finish();
 }
 
 fn write_info(pdf: &mut Pdf, metadata: &Metadata) {
@@ -92,15 +153,6 @@ fn write_info(pdf: &mut Pdf, metadata: &Metadata) {
         info.keywords(TextStr(&keywords));
     }
     info.producer(TextStr(PRODUCER));
-}
-
-fn write_tags(pdf: &mut Pdf) {
-    pdf.indirect(TAG_TREE)
-        .start::<StructTreeRoot>()
-        .child(DOCUMENT_TAG);
-    pdf.struct_element(DOCUMENT_TAG)
-        .kind(StructRole::Document)
-        .parent(TAG_TREE);
 }
 
 fn write_catalog(pdf: &mut Pdf, metadata: &Metadata) {

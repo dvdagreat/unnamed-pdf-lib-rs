@@ -11,6 +11,8 @@ mod length;
 mod metadata;
 mod page;
 mod section;
+mod text;
+mod text_style;
 
 pub use accessibility::AccessibilityWarning;
 pub use color::{Color, ParseColorError};
@@ -23,3 +25,5 @@ pub use length::{Length, cm, inch, mm, pt, px};
 pub use metadata::Metadata;
 pub use page::{PageSize, PageStyle};
 pub use section::Section;
+pub use text::{Heading, HeadingLevel, Paragraph, Span, TextAlign, TextBlock};
+pub use text_style::TextStyle;

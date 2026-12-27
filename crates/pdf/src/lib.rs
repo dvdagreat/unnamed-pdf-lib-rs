@@ -2,9 +2,14 @@
 
 mod content;
 mod file;
+mod font;
+mod glyphs;
+mod marks;
 mod opacity;
 mod path;
 mod srgb;
+mod stream;
+mod tags;
 mod xmp;
 
 pub use file::write;
@@ -14,4 +19,14 @@ pub use file::write;
 pub enum Accessibility {
     Complete,
     Incomplete,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, thiserror::Error)]
+#[non_exhaustive]
+pub enum WriteError {
+    #[error("the pages use a font that was not given")]
+    UnknownFont,
+
+    #[error("the font `{0}` cannot be embedded")]
+    UnsupportedFont(String),
 }
