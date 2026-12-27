@@ -98,7 +98,7 @@ A PDF states in its metadata which standards it meets. A PDF with accessibility 
 
 Decision, 2026-12-27 17:27
 
-The development machine signs commits with its own key. GitHub shows them as unverified because the key does not belong to the author's account.
+Replaced by D-017. The development machine signs commits with its own key. GitHub shows them as unverified because the key does not belong to the author's account.
 
 ## D-014: Layers only set the stacking order
 
@@ -131,3 +131,21 @@ Resolved, 2026-12-27 17:50. All jobs pass.
 Change, 2026-12-27 17:34
 
 Replaces H-001. A WebAssembly build of veraPDF, @typfolio/verapdf-wasm 0.1.0, is available from npm. It is used on the development machine and is not part of this repository.
+
+## D-017: Sign commits with a key made for this project
+
+Decision, 2026-12-27 17:52
+
+Replaces D-013. The public key is added to the author's GitHub account as a signing key, so GitHub shows the commits as verified. It signs commits only and gives no access to the account.
+
+## D-018: Bold and italic need their own font files
+
+Decision, 2026-12-27 17:52
+
+Rendering returns an error when text asks for a style that its font family does not have. A font family reports which styles it has, so an editor can offer only those.
+
+## D-019: Offer Inter and Noto Sans
+
+Decision, 2026-12-27 17:52
+
+Extends D-006. Both are available in the optional fonts crate, each in regular, bold, italic and bold italic. Each family is a separate feature, so users compile only what they need.
