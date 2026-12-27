@@ -77,19 +77,12 @@ struct ContentCheck {
 }
 
 impl ContentCheck {
-    fn visit(&mut self, components: &[Component]) {
+    fn visit<'a>(&mut self, components: impl IntoIterator<Item = &'a Component>) {
         for component in components {
             match component {
-                Component::Container(container) => self.visit(&container.children),
                 Component::Heading(heading) => self.check_level(heading.level),
-                Component::Paragraph(_) => {}
                 Component::Picture(picture) => self.check_description(picture),
-                Component::Table(table) => {
-                    let rows = table.header.iter().chain(&table.rows);
-                    for cell in rows.flat_map(|row| &row.cells) {
-                        self.visit(&cell.content.children);
-                    }
-                }
+                _ => self.visit(component.children()),
             }
         }
     }

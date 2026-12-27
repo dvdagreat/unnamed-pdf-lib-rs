@@ -3,6 +3,7 @@
 use document::{Border, BoxStyle, Color, TableLines};
 
 use crate::fragment::{Pages, translate};
+use crate::list::Marker;
 use crate::paint::{PaintItem, PaintedBorder, PaintedBox, PaintedImage, Radii};
 use crate::picture::PlacedPicture;
 use crate::text_block::PlacedLine;
@@ -48,10 +49,15 @@ impl Canvas {
 
     /// Paints blocks and frees their memory along the way.
     pub(crate) fn paint(&mut self, blocks: Vec<Block<'_>>) -> Result<(), LayoutError> {
-        for block in blocks {
+        for mut block in blocks {
             let rect = self.on_canvas(block.x, block.y, block.width, block.height);
             if let Some(painted) = visible_box(block.style, rect) {
                 self.paint_box(&painted)?;
+            }
+            for marker in std::mem::take(&mut block.markers) {
+                let baseline = block.first_baseline();
+                let baseline = baseline.unwrap_or(block.y + marker.ascent());
+                self.paint_marker(marker, baseline)?;
             }
             match block.content {
                 BlockContent::Children(children) => self.paint(children)?,
@@ -61,6 +67,12 @@ impl Canvas {
             }
         }
         Ok(())
+    }
+
+    fn paint_marker(&mut self, marker: Marker, baseline: f32) -> Result<(), LayoutError> {
+        let page = self.pages.index_at(baseline - marker.ascent());
+        let baseline = self.local_y(baseline, page);
+        self.add(page, marker.paint(self.content.x, baseline))
     }
 
     /// `x` becomes a position on the page. `y` stays on the endless page.
@@ -278,6 +290,7 @@ fn copy_rows<'a>(rows: &[TableRow<'a>], shift: f32) -> Vec<TableRow<'a>> {
 
 fn remove_tags(blocks: &mut [Block<'_>]) {
     for block in blocks {
+        block.markers.iter_mut().for_each(Marker::remove_tag);
         match &mut block.content {
             BlockContent::Text(text) => text.looks.tag = None,
             BlockContent::Picture(picture) => picture.prepared.tag = None,

@@ -311,7 +311,7 @@ const fn heading_scale(level: HeadingLevel) -> f32 {
     }
 }
 
-fn size_of(style: &TextStyle) -> Length {
+pub(crate) fn size_of(style: &TextStyle) -> Length {
     style.size.unwrap_or(DEFAULT_SIZE)
 }
 

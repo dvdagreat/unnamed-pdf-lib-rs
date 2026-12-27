@@ -3,17 +3,20 @@
 use document::{Color, Component, Container, TextAlign, TextStyle};
 
 use crate::LayoutError;
+use crate::list::PreparedList;
 use crate::picture::{PreparedPicture, tag_kind};
 use crate::table::PreparedTable;
 use crate::tags::{TagId, TagKind};
 use crate::text_block::{Inherited, PreparedText, TextContext};
 use crate::tree::Findings;
 
-/// A component without children that is laid out by itself.
+/// What the layout engine needs to know about a component besides its style.
 pub(crate) enum Leaf<'a> {
     Text(Box<PreparedText<'a>>),
     Table(Box<PreparedTable<'a>>),
     Picture(PreparedPicture<'a>),
+    /// Followed by the leaves of its items.
+    List(PreparedList),
 }
 
 /// What components take over from the ones around them.
@@ -23,6 +26,8 @@ pub(crate) struct Around<'a, 's> {
     pub(crate) element: Option<&'a str>,
     pub(crate) text: Inherited<'s>,
     pub(crate) tag: Option<TagId>,
+    /// How many lists are around the component.
+    pub(crate) list_depth: usize,
 }
 
 impl<'a> Around<'a, 'a> {
@@ -35,6 +40,7 @@ impl<'a> Around<'a, 'a> {
                 align: TextAlign::Start,
             },
             tag: None,
+            list_depth: 0,
         }
     }
 }
@@ -72,6 +78,10 @@ impl<'a> Preparer<'a, '_, '_> {
                         tag,
                     )?;
                     self.text_leaf(text, around)
+                }
+                Component::List(list) => {
+                    self.prepare_list(list, around, leaves)?;
+                    continue;
                 }
                 Component::Paragraph(paragraph) => {
                     let tag = self.add_tag(TagKind::Paragraph, around.tag);

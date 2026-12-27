@@ -1,20 +1,40 @@
-use crate::{BoxStyle, Container, Heading, Paragraph, Picture, Table};
+use crate::{BoxStyle, Container, Heading, List, Paragraph, Picture, Table};
 
 /// Anything that can be placed on a page.
 #[derive(Clone, Debug, PartialEq)]
 pub enum Component {
     Container(Container),
     Heading(Heading),
+    List(List),
     Paragraph(Paragraph),
     Picture(Picture),
     Table(Table),
 }
 
 impl Component {
+    /// The components directly inside, in reading order.
+    pub fn children(&self) -> Vec<&Self> {
+        match self {
+            Self::Container(container) => container.children.iter().collect(),
+            Self::List(list) => {
+                let contents = list.items.iter().map(|item| &item.content);
+                contents.flat_map(|content| &content.children).collect()
+            }
+            Self::Table(table) => {
+                let rows = table.header.iter().chain(&table.rows);
+                rows.flat_map(|row| &row.cells)
+                    .flat_map(|cell| &cell.content.children)
+                    .collect()
+            }
+            Self::Heading(_) | Self::Paragraph(_) | Self::Picture(_) => Vec::new(),
+        }
+    }
+
     pub fn box_style(&self) -> &BoxStyle {
         match self {
             Self::Container(container) => &container.style,
             Self::Heading(heading) => &heading.content.box_style,
+            Self::List(list) => &list.style,
             Self::Paragraph(paragraph) => &paragraph.content.box_style,
             Self::Picture(picture) => &picture.style,
             Self::Table(table) => &table.style,
@@ -31,6 +51,12 @@ impl From<Container> for Component {
 impl From<Heading> for Component {
     fn from(heading: Heading) -> Self {
         Self::Heading(heading)
+    }
+}
+
+impl From<List> for Component {
+    fn from(list: List) -> Self {
+        Self::List(list)
     }
 }
 

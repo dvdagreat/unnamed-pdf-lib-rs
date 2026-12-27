@@ -5,6 +5,7 @@ mod collect;
 mod error;
 mod fragment;
 mod geometry;
+mod list;
 mod nodes;
 mod page;
 mod paint;
@@ -35,7 +36,7 @@ pub use paint::{
     Radii, RotatedItems,
 };
 pub use problem::{ContentProblem, ProblemKind};
-pub use tags::{CellNames, Tag, TagId, TagKind, Tags};
+pub use tags::{CellNames, ListNumbering, Tag, TagId, TagKind, Tags};
 
 /// Pages that are ready to be drawn, and what did not fit on them.
 #[derive(Clone, Debug, PartialEq)]

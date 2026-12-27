@@ -1,6 +1,6 @@
 //! Reads where the layout engine placed the components.
 
-use document::{BoxStyle, Component, Container, Position};
+use document::{BoxStyle, Component, Container, List, Position};
 use taffy::NodeId;
 
 use crate::nodes::Tree;
@@ -55,6 +55,7 @@ impl<'a> Collector<'a, '_> {
                     Component::Container(container) => {
                         self.collect_container(container, node, around)
                     }
+                    Component::List(list) => self.collect_list(list, node, around),
                     _ => {
                         self.collect_block(component.box_style(), node, around, Self::collect_leaf)
                     }
@@ -72,6 +73,31 @@ impl<'a> Collector<'a, '_> {
         self.collect_block(&container.style, node, around, |collector, node, inside| {
             let children = collector.collect(&container.children, node, inside)?;
             Ok(BlockContent::Children(children))
+        })
+    }
+
+    fn collect_list(
+        &mut self,
+        list: &'a List,
+        node: NodeId,
+        around: Surroundings<'a>,
+    ) -> Result<Block<'a>, LayoutError> {
+        self.collect_block(&list.style, node, around, |collector, node, inside| {
+            let context = collector.tree.get_node_context_mut(node);
+            let prepared = context.and_then(Option::take);
+            let mut items = list
+                .items
+                .iter()
+                .enumerate()
+                .map(|(index, item)| {
+                    let node = collector.tree.child_at_index(node, index)?;
+                    collector.collect_container(&item.content, node, inside)
+                })
+                .collect::<Result<Vec<_>, LayoutError>>()?;
+            if let Some(Leaf::List(prepared)) = prepared {
+                prepared.attach_to(&mut items);
+            }
+            Ok(BlockContent::Children(items))
         })
     }
 
@@ -120,6 +146,7 @@ impl<'a> Collector<'a, '_> {
             height: layout.size.height,
             old_y: origin.y,
             old_bottom: origin.y + layout.size.height,
+            markers: Vec::new(),
             content: collect_content(self, node, inside)?,
         };
         self.report_content_outside(&block, &layout);
@@ -161,7 +188,7 @@ impl<'a> Collector<'a, '_> {
                     };
                     BlockContent::Picture(place_picture(prepared, area, outer, edges.left))
                 }
-                None => BlockContent::Children(Vec::new()),
+                Some(Leaf::List(_)) | None => BlockContent::Children(Vec::new()),
             },
         )
     }

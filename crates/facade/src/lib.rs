@@ -29,10 +29,10 @@ use pdf::Accessibility;
 pub use document::{
     AccessibilityWarning, Align, Border, BoxStyle, BreakStyle, Cell, Color, Column, ColumnWidth,
     Component, Container, Corners, Description, Dimension, Document, Edges, Fit, FlexDirection,
-    FlexItemStyle, FlexStyle, Heading, HeadingLevel, Justify, Layer, Length, Metadata, PageSize,
-    PageStyle, Paragraph, ParseColorError, Picture, Position, Row, Section, Span, SpanContent,
-    Table, TableLines, TextAlign, TextBlock, TextStyle, VerticalAlign, Watermark, cm, inch, mm,
-    percent, pt, px,
+    FlexItemStyle, FlexStyle, Heading, HeadingLevel, Justify, Layer, Length, List, ListItem,
+    ListMarker, Metadata, PageSize, PageStyle, Paragraph, ParseColorError, Picture, Position, Row,
+    Section, Span, SpanContent, Table, TableLines, TextAlign, TextBlock, TextStyle, VerticalAlign,
+    Watermark, cm, inch, mm, percent, pt, px,
 };
 pub use images::{Image, ImageError};
 pub use layout::{ContentProblem, LayoutError, ProblemKind};

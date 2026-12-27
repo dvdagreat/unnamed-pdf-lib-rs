@@ -6,6 +6,7 @@ use text::Line;
 
 use crate::LayoutError;
 use crate::collect::{Collector, Surroundings};
+use crate::list::Marker;
 use crate::nodes::{add_nodes, compute};
 use crate::picture::PlacedPicture;
 use crate::prepare::{Around, Preparer};
@@ -26,6 +27,8 @@ pub(crate) struct Block<'a> {
     /// Top and bottom before page breaks moved the block.
     pub(crate) old_y: f32,
     pub(crate) old_bottom: f32,
+    /// Bullets and numbers beside the first line.
+    pub(crate) markers: Vec<Marker>,
     pub(crate) content: BlockContent<'a>,
 }
 
@@ -93,6 +96,14 @@ impl TableRows<'_> {
 }
 
 impl Block<'_> {
+    /// The baseline of the first line. Content without lines gives nothing.
+    pub(crate) fn first_baseline(&self) -> Option<f32> {
+        let BlockContent::Text(text) = &self.content else {
+            return None;
+        };
+        Some(text.tops.first()? + text.lines.first()?.above)
+    }
+
     pub(crate) fn bottom(&self) -> f32 {
         self.y + self.height
     }

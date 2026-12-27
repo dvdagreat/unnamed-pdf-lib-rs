@@ -94,7 +94,7 @@ macro_rules! text_block_methods {
     () => {
         /// Adds text that can have its own style.
         pub fn span(mut self, span: impl Into<Span>) -> Self {
-            crate::list::add(&mut self.content.spans, span.into());
+            crate::append::append(&mut self.content.spans, span.into());
             self
         }
 

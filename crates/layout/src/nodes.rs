@@ -1,9 +1,9 @@
 //! Measures and places components with Taffy as if the page had no end.
 
-use document::{Component, Container};
+use document::{Component, Container, List};
 use taffy::{
-    AvailableSpace, Baselines, LayoutInput, LayoutOutput, NodeId, Style, TaffyTree,
-    TraversePartialTree, compute_leaf_layout,
+    AvailableSpace, Baselines, Display, FlexDirection, LayoutInput, LayoutOutput, LengthPercentage,
+    NodeId, Style, TaffyTree, TraversePartialTree, compute_leaf_layout,
 };
 use text::TextSize;
 
@@ -28,6 +28,9 @@ pub(crate) fn add_nodes<'a>(
             if let Component::Container(container) = component {
                 return add_container(tree, container, container_style(container)?, leaves);
             }
+            if let Component::List(list) = component {
+                return add_list(tree, list, leaves);
+            }
             let mut style = box_style(component.box_style())?;
             if let Component::Picture(picture) = component {
                 keep_proportions(&mut style, picture);
@@ -45,6 +48,41 @@ pub(crate) fn add_container<'a>(
 ) -> Result<NodeId, LayoutError> {
     let children = add_nodes(tree, &container.children, leaves)?;
     Ok(tree.new_with_children(style, &children)?)
+}
+
+fn add_list<'a>(
+    tree: &mut Tree<'a>,
+    list: &'a List,
+    leaves: &mut impl Iterator<Item = Leaf<'a>>,
+) -> Result<NodeId, LayoutError> {
+    let leaf = leaves.next();
+    let (indent, is_reversed) = match &leaf {
+        Some(Leaf::List(prepared)) => (prepared.indent, prepared.is_reversed),
+        _ => (0.0, false),
+    };
+    let mut items = Vec::with_capacity(list.items.len());
+    for item in &list.items {
+        let mut style = container_style(&item.content)?;
+        let padding = item.content.style.padding;
+        if is_reversed {
+            style.padding.right = LengthPercentage::length(padding.right.points() + indent);
+        } else {
+            style.padding.left = LengthPercentage::length(padding.left.points() + indent);
+        }
+        items.push(add_container(tree, &item.content, style, leaves)?);
+    }
+    let style = Style {
+        display: Display::Flex,
+        flex_direction: FlexDirection::Column,
+        gap: taffy::Size {
+            width: LengthPercentage::length(0.0),
+            height: LengthPercentage::length(list.gap.points()),
+        },
+        ..box_style(&list.style)?
+    };
+    let node = tree.new_with_children(style, &items)?;
+    tree.set_node_context(node, Some(leaf))?;
+    Ok(node)
 }
 
 /// Takes the leaves back out of the tree, in the order in which they were added.
@@ -102,6 +140,7 @@ fn measure_leaf(
                 size = match leaf {
                     Leaf::Text(text) => text.measure(limit),
                     Leaf::Picture(picture) => picture.measure(limit),
+                    Leaf::List(_) => TextSize::default(),
                     Leaf::Table(table) => table.measure(limit).unwrap_or_else(|error| {
                         *failure = Some(error);
                         TextSize::default()

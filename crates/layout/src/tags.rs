@@ -32,6 +32,11 @@ pub enum TagKind {
     TableHeader,
     TableBody,
     TableRow,
+    List(ListNumbering),
+    ListItem,
+    /// The number or other text in front of an item.
+    ListLabel,
+    ListBody,
     Figure {
         description: Option<String>,
     },
@@ -40,6 +45,20 @@ pub enum TagKind {
         column_span: usize,
         row_span: usize,
     },
+}
+
+/// What is in front of the items of a list.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ListNumbering {
+    None,
+    Disc,
+    Circle,
+    Square,
+    Decimal,
+    LowerLetter,
+    UpperLetter,
+    LowerRoman,
+    UpperRoman,
 }
 
 /// What a header cell names.

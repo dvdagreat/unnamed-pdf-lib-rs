@@ -53,6 +53,11 @@ pub(crate) fn is_emoji(cluster: &str) -> bool {
     cluster.contains(SHOW_AS_EMOJI) || (!cluster.contains(SHOW_AS_TEXT) && has_emoji())
 }
 
+/// Whether the first letter that has a direction is written from right to left.
+pub fn is_right_to_left(text: &str) -> bool {
+    unicode_bidi::get_base_direction(text) == unicode_bidi::Direction::Rtl
+}
+
 /// Spaces that stretch when a line is justified.
 pub(crate) fn is_word_space(character: char) -> bool {
     matches!(character, ' ' | '\u{A0}')

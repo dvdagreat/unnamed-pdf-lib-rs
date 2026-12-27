@@ -1,6 +1,7 @@
 //! Components, styles and units that describe a document.
 
 mod accessibility;
+mod append;
 mod box_style;
 mod color;
 mod component;
@@ -32,6 +33,7 @@ pub use document::Document;
 pub use edges::Edges;
 pub use layer::Layer;
 pub use length::{Length, cm, inch, mm, pt, px};
+pub use list::{List, ListItem, ListMarker};
 pub use metadata::Metadata;
 pub use page::{PageSize, PageStyle};
 pub use picture::{Description, Fit, Picture};

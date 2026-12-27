@@ -47,7 +47,7 @@ pub struct ShapedText<'a> {
     problems: Vec<TextProblem>,
 }
 
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Debug, Default, PartialEq)]
 pub struct Line {
     /// Ordered as in the text. Each run has its own position.
     pub runs: Vec<LineRun>,

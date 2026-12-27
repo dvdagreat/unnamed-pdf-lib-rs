@@ -2,7 +2,7 @@
 
 use document::HeadingLevel;
 use layout::{CellNames, Tag, TagId, TagKind, Tags};
-use pdf_writer::types::{StructRole, TableHeaderScope};
+use pdf_writer::types::{ListNumbering, StructRole, TableHeaderScope};
 use pdf_writer::writers::{StructElement, StructTreeRoot};
 use pdf_writer::{Finish, Pdf, Rect, Ref, TextStr};
 
@@ -171,6 +171,14 @@ fn write_root(pdf: &mut Pdf, tree: Ref, document: Ref, page_lists: &[Ref]) {
 }
 
 fn write_attributes(element: &mut StructElement<'_>, kind: &TagKind) {
+    if let TagKind::List(numbering) = kind {
+        let mut attributes = element.attributes();
+        attributes
+            .push()
+            .list()
+            .list_numbering(list_numbering(*numbering));
+        return;
+    }
     let TagKind::TableCell {
         names,
         column_span,
@@ -199,6 +207,20 @@ fn write_attributes(element: &mut StructElement<'_>, kind: &TagKind) {
     }
 }
 
+const fn list_numbering(numbering: layout::ListNumbering) -> ListNumbering {
+    match numbering {
+        layout::ListNumbering::None => ListNumbering::None,
+        layout::ListNumbering::Disc => ListNumbering::Disc,
+        layout::ListNumbering::Circle => ListNumbering::Circle,
+        layout::ListNumbering::Square => ListNumbering::Square,
+        layout::ListNumbering::Decimal => ListNumbering::Decimal,
+        layout::ListNumbering::LowerLetter => ListNumbering::LowerAlpha,
+        layout::ListNumbering::UpperLetter => ListNumbering::UpperAlpha,
+        layout::ListNumbering::LowerRoman => ListNumbering::LowerRoman,
+        layout::ListNumbering::UpperRoman => ListNumbering::UpperRoman,
+    }
+}
+
 const fn struct_role(kind: &TagKind) -> StructRole {
     match kind {
         TagKind::Paragraph => StructRole::P,
@@ -209,6 +231,10 @@ const fn struct_role(kind: &TagKind) -> StructRole {
         TagKind::Heading(HeadingLevel::Five) => StructRole::H5,
         TagKind::Heading(HeadingLevel::Six) => StructRole::H6,
         TagKind::Figure { .. } => StructRole::Figure,
+        TagKind::List(_) => StructRole::L,
+        TagKind::ListItem => StructRole::LI,
+        TagKind::ListLabel => StructRole::Lbl,
+        TagKind::ListBody => StructRole::LBody,
         TagKind::Table => StructRole::Table,
         TagKind::TableHeader => StructRole::THead,
         TagKind::TableBody => StructRole::TBody,
