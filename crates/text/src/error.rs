@@ -10,7 +10,7 @@ pub enum FontError {
     Incomplete,
 }
 
-#[derive(Clone, Debug, PartialEq, Eq, thiserror::Error)]
+#[derive(Clone, Debug, PartialEq, thiserror::Error)]
 #[non_exhaustive]
 pub enum TextError {
     #[error("the document has text but no fonts were given")]
@@ -21,4 +21,10 @@ pub enum TextError {
 
     #[error("the font family `{family}` has no {style} font")]
     MissingStyle { family: String, style: FontStyle },
+
+    #[error("no font has a glyph for `{0}`")]
+    MissingCharacter(String),
+
+    #[error("the font could not be used for shaping: {0}")]
+    Shaping(#[from] harfrust::ShapeError),
 }

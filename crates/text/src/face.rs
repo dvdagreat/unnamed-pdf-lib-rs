@@ -3,6 +3,7 @@ use std::sync::Arc;
 
 use harfrust::Font;
 use harfrust::font::Blob;
+use harfrust::font::charmap::Charmap;
 use skrifa::instance::{LocationRef, Size};
 use skrifa::string::StringId;
 use skrifa::{FontRef, MetadataProvider, Tag};
@@ -75,8 +76,12 @@ impl FontFace {
         &self.0.postscript_name
     }
 
-    pub fn has_character(&self, character: char) -> bool {
-        self.0.font.charmap().map_unicode(character).is_some()
+    pub(crate) fn font(&self) -> &Font {
+        &self.0.font
+    }
+
+    pub(crate) fn charmap(&self) -> Charmap<'_> {
+        self.0.font.charmap()
     }
 }
 

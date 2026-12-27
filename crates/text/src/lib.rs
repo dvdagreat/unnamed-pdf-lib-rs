@@ -4,8 +4,15 @@ mod error;
 mod face;
 mod family;
 mod fonts;
+mod itemize;
+mod line;
+mod paragraph;
+mod shape;
+mod unicode;
 
 pub use error::{FontError, TextError};
 pub use face::{Decoration, FontFace, FontMetrics};
 pub use family::{FontFamily, FontStyle};
 pub use fonts::{FontId, Fonts};
+pub use line::{Line, LineRun, ShapedText, TextOptions, TextSpan};
+pub use shape::Glyph;

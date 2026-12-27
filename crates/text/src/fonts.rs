@@ -27,7 +27,7 @@ impl FontId {
         }
     }
 
-    fn style(self) -> FontStyle {
+    pub(crate) fn style(self) -> FontStyle {
         FontStyle::new(self.bold, self.italic)
     }
 }
@@ -64,6 +64,18 @@ impl Fonts {
                 style,
             }),
         }
+    }
+
+    pub(crate) fn faces_with_style(
+        &self,
+        style: FontStyle,
+    ) -> impl Iterator<Item = (FontId, &FontFace)> {
+        self.families
+            .iter()
+            .enumerate()
+            .filter_map(move |(index, family)| {
+                Some((FontId::new(index, style), family.face(style)?))
+            })
     }
 
     /// Returns nothing when the id came from other [`Fonts`].
