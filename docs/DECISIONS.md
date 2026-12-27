@@ -428,3 +428,17 @@ Tags, links and other small objects are packed into compressed groups of 200, wh
 pdf-writer cannot do this, so `objects.rs` puts the file together. pdf-writer still writes each object. The large table takes about 15 percent longer.
 
 Programs from before 2003, which know only PDF 1.4, cannot open the files. The files already needed PDF 1.7.
+
+## D-047: Headings become bookmarks without being asked
+
+Decision, 2026-12-27 23:19
+
+PDF guidelines for accessibility want an outline in long documents, and it changes nothing on the pages. So each heading becomes a bookmark, except in headers and footers and in repeated table headers. `Bookmarks::None` turns this off.
+
+A heading belongs to the closest one before it with a higher rank, even if a level is skipped.
+
+## D-048: Dividers start and end with a dash
+
+Decision, 2026-12-27 23:19
+
+The gap between dashes or dots is stretched or shrunk so that a whole number of them fits. Browsers do the same. Screen readers skip dividers.
