@@ -484,3 +484,17 @@ Decision, 2026-12-28 01:09
 
 - A cell spans at most 1000 columns, as in browsers. Columns that no cell starts in are merged with the one before, so a wrong span does not squeeze the rest of the table.
 - Components can be nested 64 levels deep. More is an error, because it would need more stack than server threads have, and running out of stack ends the whole program.
+
+## D-052: Contract tests hold the format and the API in place
+
+Decision, 2026-12-28 01:13
+
+`crates/json/tests/contract` has saved documents of version 1 of the JSON format. Every later version has to read them the same way:
+
+- `every-field.json` uses every field and value. Writing it again gives the same file.
+- `defaults.json` leaves everything out, and `defaults-written-out.json` spells it out. Both mean the same, so a default cannot change unnoticed.
+- `short-forms.json` and `long-forms.json` do the same for shorter ways to write a value.
+
+A test compares the files with the schema and names every field and value that is in none of them.
+
+`crates/facade/tests/api.rs` uses every public name and the exact signature of each function. After the first release, `cargo-semver-checks` can compare versions in full, see T-046.
