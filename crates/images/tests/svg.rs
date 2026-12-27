@@ -107,6 +107,83 @@ fn a_clip_with_several_shapes_becomes_a_mask() {
 }
 
 #[test]
+fn groups_keep_their_opacity_masks_and_clips() {
+    let square = r#"<path d="M0 0h9v9z"/>"#;
+    let group = |definitions: &str, attribute: &str| {
+        let content = format!("<defs>{definitions}</defs><g {attribute}>{square}</g>");
+        draw(&svg(&content)).shapes
+    };
+    let single = |shapes: &[Shape]| match shapes {
+        [Shape::Group(group)] => group.clone(),
+        _ => unreachable!("{shapes:?}"),
+    };
+
+    let half = single(&group("", r#"opacity="0.5""#));
+    assert!((half.opacity - 0.5).abs() < 0.01);
+
+    let masks = r##"<mask id="m" mask="url(#n)"><path fill="#fff" d="M0 0h4v4z"/></mask>
+        <mask id="n" mask-type="alpha"><path d="M0 0h2v2z"/></mask>"##;
+    let masked = single(&group(masks, r#"mask="url(#m)""#));
+    let outer = masked.mask.unwrap();
+    assert_eq!(outer.kind, MaskKind::Luminance);
+    let area = single(&outer.shapes);
+    assert!(area.clip.is_some(), "a mask ends at its own edge");
+    assert_eq!(area.mask.unwrap().kind, MaskKind::Alpha);
+
+    let empty = r#"<clipPath id="c"/>"#;
+    assert_eq!(group(empty, r#"clip-path="url(#c)""#), []);
+}
+
+#[test]
+fn hidden_shapes_are_left_out() {
+    let content = r#"<path visibility="hidden" d="M0 0h5v5z"/><path d="M0 0h1v1z"/>"#;
+    assert_eq!(draw(&svg(content)).shapes.len(), 1);
+}
+
+#[test]
+fn a_line_can_be_below_the_filling() {
+    let shape = |order: &str| {
+        let content = format!(
+            r##"<path paint-order="{order}" fill="#010000" stroke="#020000" d="M1 1h5v5z"/>"##
+        );
+        colors(&draw(&svg(&content)))
+    };
+    let (fill, line) = (Color::Rgb([1, 0, 0]), Color::Rgb([2, 0, 0]));
+    assert_eq!(shape("normal"), [fill, line]);
+    assert_eq!(shape("stroke"), [line, fill]);
+}
+
+#[test]
+fn a_file_can_define_its_own_shortcuts() {
+    let text = r##"<!DOCTYPE svg [<!ENTITY red "#ff0000">]>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10">
+        <path fill="&red;" d="M0 0h5v5z"/></svg>"##;
+    assert_eq!(colors(&draw(text)), [Color::Rgb([255, 0, 0])]);
+}
+
+#[test]
+fn other_files_are_never_shown() {
+    let secret = concat!(env!("CARGO_MANIFEST_DIR"), "/../../tests/images/rgb.png");
+    for content in [
+        format!(r#"<image width="5" height="5" href="{secret}"/>"#),
+        format!(
+            r#"<filter id="f"><feImage href="{secret}"/></filter><path filter="url(#f)" d="M0 0h5v5z"/>"#
+        ),
+    ] {
+        let result = Image::new(svg(&content).as_bytes());
+        assert!(matches!(result, Err(ImageError::UnsupportedSvg(_))));
+    }
+    let entity = format!(
+        r#"<!DOCTYPE svg [<!ENTITY file SYSTEM "{secret}">]>
+        <svg xmlns="http://www.w3.org/2000/svg" width="9" height="9">&file;</svg>"#
+    );
+    assert!(matches!(
+        Image::new(entity.as_bytes()),
+        Err(ImageError::Damaged(_))
+    ));
+}
+
+#[test]
 fn content_that_cannot_be_shown_is_an_error() {
     let blur = r#"<filter id="b"><feGaussianBlur stdDeviation="2"/></filter><path filter="url(#b)" d="M0 0h5v5z"/>"#;
     let pattern = r#"<pattern id="p" width="2" height="2" patternUnits="userSpaceOnUse"><path d="M0 0h1v1z"/></pattern><path fill="url(#p)" d="M0 0h5v5z"/>"#;

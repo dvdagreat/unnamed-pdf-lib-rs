@@ -203,7 +203,11 @@ fn an_image_without_pixels_is_damaged() {
 
 #[test]
 fn color_profiles_are_kept() {
-    assert!(pixels("profile.jpg").profile.is_some());
+    let profile = pixels("profile.jpg").profile.unwrap();
+    let bytes = file("profile.jpg");
+    let is_part = |part: &[u8]| part == profile.bytes();
+    assert!(bytes.windows(profile.bytes().len()).any(is_part));
+    assert_eq!(&profile.bytes()[36..40], b"acsp");
     assert!(pixels("rgb.jpg").profile.is_none());
 }
 
