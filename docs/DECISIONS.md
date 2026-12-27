@@ -454,3 +454,33 @@ A QR code is a vector drawing inside the picture component, so size, links and d
 - If a text does not fit, the code uses less error correction. If it still does not fit, the problem is reported and the place stays empty.
 
 The codes were read back with zxing from the output of Poppler, PDFium and MuPDF.
+
+## D-050: Random documents check rules that always hold
+
+Decision, 2026-12-28 01:09
+
+The crate `testing` builds random documents with proptest. The tests in `crates/facade/tests/properties.rs` check five rules:
+
+- Every document renders, and the file can be opened.
+- JSON gives back the same document.
+- The same document gives the same bytes.
+- No text is lost or painted twice.
+- No line is cut by the end of a page.
+
+A document that breaks a rule is made as small as possible and shown as JSON. A normal run tries 64 documents for each rule. `PROPTEST_CASES=10000` tries more.
+
+The first runs found these mistakes, which are fixed and have tests of their own:
+
+- A dashed line above the content of the page stopped rendering.
+- Joined table rows taller than a page led to the error for too many pages.
+- A table header taller than half a page was cut instead of continuing.
+- Large list markers were cut, and items without text covered each other.
+- `break_before` on the first component left an empty page.
+- JSON lost the `fit` of QR codes.
+
+## D-051: Limits for columns and nesting
+
+Decision, 2026-12-28 01:09
+
+- A cell spans at most 1000 columns, as in browsers. Columns that no cell starts in are merged with the one before, so a wrong span does not squeeze the rest of the table.
+- Components can be nested 64 levels deep. More is an error, because it would need more stack than server threads have, and running out of stack ends the whole program.
