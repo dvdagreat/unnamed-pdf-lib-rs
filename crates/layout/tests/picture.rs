@@ -1,6 +1,8 @@
 #![allow(clippy::unwrap_used)]
 
-use document::{Container, Document, Fit, PageSize, Picture, Section, percent, pt};
+use document::{
+    Color, Container, Document, Fit, PageSize, Picture, Section, TextStyle, percent, pt,
+};
 use images::Image;
 use layout::{PaintItem, PaintedImage, TagKind, layout};
 use text::Fonts;
@@ -120,4 +122,20 @@ fn decorative_images_have_no_tag() {
             description: Some("A chart".to_owned())
         }]
     );
+}
+
+#[test]
+fn a_picture_takes_the_color_of_the_text_around_it() {
+    let red = Color::rgb(255, 0, 0);
+    let blue = Color::rgb(0, 0, 255);
+    let color = |picture: Picture| {
+        let text_style = TextStyle {
+            color: Some(red),
+            ..TextStyle::default()
+        };
+        paint(Container::new().text_style(text_style).child(picture))[0][0].color
+    };
+    assert_eq!(color(picture()), red);
+    assert_eq!(color(picture().color(blue)), blue);
+    assert_eq!(paint(picture())[0][0].color, Color::BLACK);
 }

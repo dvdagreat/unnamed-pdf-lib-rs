@@ -1,3 +1,4 @@
+use drawing::{Path, Step};
 use layout::{Radii, Rect};
 use pdf_writer::Content;
 
@@ -63,4 +64,15 @@ pub(crate) fn add_rect(content: &mut Content, rect: Rect, radii: Radii, page_hei
         top,
     );
     content.close_path();
+}
+
+pub(crate) fn add_path(content: &mut Content, path: &Path) {
+    for step in path.steps() {
+        match *step {
+            Step::MoveTo([x, y]) => content.move_to(x, y),
+            Step::LineTo([x, y]) => content.line_to(x, y),
+            Step::CurveTo([[x1, y1], [x2, y2], [x, y]]) => content.cubic_to(x1, y1, x2, y2, x, y),
+            Step::Close => content.close_path(),
+        };
+    }
 }

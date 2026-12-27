@@ -4,8 +4,7 @@ use zune_jpeg::zune_core::colorspace::ColorSpace;
 use zune_jpeg::zune_core::options::DecoderOptions;
 
 use crate::{
-    ColorProfile, Colors, Encoding, ImageError, Orientation, Prepared, check_size, compress_rows,
-    id_of,
+    ColorProfile, Colors, Encoding, ImageError, Orientation, Pixels, check_size, compress_rows,
 };
 
 const START: &[u8] = &[0xFF, 0xD8, 0xFF];
@@ -16,7 +15,7 @@ pub(crate) fn is_jpeg(bytes: &[u8]) -> bool {
 }
 
 /// PDF can store JPEG files as they are, except those with colors for printing.
-pub(crate) fn prepare(bytes: &[u8]) -> Result<Prepared, ImageError> {
+pub(crate) fn prepare(bytes: &[u8]) -> Result<Pixels, ImageError> {
     let mut decoder = JpegDecoder::new(ZCursor::new(bytes));
     decoder.decode_headers().map_err(damaged)?;
     let info = decoder
@@ -37,8 +36,7 @@ pub(crate) fn prepare(bytes: &[u8]) -> Result<Prepared, ImageError> {
         3 => (Colors::Rgb, 3),
         _ => return convert_to_rgb(bytes, width, height, orientation),
     };
-    Ok(Prepared {
-        id: id_of(bytes),
+    Ok(Pixels {
         width,
         height,
         bits_per_channel: 8,
@@ -59,13 +57,12 @@ fn convert_to_rgb(
     width: u32,
     height: u32,
     orientation: Orientation,
-) -> Result<Prepared, ImageError> {
+) -> Result<Pixels, ImageError> {
     let options = DecoderOptions::default().jpeg_set_out_colorspace(ColorSpace::RGB);
     let pixels = JpegDecoder::new_with_options(ZCursor::new(bytes), options)
         .decode()
         .map_err(damaged)?;
-    Ok(Prepared {
-        id: id_of(bytes),
+    Ok(Pixels {
         width,
         height,
         bits_per_channel: 8,

@@ -50,6 +50,8 @@ pub struct PaintedImage {
     pub visible: Option<Rect>,
     /// Images without a tag are decoration.
     pub tag: Option<TagId>,
+    /// For the parts of a drawing that take the color of the surrounding text.
+    pub color: Color,
 }
 
 /// Glyphs that share a font, size and color.

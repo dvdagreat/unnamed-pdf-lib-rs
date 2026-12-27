@@ -1,6 +1,7 @@
 use std::collections::BTreeSet;
 
 use document::{Color, Edges, pt};
+use images::ImageData;
 use layout::{
     Page, PaintItem, PaintedBorder, PaintedBox, PaintedImage, PaintedRun, PaintedText, Radii, Rect,
     RotatedItems, TagId,
@@ -13,7 +14,7 @@ use crate::font::UNITS_PER_SIZE;
 use crate::glyphs::show_run;
 use crate::marks::{self, PlacedMark};
 use crate::path::add_rect;
-use crate::pictures::{self, orientation_matrices};
+use crate::pictures::{self, placement};
 use crate::tags::DrawnTag;
 use crate::{WriteError, opacity};
 
@@ -230,10 +231,12 @@ impl Painter {
     }
 
     fn draw_image(&mut self, painted: &PaintedImage, shared: &mut SharedObjects<'_>) {
-        let id = shared.images.id_for(&painted.image, &mut shared.next);
-        let prepared = painted.image.prepared();
+        let id = shared.images.id_for(painted, &mut shared.next);
         self.images.insert(id);
-        self.has_transparent_image |= prepared.alpha.is_some();
+        self.has_transparent_image |= match painted.image.data() {
+            ImageData::Pixels(pixels) => pixels.alpha.is_some(),
+            ImageData::Drawing(_) => true,
+        };
 
         self.begin_tagged(painted.tag, Some(painted.rect), shared);
         let state = self.save_state();
@@ -243,16 +246,7 @@ impl Painter {
             add_rect(&mut self.content, area, radii, self.page_height);
             self.content.clip_nonzero().end_path();
         }
-        let place = self.to_pdf(painted.rect);
-        self.content.transform([
-            painted.rect.width,
-            0.0,
-            0.0,
-            painted.rect.height,
-            place.x1,
-            place.y1,
-        ]);
-        for matrix in orientation_matrices(prepared.orientation) {
+        for matrix in placement(&painted.image, self.to_pdf(painted.rect)) {
             self.content.transform(matrix);
         }
         pictures::with_name(id, |name| {

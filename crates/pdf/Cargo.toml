@@ -12,6 +12,7 @@ publish.workspace = true
 name = "pdf"
 
 [dependencies]
+drawing.workspace = true
 document.workspace = true
 layout.workspace = true
 text.workspace = true

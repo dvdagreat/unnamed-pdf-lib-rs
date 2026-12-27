@@ -1,6 +1,6 @@
 //! Turns the text, tables and pictures of a document into leaves that can be measured.
 
-use document::{Component, Container, TextAlign, TextStyle};
+use document::{Color, Component, Container, TextAlign, TextStyle};
 
 use crate::LayoutError;
 use crate::picture::{PreparedPicture, tag_kind};
@@ -85,7 +85,12 @@ impl<'a> Preparer<'a, '_, '_> {
                 }
                 Component::Picture(picture) => {
                     let tag = tag_kind(picture).and_then(|kind| self.add_tag(kind, around.tag));
-                    Leaf::Picture(PreparedPicture { picture, tag })
+                    let color = picture.color.or(around.text.style.color);
+                    Leaf::Picture(PreparedPicture {
+                        picture,
+                        tag,
+                        color: color.unwrap_or(Color::BLACK),
+                    })
                 }
                 Component::Table(table) => {
                     Leaf::Table(Box::new(PreparedTable::new(table, self, around)?))

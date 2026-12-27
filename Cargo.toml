@@ -12,6 +12,7 @@ publish = false
 
 [workspace.dependencies]
 document = { package = "unnamed-pdf-document", path = "crates/document" }
+drawing = { package = "unnamed-pdf-drawing", path = "crates/drawing" }
 images = { package = "unnamed-pdf-images", path = "crates/images" }
 layout = { package = "unnamed-pdf-layout", path = "crates/layout" }
 pdf = { package = "unnamed-pdf-writer", path = "crates/pdf" }
@@ -31,6 +32,7 @@ thiserror = "2.0.24"
 unicode-bidi = "0.3.18"
 xmp-writer = "0.3.4"
 xxhash-rust = { version = "0.8.21", features = ["xxh3"] }
+usvg = { version = "0.50.0", default-features = false }
 zune-jpeg = "0.5.19"
 
 [workspace.lints.rust]

@@ -1,6 +1,6 @@
 #![allow(clippy::unwrap_used)]
 
-use images::{Colors, Encoding, Image, ImageError, Orientation};
+use images::{Colors, Encoding, Image, ImageData, ImageError, Orientation, Pixels};
 
 fn file(name: &str) -> Vec<u8> {
     let folder = concat!(env!("CARGO_MANIFEST_DIR"), "/../../tests/images/");
@@ -9,6 +9,13 @@ fn file(name: &str) -> Vec<u8> {
 
 fn load(name: &str) -> Image {
     Image::new(&file(name)).unwrap()
+}
+
+fn pixels(name: &str) -> Pixels {
+    match load(name).data() {
+        ImageData::Pixels(pixels) => pixels.clone(),
+        ImageData::Drawing(_) => unreachable!(),
+    }
 }
 
 #[test]
@@ -30,18 +37,18 @@ fn every_image_has_the_right_size() {
         "turned-6.jpg",
     ] {
         let image = load(name);
-        assert_eq!((image.width(), image.height()), (60, 40), "{name}");
+        assert_eq!((image.width(), image.height()), (60.0, 40.0), "{name}");
     }
 }
 
 #[test]
 fn files_are_stored_as_they_are_when_a_pdf_can_hold_them() {
-    let jpeg = load("rgb.jpg");
-    assert_eq!(jpeg.prepared().encoding, Encoding::Jpeg);
-    assert_eq!(jpeg.prepared().data, file("rgb.jpg"));
+    let jpeg = pixels("rgb.jpg");
+    assert_eq!(jpeg.encoding, Encoding::Jpeg);
+    assert_eq!(jpeg.data, file("rgb.jpg"));
 
     let png = file("rgb.png");
-    let stored = &load("rgb.png").prepared().data.clone();
+    let stored = &pixels("rgb.png").data;
     assert!(
         png.windows(stored.len())
             .any(|part| part == stored.as_slice())
@@ -50,31 +57,31 @@ fn files_are_stored_as_they_are_when_a_pdf_can_hold_them() {
 
 #[test]
 fn colors_keep_their_kind() {
-    let colors = |name| load(name).prepared().colors.clone();
+    let colors = |name| pixels(name).colors;
     assert_eq!(colors("gray.png"), Colors::Gray);
     assert_eq!(colors("gray.jpg"), Colors::Gray);
     assert_eq!(colors("interlaced.png"), Colors::Rgb);
     assert!(matches!(colors("palette.png"), Colors::Palette(list) if list.len() == 48));
-    assert_eq!(load("gray16.png").prepared().bits_per_channel, 16);
+    assert_eq!(pixels("gray16.png").bits_per_channel, 16);
 }
 
 #[test]
 fn colors_for_printing_become_rgb() {
-    let image = load("cmyk.jpg");
-    assert_eq!(image.prepared().colors, Colors::Rgb);
-    assert_eq!(image.prepared().encoding, Encoding::Rows);
+    let image = pixels("cmyk.jpg");
+    assert_eq!(image.colors, Colors::Rgb);
+    assert_eq!(image.encoding, Encoding::Rows);
 }
 
 #[test]
 fn transparency_is_stored_apart() {
-    assert!(load("alpha.png").prepared().alpha.is_some());
-    assert!(load("palette-transparent.png").prepared().alpha.is_some());
-    assert!(load("rgb.png").prepared().alpha.is_none());
+    assert!(pixels("alpha.png").alpha.is_some());
+    assert!(pixels("palette-transparent.png").alpha.is_some());
+    assert!(pixels("rgb.png").alpha.is_none());
 }
 
 #[test]
 fn photos_remember_how_the_camera_was_held() {
-    let orientation = |name| load(name).prepared().orientation;
+    let orientation = |name| pixels(name).orientation;
     let turned = |is_mirrored, quarter_turns| Orientation {
         is_mirrored,
         quarter_turns,
@@ -87,8 +94,8 @@ fn photos_remember_how_the_camera_was_held() {
 
 #[test]
 fn color_profiles_are_kept() {
-    assert!(load("profile.jpg").prepared().profile.is_some());
-    assert!(load("rgb.jpg").prepared().profile.is_none());
+    assert!(pixels("profile.jpg").profile.is_some());
+    assert!(pixels("rgb.jpg").profile.is_none());
 }
 
 #[test]

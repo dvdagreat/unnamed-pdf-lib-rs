@@ -1,4 +1,4 @@
-use document::{Description, Dimension, Fit, Picture};
+use document::{Color, Description, Dimension, Fit, Picture};
 use taffy::Style;
 use text::TextSize;
 
@@ -14,6 +14,8 @@ const POINTS_PER_PIXEL: f32 = 0.75;
 pub(crate) struct PreparedPicture<'a> {
     pub(crate) picture: &'a Picture,
     pub(crate) tag: Option<TagId>,
+    /// The color of the surrounding text, unless the picture has its own.
+    pub(crate) color: Color,
 }
 
 /// A picture with the place that is left for it inside padding and border.
@@ -72,6 +74,7 @@ impl PlacedPicture<'_> {
             shape: is_cut.then_some((self.area, self.radii)),
             visible: None,
             tag: self.prepared.tag,
+            color: self.prepared.color,
         }
     }
 
@@ -96,10 +99,9 @@ impl PlacedPicture<'_> {
 }
 
 /// The size in points without any style, scaled down to fixed limits.
-#[allow(clippy::cast_precision_loss)]
 fn natural_size(picture: &Picture) -> (f32, f32) {
-    let width = picture.image.width() as f32 * POINTS_PER_PIXEL;
-    let height = picture.image.height() as f32 * POINTS_PER_PIXEL;
+    let width = picture.image.width() * POINTS_PER_PIXEL;
+    let height = picture.image.height() * POINTS_PER_PIXEL;
     let scale_to = |limit: Dimension, size: f32| match limit {
         Dimension::Length(limit) if limit.points() > 0.0 => (limit.points() / size).min(1.0),
         _ => 1.0,

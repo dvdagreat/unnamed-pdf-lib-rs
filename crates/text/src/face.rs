@@ -1,3 +1,4 @@
+use drawing::Path;
 use std::fmt;
 use std::sync::Arc;
 
@@ -8,8 +9,8 @@ use skrifa::instance::{LocationRef, Size};
 use skrifa::string::StringId;
 use skrifa::{FontRef, MetadataProvider, Tag};
 
+use crate::FontError;
 use crate::outline::read_outline;
-use crate::{FontError, OutlineStep};
 
 /// One font file. Copies share the same data.
 #[derive(Clone)]
@@ -82,7 +83,7 @@ impl FontFace {
         metrics.h_advance(GlyphId::from(glyph)) / self.0.metrics.units_per_em
     }
 
-    pub fn outline(&self, glyph: u16) -> Vec<OutlineStep> {
+    pub fn outline(&self, glyph: u16) -> Path {
         read_outline(&self.0.bytes, glyph)
     }
 

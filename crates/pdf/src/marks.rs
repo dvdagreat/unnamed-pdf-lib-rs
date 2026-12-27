@@ -5,11 +5,13 @@
 
 use std::collections::BTreeMap;
 
+use drawing::Transform;
 use pdf_writer::{Content, Finish, Name, Pdf, Rect, Ref};
-use text::{FontFace, FontId, Fonts, OutlineStep};
+use text::{FontFace, FontId, Fonts};
 
 use crate::WriteError;
 use crate::font::UNITS_PER_SIZE;
+use crate::path::add_path;
 use crate::stream::compress;
 
 /// A mark that a run of text needs.
@@ -45,26 +47,8 @@ pub(crate) fn with_name<T>(shape: Ref, use_name: impl FnOnce(Name) -> T) -> T {
 
 fn write_shape(pdf: &mut Pdf, id: Ref, face: &FontFace, glyph: u16) {
     let mut content = Content::new();
-    let scale = |[x, y]: [f32; 2]| [x * UNITS_PER_SIZE, y * UNITS_PER_SIZE];
-    for step in face.outline(glyph) {
-        match step {
-            OutlineStep::MoveTo(point) => {
-                let [x, y] = scale(point);
-                content.move_to(x, y);
-            }
-            OutlineStep::LineTo(point) => {
-                let [x, y] = scale(point);
-                content.line_to(x, y);
-            }
-            OutlineStep::CurveTo(points) => {
-                let [[x1, y1], [x2, y2], [x, y]] = points.map(scale);
-                content.cubic_to(x1, y1, x2, y2, x, y);
-            }
-            OutlineStep::Close => {
-                content.close_path();
-            }
-        }
-    }
+    let scale = Transform::scale(UNITS_PER_SIZE, UNITS_PER_SIZE);
+    add_path(&mut content, &face.outline(glyph).transformed(scale));
     content.fill_nonzero();
 
     let [left, bottom, right, top] = face.metrics().bounds.map(|value| value * UNITS_PER_SIZE);

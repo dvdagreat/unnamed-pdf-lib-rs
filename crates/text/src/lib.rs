@@ -16,5 +16,4 @@ pub use face::{Decoration, FontFace, FontMetrics};
 pub use family::{FontFamily, FontStyle};
 pub use fonts::{FontId, Fonts};
 pub use line::{Line, LineRun, ShapedText, TextOptions, TextSize, TextSpan};
-pub use outline::OutlineStep;
 pub use shape::Glyph;

@@ -1,9 +1,11 @@
 //! Writes pages as PDF bytes.
 
 mod content;
+mod drawings;
 mod file;
 mod font;
 mod glyphs;
+mod gradients;
 mod marks;
 mod opacity;
 mod path;

@@ -11,10 +11,16 @@ publish.workspace = true
 [lib]
 name = "images"
 
+[features]
+# Reads SVG files.
+svg = ["dep:usvg"]
+
 [dependencies]
+drawing.workspace = true
 flate2.workspace = true
 png.workspace = true
 thiserror.workspace = true
+usvg = { workspace = true, optional = true }
 xxhash-rust.workspace = true
 zune-jpeg.workspace = true
 

@@ -16,6 +16,8 @@ default = []
 # Fonts that are compiled into the program.
 inter = ["dep:fonts", "fonts/inter"]
 noto-sans = ["dep:fonts", "fonts/noto-sans"]
+# Images from SVG files.
+svg = ["images/svg"]
 
 [dependencies]
 document.workspace = true
@@ -29,7 +31,7 @@ thiserror.workspace = true
 [dev-dependencies]
 dhat.workspace = true
 lopdf.workspace = true
-unnamed-pdf = { path = ".", features = ["inter", "noto-sans"] }
+unnamed-pdf = { path = ".", features = ["inter", "noto-sans", "svg"] }
 
 [lints]
 workspace = true

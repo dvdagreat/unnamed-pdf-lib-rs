@@ -5,11 +5,14 @@
 mod jpeg;
 mod png;
 mod profile;
+#[cfg(feature = "svg")]
+mod svg;
 
 use std::fmt;
 use std::io::Write;
 use std::sync::Arc;
 
+use drawing::Drawing;
 use flate2::Compression;
 use flate2::write::ZlibEncoder;
 use xxhash_rust::xxh3::xxh3_128;
@@ -22,8 +25,14 @@ const PIXEL_LIMIT: u64 = 100_000_000;
 #[derive(Clone, Debug, PartialEq, Eq, thiserror::Error)]
 #[non_exhaustive]
 pub enum ImageError {
-    #[error("the data is not a PNG or JPEG image")]
+    #[error("the data is not a PNG, JPEG or SVG image")]
     UnsupportedFormat,
+
+    #[error("the image is an SVG file, which needs the feature `svg`")]
+    SvgNotEnabled,
+
+    #[error("the SVG file uses {0}, which cannot be shown")]
+    UnsupportedSvg(&'static str),
 
     #[error("the image is damaged: {0}")]
     Damaged(String),
@@ -32,15 +41,26 @@ pub enum ImageError {
     TooLarge { width: u32, height: u32 },
 }
 
-/// A PNG or JPEG image. Copies share the same data.
+/// A PNG, JPEG or SVG image. Copies share the same data.
+///
+/// SVG images need the feature `svg`.
 #[derive(Clone)]
-pub struct Image(Arc<Prepared>);
+pub struct Image(Arc<Content>);
 
-/// An image in the form that a PDF stores it.
-#[derive(Debug, PartialEq)]
-pub struct Prepared {
-    /// The same for images that were loaded from the same bytes.
-    pub id: u128,
+struct Content {
+    id: u128,
+    data: ImageData,
+}
+
+#[derive(Clone, Debug, PartialEq)]
+pub enum ImageData {
+    Pixels(Pixels),
+    Drawing(Drawing),
+}
+
+/// Pixels in the form that a PDF stores them.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Pixels {
     pub width: u32,
     pub height: u32,
     pub bits_per_channel: u8,
@@ -78,43 +98,66 @@ pub struct Orientation {
 }
 
 impl Image {
-    /// Loads a PNG or JPEG file.
+    /// Loads a PNG, JPEG or SVG file.
     pub fn new(bytes: &[u8]) -> Result<Self, ImageError> {
-        let prepared = if png::is_png(bytes) {
-            png::prepare(bytes)?
+        let data = if png::is_png(bytes) {
+            ImageData::Pixels(png::prepare(bytes)?)
         } else if jpeg::is_jpeg(bytes) {
-            jpeg::prepare(bytes)?
+            ImageData::Pixels(jpeg::prepare(bytes)?)
         } else {
-            return Err(ImageError::UnsupportedFormat);
+            ImageData::Drawing(read_drawing(bytes)?)
         };
-        Ok(Self(Arc::new(prepared)))
+        Ok(Self(Arc::new(Content {
+            id: xxh3_128(bytes),
+            data,
+        })))
     }
 
-    /// Width in pixels when the image is the right way up.
-    pub fn width(&self) -> u32 {
-        if self.is_on_its_side() {
-            self.0.height
-        } else {
-            self.0.width
+    /// Width in CSS pixels when the image is the right way up.
+    pub fn width(&self) -> f32 {
+        self.size().0
+    }
+
+    /// Height in CSS pixels when the image is the right way up.
+    pub fn height(&self) -> f32 {
+        self.size().1
+    }
+
+    /// The same for images that were loaded from the same bytes.
+    pub fn id(&self) -> u128 {
+        self.0.id
+    }
+
+    pub fn data(&self) -> &ImageData {
+        &self.0.data
+    }
+
+    #[allow(clippy::cast_precision_loss)]
+    fn size(&self) -> (f32, f32) {
+        match &self.0.data {
+            ImageData::Pixels(pixels) => {
+                let (width, height) = (pixels.width as f32, pixels.height as f32);
+                if pixels.orientation.quarter_turns % 2 == 1 {
+                    (height, width)
+                } else {
+                    (width, height)
+                }
+            }
+            ImageData::Drawing(drawing) => (drawing.bounds.width(), drawing.bounds.height()),
         }
     }
+}
 
-    /// Height in pixels when the image is the right way up.
-    pub fn height(&self) -> u32 {
-        if self.is_on_its_side() {
-            self.0.width
-        } else {
-            self.0.height
-        }
+fn read_drawing(bytes: &[u8]) -> Result<Drawing, ImageError> {
+    let text = std::str::from_utf8(bytes).unwrap_or_default();
+    let text = text.trim_start_matches('\u{FEFF}').trim_start();
+    if !text.starts_with('<') {
+        return Err(ImageError::UnsupportedFormat);
     }
-
-    pub fn prepared(&self) -> &Prepared {
-        &self.0
-    }
-
-    fn is_on_its_side(&self) -> bool {
-        self.0.orientation.quarter_turns % 2 == 1
-    }
+    #[cfg(feature = "svg")]
+    return svg::read(text);
+    #[cfg(not(feature = "svg"))]
+    Err(ImageError::SvgNotEnabled)
 }
 
 impl PartialEq for Image {
@@ -137,10 +180,6 @@ fn check_size(width: u32, height: u32) -> Result<(), ImageError> {
         return Err(ImageError::TooLarge { width, height });
     }
     Ok(())
-}
-
-fn id_of(bytes: &[u8]) -> u128 {
-    xxh3_128(bytes)
 }
 
 /// Compresses rows of pixels after subtracting the row above, which makes most images smaller.

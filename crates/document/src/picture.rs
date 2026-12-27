@@ -1,9 +1,9 @@
 use images::Image;
 
 use crate::box_style::box_style_methods;
-use crate::{BoxStyle, percent};
+use crate::{BoxStyle, Color, Length, percent};
 
-/// An image on the page.
+/// An image on the page, such as a photo, a logo or an icon.
 ///
 /// It keeps its proportions. Without a size, one pixel is as large as a CSS
 /// pixel, and wide images shrink to the space they are in.
@@ -14,6 +14,9 @@ pub struct Picture {
     pub image: Image,
     pub description: Description,
     pub fit: Fit,
+    /// For the parts of an SVG image that use `currentColor`. Without it, they
+    /// have the color of the surrounding text.
+    pub color: Option<Color>,
 }
 
 /// What screen readers say about an image.
@@ -49,7 +52,13 @@ impl Picture {
             image,
             description: Description::default(),
             fit: Fit::default(),
+            color: None,
         }
+    }
+
+    /// A decorative image in a square with sides of `size`.
+    pub fn icon(image: Image, size: Length) -> Self {
+        Self::new(image).width(size).height(size).decorative()
     }
 
     /// Describes the image for people who cannot see it.
@@ -66,6 +75,12 @@ impl Picture {
 
     pub const fn fit(mut self, fit: Fit) -> Self {
         self.fit = fit;
+        self
+    }
+
+    /// Sets the color of the parts of an SVG image that use `currentColor`.
+    pub const fn color(mut self, color: Color) -> Self {
+        self.color = Some(color);
         self
     }
 

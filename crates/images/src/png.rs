@@ -3,8 +3,7 @@ use std::io::Cursor;
 use png::{BitDepth, ColorType, Decoder, Limits, Transformations};
 
 use crate::{
-    ColorProfile, Colors, Encoding, ImageError, Orientation, Prepared, check_size, compress_rows,
-    id_of,
+    ColorProfile, Colors, Encoding, ImageError, Orientation, Pixels, check_size, compress_rows,
 };
 
 const SIGNATURE: &[u8] = b"\x89PNG\r\n\x1a\n";
@@ -13,7 +12,7 @@ pub(crate) fn is_png(bytes: &[u8]) -> bool {
     bytes.starts_with(SIGNATURE)
 }
 
-pub(crate) fn prepare(bytes: &[u8]) -> Result<Prepared, ImageError> {
+pub(crate) fn prepare(bytes: &[u8]) -> Result<Pixels, ImageError> {
     let mut decoder = Decoder::new_with_limits(
         Cursor::new(bytes),
         Limits {
@@ -31,11 +30,11 @@ pub(crate) fn prepare(bytes: &[u8]) -> Result<Prepared, ImageError> {
     if is_ready_for_pdf && let Some(prepared) = reuse(bytes)? {
         return Ok(prepared);
     }
-    convert(bytes, decoder)
+    convert(decoder)
 }
 
 /// PDF can store the compressed pixels of a PNG file as they are, unless some are transparent.
-fn reuse(bytes: &[u8]) -> Result<Option<Prepared>, ImageError> {
+fn reuse(bytes: &[u8]) -> Result<Option<Pixels>, ImageError> {
     let mut reader = Decoder::new(Cursor::new(bytes))
         .read_info()
         .map_err(damaged)?;
@@ -49,8 +48,7 @@ fn reuse(bytes: &[u8]) -> Result<Option<Prepared>, ImageError> {
         (ColorType::Indexed, Some(palette)) => (Colors::Palette(palette.to_vec()), 3),
         _ => return Err(ImageError::Damaged("it has no palette".to_owned())),
     };
-    let prepared = Prepared {
-        id: id_of(bytes),
+    let prepared = Pixels {
         width: info.width,
         height: info.height,
         bits_per_channel: info.bit_depth as u8,
@@ -87,7 +85,7 @@ fn pixel_chunks(bytes: &[u8]) -> Vec<u8> {
 }
 
 /// Decodes the image and separates colors and transparency.
-fn convert(bytes: &[u8], mut decoder: Decoder<Cursor<&[u8]>>) -> Result<Prepared, ImageError> {
+fn convert(mut decoder: Decoder<Cursor<&[u8]>>) -> Result<Pixels, ImageError> {
     decoder.set_transformations(Transformations::EXPAND | Transformations::STRIP_16);
     let mut reader = decoder.read_info().map_err(damaged)?;
     let length = reader
@@ -110,8 +108,7 @@ fn convert(bytes: &[u8], mut decoder: Decoder<Cursor<&[u8]>>) -> Result<Prepared
         (pixels, None)
     };
     let width = frame.width as usize;
-    Ok(Prepared {
-        id: id_of(bytes),
+    Ok(Pixels {
         width: frame.width,
         height: frame.height,
         bits_per_channel: 8,
