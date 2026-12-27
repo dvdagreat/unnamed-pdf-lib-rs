@@ -9,6 +9,7 @@ mod glyphs;
 mod gradients;
 mod links;
 mod marks;
+mod objects;
 mod opacity;
 mod path;
 mod pictures;

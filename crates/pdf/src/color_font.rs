@@ -7,12 +7,13 @@ use std::collections::{BTreeMap, HashMap};
 
 use drawing::{Bounds, Drawing};
 use pdf_writer::types::{FontFlags, UnicodeCmap};
-use pdf_writer::{Finish, Name, Pdf, Rect, Ref};
+use pdf_writer::{Finish, Name, Rect, Ref};
 use text::{FontFace, FontId, Fonts};
 
 use crate::WriteError;
 use crate::drawings::{GraphicsStates, Objects, ShapeWriter};
 use crate::font::IDENTITY;
+use crate::objects::ObjectWriter;
 use crate::stream::{compress, compressed_stream};
 
 /// The color fonts that a document uses.
@@ -83,7 +84,7 @@ impl<'a> UsedColorFonts<'a> {
 
     pub(crate) fn write(
         &self,
-        pdf: &mut Pdf,
+        pdf: &mut ObjectWriter,
         next: &mut Ref,
         states: &mut GraphicsStates,
     ) -> Result<(), WriteError> {
@@ -123,7 +124,7 @@ impl ColorFont {
 }
 
 fn write_part(
-    pdf: &mut Pdf,
+    pdf: &mut ObjectWriter,
     face: &FontFace,
     part: &Part,
     next: &mut Ref,
@@ -149,7 +150,7 @@ fn write_part(
     let last = u8::try_from(glyphs.len().saturating_sub(1)).unwrap_or(u8::MAX);
     let bbox = Rect::new(bounds.min_x, bounds.min_y, bounds.max_x, bounds.max_y);
 
-    let mut font = pdf.type3_font(part.reference);
+    let mut font = pdf.object().type3_font(part.reference);
     font.bbox(bbox)
         .matrix([1.0 / units_per_em, 0.0, 0.0, 1.0 / units_per_em, 0.0, 0.0])
         .first_char(0)
@@ -173,11 +174,11 @@ fn write_part(
     for (code, Code { text, .. }) in (0..=u8::MAX).zip(&part.codes) {
         map.pair_with_multiple(code, text.chars());
     }
-    compressed_stream(pdf, to_unicode, &compress(&map.finish()));
+    compressed_stream(pdf.object(), to_unicode, &compress(&map.finish()));
 }
 
 fn write_glyph(
-    pdf: &mut Pdf,
+    pdf: &mut ObjectWriter,
     drawing: &Drawing,
     width: f32,
     objects: &mut Objects,
@@ -193,14 +194,15 @@ fn write_glyph(
         states,
     };
     let instructions = writer.draw_glyph(&drawing.shapes, width, objects);
-    compressed_stream(pdf, id, &compress(&instructions));
+    compressed_stream(pdf.object(), id, &compress(&instructions));
     id
 }
 
-fn write_descriptor(pdf: &mut Pdf, id: Ref, face: &FontFace, bbox: Rect) {
+fn write_descriptor(pdf: &mut ObjectWriter, id: Ref, face: &FontFace, bbox: Rect) {
     let metrics = face.metrics();
     let units = metrics.units_per_em;
-    pdf.font_descriptor(id)
+    pdf.object()
+        .font_descriptor(id)
         .name(Name(face.postscript_name().as_bytes()))
         .flags(FontFlags::SYMBOLIC)
         .bbox(bbox)

@@ -6,7 +6,9 @@ use document::Link;
 use layout::PaintedLink;
 use pdf_writer::types::{ActionType, AnnotationFlags, AnnotationType};
 use pdf_writer::writers::Destination;
-use pdf_writer::{Finish, Name, Pdf, Rect, Ref, Str, TextStr};
+use pdf_writer::{Finish, Name, Rect, Ref, Str, TextStr};
+
+use crate::objects::ObjectWriter;
 
 /// Links are written last, because they can lead to later pages.
 #[derive(Default)]
@@ -43,9 +45,9 @@ impl Links {
             .or_insert(Place { page, x, y });
     }
 
-    pub(crate) fn write(&self, pdf: &mut Pdf) {
+    pub(crate) fn write(&self, pdf: &mut ObjectWriter) {
         for area in &self.areas {
-            let mut annotation = pdf.annotation(area.id);
+            let mut annotation = pdf.object().annotation(area.id);
             annotation
                 .subtype(AnnotationType::Link)
                 .rect(area.rect)

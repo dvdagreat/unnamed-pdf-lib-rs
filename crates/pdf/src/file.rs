@@ -1,10 +1,9 @@
 use document::Metadata;
 use layout::{Page, Tags};
 use pdf_writer::types::{OutputIntentSubtype, TabOrder};
-use pdf_writer::writers::Resources;
-use pdf_writer::{Filter, Finish, Name, Pdf, Rect, Ref, TextStr};
+use pdf_writer::writers::{Catalog, DocumentInfo, Resources};
+use pdf_writer::{Filter, Finish, Name, Rect, Ref, TextStr};
 use text::Fonts;
-use xxhash_rust::xxh3::xxh3_128;
 
 use crate::color_font::UsedColorFonts;
 use crate::content::{PageContent, draw_page, with_font_name};
@@ -12,6 +11,7 @@ use crate::drawings::GraphicsStates;
 use crate::font::UsedFonts;
 use crate::links::{LinkArea, Links};
 use crate::marks::{self, MarkShapes};
+use crate::objects::ObjectWriter;
 use crate::opacity::{self, OpacityStates};
 use crate::pictures::{self, UsedImages};
 use crate::stream::{compress, compressed_stream};
@@ -40,7 +40,7 @@ pub fn write(
     metadata: &Metadata,
     accessibility: Accessibility,
 ) -> Result<Vec<u8>, WriteError> {
-    let mut pdf = Pdf::new();
+    let mut pdf = ObjectWriter::new();
     let mut shared = SharedObjects {
         next: FIRST_FREE,
         opacity: OpacityStates::default(),
@@ -56,7 +56,8 @@ pub fn write(
         .map(|page| write_page(&mut pdf, &page, &mut shared))
         .collect::<Result<Vec<Ref>, _>>()?;
 
-    pdf.pages(PAGE_TREE)
+    pdf.object()
+        .pages(PAGE_TREE)
         .count(i32::try_from(page_ids.len()).unwrap_or(i32::MAX))
         .kids(page_ids);
     shared.opacity.write(&mut pdf);
@@ -73,15 +74,15 @@ pub fn write(
         .tags
         .write(&mut pdf, TAG_TREE, DOCUMENT_TAG, &mut shared.next);
     write_info(&mut pdf, metadata);
-    pdf.metadata(XMP, xmp::packet(metadata, accessibility).as_bytes());
-    pdf.icc_profile(COLOR_PROFILE, &compress(&srgb::profile()))
+    pdf.object()
+        .metadata(XMP, xmp::packet(metadata, accessibility).as_bytes());
+    pdf.object()
+        .icc_profile(COLOR_PROFILE, &compress(&srgb::profile()))
         .n(3)
         .filter(Filter::FlateDecode);
     write_catalog(&mut pdf, metadata);
 
-    let id = xxh3_128(pdf.as_bytes()).to_be_bytes().to_vec();
-    pdf.set_file_id((id.clone(), id));
-    Ok(pdf.finish())
+    Ok(pdf.finish(CATALOG, INFO, shared.next))
 }
 
 /// Objects that several pages can use, and the next free object number.
@@ -97,7 +98,7 @@ pub(crate) struct SharedObjects<'a> {
 }
 
 fn write_page(
-    pdf: &mut Pdf,
+    pdf: &mut ObjectWriter,
     page: &Page,
     shared: &mut SharedObjects<'_>,
 ) -> Result<Ref, WriteError> {
@@ -105,12 +106,12 @@ fn write_page(
     let content_id = shared.next.bump();
 
     let mut content = draw_page(page, shared)?;
-    compressed_stream(pdf, content_id, &compress(&content.instructions));
+    compressed_stream(pdf.object(), content_id, &compress(&content.instructions));
     let tags = std::mem::take(&mut content.tags);
     let tag_list = (!tags.is_empty()).then(|| shared.tags.add_page(page_id, tags));
     let links = add_links(page_id, &mut content, shared);
 
-    let mut dictionary = pdf.page(page_id);
+    let mut dictionary = pdf.object().page(page_id);
     dictionary
         .parent(PAGE_TREE)
         .media_box(Rect::new(0.0, 0.0, page.size.width, page.size.height))
@@ -189,8 +190,8 @@ fn write_resources(
     shapes.finish();
 }
 
-fn write_info(pdf: &mut Pdf, metadata: &Metadata) {
-    let mut info = pdf.document_info(INFO);
+fn write_info(pdf: &mut ObjectWriter, metadata: &Metadata) {
+    let mut info = pdf.object().indirect(INFO).start::<DocumentInfo>();
     if let Some(title) = &metadata.title {
         info.title(TextStr(title));
     }
@@ -206,8 +207,8 @@ fn write_info(pdf: &mut Pdf, metadata: &Metadata) {
     info.producer(TextStr(PRODUCER));
 }
 
-fn write_catalog(pdf: &mut Pdf, metadata: &Metadata) {
-    let mut catalog = pdf.catalog(CATALOG);
+fn write_catalog(pdf: &mut ObjectWriter, metadata: &Metadata) {
+    let mut catalog = pdf.object().indirect(CATALOG).start::<Catalog>();
     catalog.pages(PAGE_TREE).metadata(XMP);
     if let Some(language) = &metadata.language {
         catalog.lang(TextStr(language));

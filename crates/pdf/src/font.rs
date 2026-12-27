@@ -3,12 +3,13 @@
 use std::collections::{BTreeMap, HashMap};
 
 use pdf_writer::types::{CidFontType, FontFlags, SystemInfo, UnicodeCmap};
-use pdf_writer::{Finish, Name, Pdf, Rect, Ref, Str};
+use pdf_writer::{Finish, Name, Rect, Ref, Str};
 use subsetter::GlyphRemapper;
 use text::{FontFace, FontId, Fonts};
 use xxhash_rust::xxh3::xxh3_64;
 
 use crate::WriteError;
+use crate::objects::ObjectWriter;
 use crate::stream::{compress, compressed_stream};
 
 pub(crate) const IDENTITY: SystemInfo = SystemInfo {
@@ -65,7 +66,7 @@ impl<'a> UsedFonts<'a> {
             .or_insert_with(|| UsedFont::new(face, next.bump())))
     }
 
-    pub(crate) fn write(&self, pdf: &mut Pdf, next: &mut Ref) -> Result<(), WriteError> {
+    pub(crate) fn write(&self, pdf: &mut ObjectWriter, next: &mut Ref) -> Result<(), WriteError> {
         self.used
             .values()
             .try_for_each(|font| font.write(pdf, next))
@@ -133,7 +134,7 @@ impl<'a> UsedFont<'a> {
         Some(code)
     }
 
-    fn write(&self, pdf: &mut Pdf, next: &mut Ref) -> Result<(), WriteError> {
+    fn write(&self, pdf: &mut ObjectWriter, next: &mut Ref) -> Result<(), WriteError> {
         let subset = subsetter::subset(self.face.bytes(), 0, &self.glyphs)
             .map_err(|_| WriteError::UnsupportedFont(self.face.postscript_name().to_owned()))?;
         let cff = find_table(&subset, CFF_TABLE);
@@ -150,7 +151,8 @@ impl<'a> UsedFont<'a> {
             Some(_) => format!("{base_name}-Identity-H"),
             None => base_name.clone(),
         };
-        pdf.type0_font(self.reference)
+        pdf.object()
+            .type0_font(self.reference)
             .base_font(Name(outer_name.as_bytes()))
             .encoding_predefined(Name(b"Identity-H"))
             .descendant_font(descendant)
@@ -158,7 +160,7 @@ impl<'a> UsedFont<'a> {
 
         self.write_cid_font(pdf, descendant, descriptor, &base_name, glyph_map);
         if let Some(id) = glyph_map {
-            compressed_stream(pdf, id, &compress(&self.glyph_map()));
+            compressed_stream(pdf.object(), id, &compress(&self.glyph_map()));
         }
         self.write_descriptor(pdf, descriptor, file, &base_name, cff.is_some());
         write_font_file(pdf, file, cff, &subset);
@@ -168,13 +170,13 @@ impl<'a> UsedFont<'a> {
 
     fn write_cid_font(
         &self,
-        pdf: &mut Pdf,
+        pdf: &mut ObjectWriter,
         id: Ref,
         descriptor: Ref,
         base_name: &str,
         glyph_map: Option<Ref>,
     ) {
-        let mut font = pdf.cid_font(id);
+        let mut font = pdf.object().cid_font(id);
         font.subtype(match glyph_map {
             Some(_) => CidFontType::Type2,
             None => CidFontType::Type0,
@@ -201,7 +203,14 @@ impl<'a> UsedFont<'a> {
             .collect()
     }
 
-    fn write_descriptor(&self, pdf: &mut Pdf, id: Ref, file: Ref, base_name: &str, is_cff: bool) {
+    fn write_descriptor(
+        &self,
+        pdf: &mut ObjectWriter,
+        id: Ref,
+        file: Ref,
+        base_name: &str,
+        is_cff: bool,
+    ) {
         /// PDF requires a stem width, but fonts do not store one and viewers ignore it.
         const TYPICAL_STEM_WIDTH: f32 = 80.0;
 
@@ -210,7 +219,7 @@ impl<'a> UsedFont<'a> {
         let mut flags = FontFlags::SYMBOLIC;
         flags.set(FontFlags::ITALIC, metrics.italic_angle != 0.0);
 
-        let mut descriptor = pdf.font_descriptor(id);
+        let mut descriptor = pdf.object().font_descriptor(id);
         descriptor
             .name(Name(base_name.as_bytes()))
             .flags(flags)
@@ -228,12 +237,12 @@ impl<'a> UsedFont<'a> {
     }
 
     /// Lets viewers copy, search and read the text.
-    fn write_unicode_map(&self, pdf: &mut Pdf, id: Ref) {
+    fn write_unicode_map(&self, pdf: &mut ObjectWriter, id: Ref) {
         let mut map = UnicodeCmap::new(Name(b"Custom"), IDENTITY);
         for (code, Code { text, .. }) in (0_u16..).zip(&self.codes).skip(1) {
             map.pair_with_multiple(code, text.chars());
         }
-        compressed_stream(pdf, id, &compress(&map.finish()));
+        compressed_stream(pdf.object(), id, &compress(&map.finish()));
     }
 }
 
@@ -243,10 +252,10 @@ fn is_same_text(left: &str, right: &str) -> bool {
     left == right || (is_space(left) && is_space(right))
 }
 
-fn write_font_file(pdf: &mut Pdf, id: Ref, cff: Option<&[u8]>, subset: &[u8]) {
+fn write_font_file(pdf: &mut ObjectWriter, id: Ref, cff: Option<&[u8]>, subset: &[u8]) {
     let data = cff.unwrap_or(subset);
     let compressed = compress(data);
-    let mut stream = compressed_stream(pdf, id, &compressed);
+    let mut stream = compressed_stream(pdf.object(), id, &compressed);
     if cff.is_some() {
         stream.pair(Name(b"Subtype"), Name(b"CIDFontType0C"));
     } else {

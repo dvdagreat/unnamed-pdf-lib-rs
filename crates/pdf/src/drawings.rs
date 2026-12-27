@@ -8,9 +8,10 @@ use drawing::{
 };
 use pdf_writer::types::{BlendMode, MaskType};
 use pdf_writer::writers::Resources;
-use pdf_writer::{Content, Filter, Finish, Name, Pdf, Rect, Ref};
+use pdf_writer::{Content, Filter, Finish, Name, Rect, Ref};
 
 use crate::gradients::{self, Channel};
+use crate::objects::ObjectWriter;
 use crate::path::add_path;
 use crate::stream::compress;
 
@@ -35,7 +36,7 @@ pub(crate) struct Objects {
 
 /// Turns shapes into drawing instructions.
 pub(crate) struct ShapeWriter<'a> {
-    pub(crate) pdf: &'a mut Pdf,
+    pub(crate) pdf: &'a mut ObjectWriter,
     pub(crate) next: &'a mut Ref,
     pub(crate) bounds: Bounds,
     /// The color of the surrounding text. Without it, the viewer keeps the current color.
@@ -56,10 +57,10 @@ struct StateKey {
 }
 
 impl GraphicsStates {
-    pub(crate) fn write(&self, pdf: &mut Pdf) {
+    pub(crate) fn write(&self, pdf: &mut ObjectWriter) {
         for (key, &id) in &self.0 {
             let opacity = f32::from(key.opacity) / 1000.0;
-            let mut state = pdf.ext_graphics(id);
+            let mut state = pdf.object().ext_graphics(id);
             state.non_stroking_alpha(opacity);
             if key.blend != Blend::Normal {
                 state.blend_mode(blend_mode(key.blend));
@@ -155,7 +156,7 @@ impl ShapeWriter<'_> {
         self.draw_all(&mut canvas, shapes);
 
         let instructions = compress(&canvas.content.finish());
-        let mut form = self.pdf.form_xobject(id, &instructions);
+        let mut form = self.pdf.object().form_xobject(id, &instructions);
         form.filter(Filter::FlateDecode);
         form.bbox(rect_of(self.bounds));
         if is_group {
@@ -250,7 +251,7 @@ impl ShapeWriter<'_> {
         let shading = self.next.bump();
         let surrounding = self.surrounding.unwrap_or(TextColor::BLACK);
         gradients::write(
-            self.pdf.function_shading(shading),
+            self.pdf.object().function_shading(shading),
             gradient,
             channel,
             surrounding,
@@ -293,7 +294,7 @@ impl ShapeWriter<'_> {
         let instructions = compress(&canvas.content.finish());
 
         let id = self.next.bump();
-        let mut form = self.pdf.form_xobject(id, &instructions);
+        let mut form = self.pdf.object().form_xobject(id, &instructions);
         form.filter(Filter::FlateDecode);
         form.bbox(rect_of(self.bounds));
         form.group()

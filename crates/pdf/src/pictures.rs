@@ -6,9 +6,10 @@ use document::Color;
 use images::{Colors, Encoding, Image, ImageData, Orientation, Pixels};
 use layout::PaintedImage;
 use pdf_writer::types::Predictor;
-use pdf_writer::{Filter, Finish, Name, Pdf, Rect, Ref};
+use pdf_writer::{Filter, Finish, Name, Rect, Ref};
 
 use crate::drawings::{GraphicsStates, ShapeWriter};
+use crate::objects::ObjectWriter;
 use crate::stream::compress;
 
 const RGB: Name = Name(b"DeviceRGB");
@@ -48,7 +49,12 @@ impl UsedImages {
             .0
     }
 
-    pub(crate) fn write(&self, pdf: &mut Pdf, next: &mut Ref, states: &mut GraphicsStates) {
+    pub(crate) fn write(
+        &self,
+        pdf: &mut ObjectWriter,
+        next: &mut Ref,
+        states: &mut GraphicsStates,
+    ) {
         for (key, (id, image)) in &self.used {
             match image.data() {
                 ImageData::Pixels(pixels) => write_image(pdf, *id, pixels, next),
@@ -110,11 +116,11 @@ fn orientation_matrices(orientation: Orientation) -> Vec<[f32; 6]> {
     turn.into_iter().chain(mirror).collect()
 }
 
-fn write_image(pdf: &mut Pdf, id: Ref, image: &Pixels, next: &mut Ref) {
+fn write_image(pdf: &mut ObjectWriter, id: Ref, image: &Pixels, next: &mut Ref) {
     let (width, height) = (as_number(image.width), as_number(image.height));
     let alpha_id = image.alpha.as_ref().map(|alpha| {
         let alpha_id = next.bump();
-        let mut mask = pdf.image_xobject(alpha_id, alpha);
+        let mut mask = pdf.object().image_xobject(alpha_id, alpha);
         mask.filter(Filter::FlateDecode);
         mask.decode_parms()
             .predictor(Predictor::PngOptimum)
@@ -132,14 +138,15 @@ fn write_image(pdf: &mut Pdf, id: Ref, image: &Pixels, next: &mut Ref) {
     };
     let profile_id = image.profile.as_ref().map(|profile| {
         let profile_id = next.bump();
-        pdf.icc_profile(profile_id, &compress(profile.bytes()))
+        pdf.object()
+            .icc_profile(profile_id, &compress(profile.bytes()))
             .n(channels)
             .filter(Filter::FlateDecode);
         profile_id
     });
 
     let bits = i32::from(image.bits_per_channel);
-    let mut object = pdf.image_xobject(id, &image.data);
+    let mut object = pdf.object().image_xobject(id, &image.data);
     match image.encoding {
         Encoding::Jpeg => {
             object.filter(Filter::DctDecode);

@@ -6,11 +6,12 @@
 use std::collections::BTreeMap;
 
 use drawing::Transform;
-use pdf_writer::{Content, Finish, Name, Pdf, Rect, Ref};
+use pdf_writer::{Content, Finish, Name, Rect, Ref};
 use text::{FontFace, FontId, Fonts};
 
 use crate::WriteError;
 use crate::font::UNITS_PER_SIZE;
+use crate::objects::ObjectWriter;
 use crate::path::add_path;
 use crate::stream::compress;
 
@@ -32,7 +33,7 @@ impl MarkShapes {
         *self.ids.entry((font, glyph)).or_insert_with(|| next.bump())
     }
 
-    pub(crate) fn write(&self, pdf: &mut Pdf, fonts: &Fonts) -> Result<(), WriteError> {
+    pub(crate) fn write(&self, pdf: &mut ObjectWriter, fonts: &Fonts) -> Result<(), WriteError> {
         for (&(font, glyph), &id) in &self.ids {
             let face = fonts.face(font).ok_or(WriteError::UnknownFont)?;
             write_shape(pdf, id, face, glyph);
@@ -45,7 +46,7 @@ pub(crate) fn with_name<T>(shape: Ref, use_name: impl FnOnce(Name) -> T) -> T {
     use_name(Name(format!("Mark{}", shape.get()).as_bytes()))
 }
 
-fn write_shape(pdf: &mut Pdf, id: Ref, face: &FontFace, glyph: u16) {
+fn write_shape(pdf: &mut ObjectWriter, id: Ref, face: &FontFace, glyph: u16) {
     let mut content = Content::new();
     let scale = Transform::scale(UNITS_PER_SIZE, UNITS_PER_SIZE);
     add_path(&mut content, &face.outline(glyph).transformed(scale));
@@ -53,7 +54,7 @@ fn write_shape(pdf: &mut Pdf, id: Ref, face: &FontFace, glyph: u16) {
 
     let [left, bottom, right, top] = face.metrics().bounds.map(|value| value * UNITS_PER_SIZE);
     let compressed = compress(&content.finish());
-    let mut form = pdf.form_xobject(id, &compressed);
+    let mut form = pdf.object().form_xobject(id, &compressed);
     form.filter(pdf_writer::Filter::FlateDecode);
     form.bbox(Rect::new(left, bottom, right, top));
     form.resources();

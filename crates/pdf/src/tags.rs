@@ -4,7 +4,9 @@ use document::HeadingLevel;
 use layout::{CellNames, Tag, TagId, TagKind, Tags};
 use pdf_writer::types::{ListNumbering, StructRole, TableHeaderScope};
 use pdf_writer::writers::{StructChildren, StructElement, StructTreeRoot};
-use pdf_writer::{Finish, Pdf, Rect, Ref, TextStr};
+use pdf_writer::{Finish, Rect, Ref, TextStr};
+
+use crate::objects::ObjectWriter;
 
 /// Links the content of the pages to the tags of the document.
 pub(crate) struct TagWriter<'a> {
@@ -87,7 +89,13 @@ impl<'a> TagWriter<'a> {
         as_number(self.owners.len() - 1)
     }
 
-    pub(crate) fn write(mut self, pdf: &mut Pdf, tree: Ref, document: Ref, next: &mut Ref) {
+    pub(crate) fn write(
+        mut self,
+        pdf: &mut ObjectWriter,
+        tree: Ref,
+        document: Ref,
+        next: &mut Ref,
+    ) {
         self.parts.sort_by_key(|&(tag, _)| tag);
         let (ids, children) = self.used_tags(next);
         let owners: Vec<Ref> = self
@@ -97,7 +105,7 @@ impl<'a> TagWriter<'a> {
                 Owner::Page(tags) => {
                     let list = next.bump();
                     let elements = tags.iter().filter_map(|tag| ids[tag.index()]);
-                    pdf.indirect(list).array().items(elements);
+                    pdf.object().indirect(list).array().items(elements);
                     list
                 }
                 Owner::Link(tag) => ids[tag.index()].unwrap_or(document),
@@ -105,7 +113,7 @@ impl<'a> TagWriter<'a> {
             .collect();
         write_root(pdf, tree, document, &owners);
 
-        let mut element = pdf.struct_element(document);
+        let mut element = pdf.object().struct_element(document);
         element.kind(StructRole::Document).parent(tree);
         let mut top_level = element.children();
         for (_, child) in entries_of(&children, None) {
@@ -119,7 +127,7 @@ impl<'a> TagWriter<'a> {
                 continue;
             };
             let parent = tag.parent.and_then(|parent| ids[parent.index()]);
-            let mut element = pdf.struct_element(reference);
+            let mut element = pdf.object().struct_element(reference);
             element
                 .kind(struct_role(&tag.kind))
                 .parent(parent.unwrap_or(document));
@@ -256,8 +264,8 @@ fn is_needed_when_empty(tag: &Tag) -> bool {
     matches!(tag.kind, TagKind::TableCell { .. })
 }
 
-fn write_root(pdf: &mut Pdf, tree: Ref, document: Ref, owners: &[Ref]) {
-    let mut root = pdf.indirect(tree).start::<StructTreeRoot>();
+fn write_root(pdf: &mut ObjectWriter, tree: Ref, document: Ref, owners: &[Ref]) {
+    let mut root = pdf.object().indirect(tree).start::<StructTreeRoot>();
     root.child(document)
         .parent_tree_next_key(as_number(owners.len()));
     let mut parents = root.parent_tree();

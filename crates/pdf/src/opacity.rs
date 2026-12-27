@@ -1,6 +1,8 @@
 use std::collections::BTreeMap;
 
-use pdf_writer::{Name, Pdf, Ref};
+use pdf_writer::{Name, Ref};
+
+use crate::objects::ObjectWriter;
 
 /// Graphics states for each alpha value in the file, shared by all pages.
 #[derive(Default)]
@@ -13,9 +15,10 @@ impl OpacityStates {
         *self.ids.entry(alpha).or_insert_with(|| next.bump())
     }
 
-    pub(crate) fn write(&self, pdf: &mut Pdf) {
+    pub(crate) fn write(&self, pdf: &mut ObjectWriter) {
         for (&alpha, &id) in &self.ids {
-            pdf.ext_graphics(id)
+            pdf.object()
+                .ext_graphics(id)
                 .non_stroking_alpha(f32::from(alpha) / 255.0);
         }
     }
