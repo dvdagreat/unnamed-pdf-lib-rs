@@ -1,0 +1,38 @@
+page 1, content 10.00 10.00 200.00 x 200.00
+  text 10.00 18.64 width 25.63 size 10 #000000ff "Head"
+  text 50.00 18.64 width 20.55 size 10 #000000ff "Two"
+  box 49.50 10.00 1.00 x 10.00 fill #9ca3afff
+  box 144.45 10.00 1.00 x 10.00 fill #9ca3afff
+  text 50.00 29.69 width 5.80 size 10 #000000ff "x"
+  text 80.00 29.69 width 6.02 size 10 #000000ff "y"
+  box 49.50 20.00 1.00 x 12.10 fill #9ca3afff
+  box 79.50 20.00 1.00 x 12.10 fill #9ca3afff
+  box 144.45 20.00 1.00 x 12.10 fill #9ca3afff
+  text 10.00 40.74 width 26.37 size 10 #000000ff "Sums"
+  text 50.00 41.79 width 5.62 size 10 #000000ff "a"
+  text 80.00 40.74 width 6.12 size 10 #000000ff "b"
+  box 49.50 32.10 1.00 x 12.10 fill #9ca3afff
+  box 79.50 32.10 1.00 x 12.10 fill #9ca3afff
+  box 144.45 32.10 1.00 x 12.10 fill #9ca3afff
+  text 55.00 57.84 width 5.71 size 10 #000000ff "c"
+  box 49.50 44.20 1.00 x 20.00 fill #9ca3afff
+  box 144.45 44.20 1.00 x 20.00 fill #9ca3afff
+  text 50.00 73.89 width 6.12 size 10 #000000ff "d"
+  text 80.00 73.89 width 5.83 size 10 #000000ff "e"
+  text 144.95 73.89 width 3.70 size 10 #000000ff "f"
+  box 49.50 64.20 1.00 x 12.10 fill #9ca3afff
+  box 79.50 64.20 1.00 x 12.10 fill #9ca3afff
+  box 144.45 64.20 1.00 x 12.10 fill #9ca3afff
+  text 50.00 84.94 width 24.23 size 10 #000000ff "Wide"
+  text 144.95 85.99 width 6.13 size 10 #000000ff "g"
+  box 49.50 76.30 1.00 x 12.10 fill #9ca3afff
+  box 144.45 76.30 1.00 x 12.10 fill #9ca3afff
+  text 10.00 97.04 width 43.04 size 10 #000000ff "Too wide"
+  text 50.00 98.09 width 20.44 size 10 #000000ff "next"
+  box 10.00 100.50 74.27 x 36.30 fill #dcfce7ff
+  text 10.00 135.43 width 33.74 size 10 #000000ff "Bottom"
+  text 84.27 110.19 width 23.06 size 10 #000000ff "Tall 1"
+  text 84.27 122.29 width 25.09 size 10 #000000ff "Tall 2"
+  text 84.27 134.38 width 25.17 size 10 #000000ff "Tall 3"
+  text 139.67 122.29 width 31.95 size 10 #000000ff "Middle"
+problem: `inner`: the content is 50.0 pt wider than its box

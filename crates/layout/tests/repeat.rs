@@ -1,14 +1,17 @@
 #![allow(clippy::unwrap_used)]
 
 use document::{
-    Color, Container, Document, Edges, Layer, PageSize, Paragraph, Position, Section, Span,
-    Watermark, pt,
+    Color, Container, Document, Edges, Heading, Layer, PageSize, Paragraph, Position, Section,
+    Span, Watermark, pt,
 };
 use layout::{LayoutError, Page, PaintItem, PaintedText, layout};
 use text::{FontFamily, Fonts};
 
 fn inter() -> Fonts {
-    Fonts::new().family(FontFamily::new("Inter", fonts::INTER.regular).unwrap())
+    let inter = FontFamily::new("Inter", fonts::INTER.regular)
+        .and_then(|family| family.bold(fonts::INTER.bold))
+        .unwrap();
+    Fonts::new().family(inter)
 }
 
 fn pages(document: &Document) -> Vec<Page> {
@@ -74,6 +77,22 @@ fn page_numbers_count_the_whole_document() {
     assert_eq!(
         labels,
         ["Page 1 of 4", "Page 2 of 4", "Page 3 of 4", "Page 4 of 4"]
+    );
+}
+
+#[test]
+fn page_numbers_work_in_watermarks_and_headings() {
+    let number = Heading::new("Page ").span(Span::page_number());
+    let document = Document::new()
+        .watermark(Watermark::new(Container::new().child(page_label())))
+        .section(page().header(number).child(block(300.0)));
+    let labels: Vec<Vec<String>> = pages(&document)
+        .iter()
+        .map(|page| words(page).into_iter().map(str::to_owned).collect())
+        .collect();
+    assert_eq!(
+        labels,
+        [["Page 1 of 2", "Page 1"], ["Page 2 of 2", "Page 2"]]
     );
 }
 

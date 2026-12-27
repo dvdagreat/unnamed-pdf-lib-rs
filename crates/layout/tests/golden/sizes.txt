@@ -1,0 +1,20 @@
+page 1, content 10.00 10.00 200.00 x 200.00
+  box 10.00 10.00 60.00 x 20.00 radius 12.50 1.00 fill #dcfce7ff border 3.00 #dc2626ff
+  box 10.00 30.00 30.00 x 24.00 radius 1.20 12.00 fill #dbeafeff
+  box 10.00 54.00 40.00 x 8.00 radius 0.26 7.74 fill #fef9c3ff
+  box 10.00 62.00 12.00 x 8.00 fill #dcfce7ff
+  image 10.00 62.00 12.00 x 8.00
+  image 24.00 62.00 7.50 x 5.00
+  box 10.00 70.00 11.00 x 7.33 fill #dbeafeff
+  image 10.00 70.00 11.00 x 7.33
+  box 10.00 77.33 50.00 x 10.00 fill #dcfce7ff
+  text 10.00 85.97 width 25.14 size 10 #000000ff "Basis"
+  box 60.00 77.33 150.00 x 10.00 fill #dbeafeff
+  text 60.00 85.97 width 20.67 size 10 #000000ff "Rest"
+  box 60.00 87.33 150.00 x 10.00 fill #fef9c3ff
+  text 60.00 95.97 width 35.86 size 10 #000000ff "Quarter"
+  box 10.00 97.33 17.72 x 16.00 border 1.00 #dc2626ff
+  text 11.00 111.24 width 15.72 size 8 #000000ff "Low"
+  text 30.72 111.24 width 37.23 size 16 #000000ff "Base"
+  text 70.95 111.24 width 19.83 size 10 #000000ff "Two"
+  text 70.95 121.24 width 22.88 size 10 #000000ff "rows"

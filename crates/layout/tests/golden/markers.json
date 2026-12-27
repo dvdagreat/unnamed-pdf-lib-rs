@@ -1,0 +1,155 @@
+{
+  "version": 1,
+  "title": "Golden",
+  "language": "en",
+  "textStyle": { "fontFamily": "Inter", "fontSize": 10 },
+  "sections": [
+    {
+      "page": { "size": { "width": 220, "height": 240 }, "margin": 10 },
+      "children": [
+        {
+          "type": "list",
+          "items": [
+            {
+              "children": [
+                { "type": "paragraph", "text": "Disc", "style": { "lineHeight": 1 } }
+              ]
+            },
+            {
+              "children": [
+                { "type": "paragraph", "text": "Circle", "style": { "lineHeight": 1 } }
+              ]
+            },
+            {
+              "children": [
+                { "type": "paragraph", "text": "Upper", "style": { "lineHeight": 1 } }
+              ]
+            }
+          ],
+          "marker": "disc"
+        },
+        {
+          "type": "list",
+          "items": [
+            {
+              "children": [
+                { "type": "paragraph", "text": "Circle", "style": { "lineHeight": 1 } }
+              ]
+            }
+          ],
+          "marker": "circle"
+        },
+        {
+          "type": "list",
+          "items": [
+            {
+              "children": [
+                { "type": "paragraph", "text": "Letter", "style": { "lineHeight": 1 } }
+              ]
+            }
+          ],
+          "marker": "upperLetter",
+          "start": 2
+        },
+        {
+          "type": "list",
+          "items": [
+            {
+              "children": [
+                { "type": "paragraph", "text": "Roman", "style": { "lineHeight": 1 } }
+              ]
+            }
+          ],
+          "marker": "lowerRoman",
+          "start": 9
+        },
+        {
+          "type": "list",
+          "items": [
+            {
+              "children": [
+                { "type": "paragraph", "text": "Text", "style": { "lineHeight": 1 } }
+              ]
+            }
+          ],
+          "marker": { "text": "Two\nlines" }
+        },
+        {
+          "type": "list",
+          "items": [
+            {
+              "children": [
+                { "type": "paragraph", "text": "No marker", "style": { "lineHeight": 1 } }
+              ]
+            }
+          ],
+          "marker": "none"
+        },
+        {
+          "type": "list",
+          "items": [
+            {
+              "children": [
+                {
+                  "type": "container",
+                  "style": { "padding": 2, "background": "#dcfce7" },
+                  "children": [
+                    { "type": "paragraph", "text": "In a box", "style": { "lineHeight": 1 } }
+                  ]
+                }
+              ]
+            },
+            {
+              "children": [
+                { "type": "container", "style": { "padding": 1, "background": "#dbeafe" } }
+              ]
+            },
+            {
+              "children": [
+                {
+                  "type": "list",
+                  "items": [
+                    {
+                      "children": [
+                        { "type": "paragraph", "text": "Inner", "style": { "lineHeight": 1 } }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "markerStyle": { "fontSize": 16 }
+        },
+        {
+          "type": "list",
+          "items": [
+            {
+              "children": [
+                { "type": "paragraph", "text": " ", "style": { "lineHeight": 1 } }
+              ]
+            },
+            {
+              "children": [
+                { "type": "paragraph", "text": "אחרי רווח", "style": { "lineHeight": 1 } }
+              ]
+            }
+          ],
+          "marker": "number"
+        }
+      ]
+    },
+    {
+      "page": { "size": { "width": 220, "height": 120 }, "margin": 10 },
+      "children": [
+        { "type": "container", "style": { "height": 78, "background": "#fef9c3" } },
+        {
+          "type": "list",
+          "items": [{ "children": [] }],
+          "markerStyle": { "fontSize": 20 }
+        },
+        { "type": "paragraph", "text": "After", "style": { "lineHeight": 1 } }
+      ]
+    }
+  ]
+}

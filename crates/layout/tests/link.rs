@@ -63,6 +63,17 @@ fn text_can_be_clicked_where_it_is() {
 }
 
 #[test]
+fn a_heading_can_lead_to_another_component() {
+    let heading = Heading::new("See ").span(Span::new("the end").link("#end"));
+    let end = Paragraph::new("End").id("end");
+    let layout = arrange_section(section().child(heading).child(end));
+    assert_eq!(problems(&layout), []);
+    assert_eq!(links(&layout.pages[0]).len(), 1);
+    let leads_here = |item: &PaintItem| matches!(item, PaintItem::LinkTarget { .. });
+    assert!(layout.pages[0].items.iter().any(leads_here));
+}
+
+#[test]
 fn a_link_with_several_styles_is_one_link() {
     let paragraph = Paragraph::new(Span::new("one ").link(URL))
         .span(Span::new("two").bold(true).link(URL))

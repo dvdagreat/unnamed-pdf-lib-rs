@@ -368,6 +368,24 @@ fn every_row_has_a_tag_for_each_column() {
 }
 
 #[test]
+fn a_table_has_one_header_and_one_body() {
+    let table = Table::new()
+        .header([text("Name")])
+        .header([text("Unit")])
+        .row([text("a")])
+        .row([text("b")]);
+    let kinds: Vec<TagKind> = arrange(table)
+        .tags
+        .iter()
+        .map(|(_, tag)| tag.kind.clone())
+        .collect();
+    let count = |wanted: &TagKind| kinds.iter().filter(|kind| *kind == wanted).count();
+    assert_eq!(count(&TagKind::TableHeader), 1);
+    assert_eq!(count(&TagKind::TableBody), 1);
+    assert_eq!(count(&TagKind::TableRow), 4);
+}
+
+#[test]
 fn an_empty_table_is_not_a_problem() {
     let layout = arrange(Table::new());
     assert_eq!(layout.pages[0].items, []);

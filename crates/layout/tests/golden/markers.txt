@@ -1,0 +1,37 @@
+page 1, content 10.00 10.00 200.00 x 220.00
+  box 14.00 13.69 3.50 x 3.50 radius 1.75 1.75 fill #000000ff
+  text 22.50 18.64 width 20.63 size 10 #000000ff "Disc"
+  box 14.00 23.69 3.50 x 3.50 radius 1.75 1.75 fill #000000ff
+  text 22.50 28.64 width 27.29 size 10 #000000ff "Circle"
+  box 14.00 33.69 3.50 x 3.50 radius 1.75 1.75 fill #000000ff
+  text 22.50 38.64 width 29.28 size 10 #000000ff "Upper"
+  box 14.00 43.69 3.50 x 3.50 radius 1.75 1.75 border 0.60 #000000ff
+  text 22.50 48.64 width 27.29 size 10 #000000ff "Circle"
+  text 10.00 58.64 width 9.42 size 10 #000000ff "B."
+  text 24.42 58.64 width 27.52 size 10 #000000ff "Letter"
+  text 10.00 68.64 width 10.76 size 10 #000000ff "ix."
+  text 25.76 68.64 width 32.57 size 10 #000000ff "Roman"
+  text 10.00 78.64 width 44.50 size 10 #000000ff "Two lines"
+  text 59.50 78.64 width 20.21 size 10 #000000ff "Text"
+  text 10.00 88.64 width 49.50 size 10 #000000ff "No marker"
+  box 30.00 90.00 180.00 x 14.00 fill #dcfce7ff
+  box 16.40 92.72 5.60 x 5.60 radius 2.80 2.80 fill #000000ff
+  text 32.00 100.64 width 37.19 size 10 #000000ff "In a box"
+  box 16.40 111.58 5.60 x 5.60 radius 2.80 2.80 fill #000000ff
+  box 30.00 104.00 180.00 x 2.00 fill #dbeafeff
+  box 34.00 127.05 3.50 x 3.50 radius 1.75 1.75 border 0.60 #000000ff
+  box 16.40 124.08 5.60 x 5.60 radius 2.80 2.80 fill #000000ff
+  text 42.50 132.00 width 24.10 size 10 #000000ff "Inner"
+  text 207.97 142.00 width -0.00 size 10 #000000ff "\u{200f}"
+  text 203.90 142.00 width 4.07 size 10 #000000ff "1"
+  text 201.02 142.00 width 2.88 size 10 #000000ff "."
+  text 7.19 142.00 width 2.81 size 10 #000000ff " "
+  text 210.00 152.24 width -0.00 size 10 #000000ff "\u{200f}"
+  text 203.90 152.24 width 6.10 size 10 #000000ff "2"
+  text 201.02 152.24 width 2.88 size 10 #000000ff "."
+  text 154.33 152.24 width 41.69 size 10 #000000ff "אחרי רווח"
+page 2, content 10.00 10.00 200.00 x 100.00
+  box 10.00 10.00 200.00 x 78.00 fill #fef9c3ff
+page 3, content 10.00 10.00 200.00 x 100.00
+  box 18.00 19.48 7.00 x 7.00 radius 3.50 3.50 fill #000000ff
+  text 10.00 42.84 width 23.03 size 10 #000000ff "After"

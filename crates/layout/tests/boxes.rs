@@ -1,6 +1,6 @@
 #![allow(clippy::unwrap_used)]
 
-use document::{Color, Container, Corners, Document, PageSize, Section, pt};
+use document::{Color, Container, Corners, Document, PageSize, Section, percent, pt};
 use layout::{LayoutError, PaintItem, PaintedBorder, PaintedBox, Radii, Rect, layout};
 use text::Fonts;
 
@@ -135,6 +135,8 @@ fn invalid_lengths_are_rejected() {
         ("height", Container::new().height(pt(f32::NAN))),
         ("border width", Container::new().border(pt(-2.0), RED)),
         ("corner radius", Container::new().radius(pt(f32::INFINITY))),
+        ("margin", Container::new().margin(pt(f32::NAN))),
+        ("position", Container::new().top(percent(f32::INFINITY))),
     ];
     for (expected, container) in cases {
         let nested = Container::new().child(container);
