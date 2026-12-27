@@ -27,17 +27,17 @@ Times are IST. Unit and integration tests are part of each feature and not liste
 
 | ID | Task | Status | Added | Updated | Completed |
 | --- | --- | --- | --- | --- | --- |
-| T-011 | Load and embed fonts | To do | 2026-12-27 17:06 |  |  |
+| T-011 | Load and embed fonts | Done | 2026-12-27 17:06 | 2026-12-27 18:09 | 2026-12-27 18:09 |
 | T-012 | Shaping and font fallback | Done | 2026-12-27 17:06 | 2026-12-27 17:59 | 2026-12-27 17:59 |
 | T-013 | Line breaks | Done | 2026-12-27 17:06 | 2026-12-27 17:59 | 2026-12-27 17:59 |
 | T-014 | Right to left text | Done | 2026-12-27 17:06 | 2026-12-27 17:59 | 2026-12-27 17:59 |
-| T-015 | Paragraphs and mixed styles | To do | 2026-12-27 17:06 |  |  |
-| T-016 | Headings | To do | 2026-12-27 17:06 |  |  |
+| T-015 | Paragraphs and mixed styles | Done | 2026-12-27 17:06 | 2026-12-27 18:09 | 2026-12-27 18:09 |
+| T-016 | Headings | Done | 2026-12-27 17:06 | 2026-12-27 18:09 | 2026-12-27 18:09 |
 | T-017 | Emoji | To do | 2026-12-27 17:06 |  |  |
-| T-047 | Font sizes | To do | 2026-12-27 17:27 |  |  |
-| T-048 | Bold and italic | To do | 2026-12-27 17:27 |  |  |
-| T-049 | Underline and strikethrough | To do | 2026-12-27 17:27 |  |  |
-| T-050 | Text alignment: left, right, center, justify | To do | 2026-12-27 17:27 |  |  |
+| T-047 | Font sizes | Done | 2026-12-27 17:27 | 2026-12-27 18:09 | 2026-12-27 18:09 |
+| T-048 | Bold and italic | Done | 2026-12-27 17:27 | 2026-12-27 18:09 | 2026-12-27 18:09 |
+| T-049 | Underline and strikethrough | Done | 2026-12-27 17:27 | 2026-12-27 18:09 | 2026-12-27 18:09 |
+| T-050 | Text alignment: left, right, center, justify | Done | 2026-12-27 17:27 | 2026-12-27 18:09 | 2026-12-27 18:09 |
 | T-054 | Show a hyphen at soft hyphens | To do | 2026-12-27 17:59 |  |  |
 
 ## Layout
@@ -85,7 +85,8 @@ Times are IST. Unit and integration tests are part of each feature and not liste
 | T-040 | Benchmarks for speed and memory | To do | 2026-12-27 17:06 |  |  |
 | T-041 | Stress and load tests | To do | 2026-12-27 17:06 |  |  |
 | T-042 | WebAssembly build check | Done | 2026-12-27 17:06 | 2026-12-27 17:50 | 2026-12-27 17:50 |
-| T-053 | Compress page content | To do | 2026-12-27 17:36 |  |  |
+| T-053 | Compress page content | Done | 2026-12-27 17:36 | 2026-12-27 18:09 | 2026-12-27 18:09 |
+| T-055 | Check text copying in PDFium, pdf.js, Poppler and MuPDF automatically | To do | 2026-12-27 18:09 |  |  |
 
 ## Release
 

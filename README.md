@@ -4,6 +4,31 @@ A Rust library for building PDFs from components such as paragraphs, tables, ima
 
 Status: in development. The API is not ready for use.
 
+## Example
+
+```rust
+use unnamed_pdf::{Document, Fonts, Heading, PageSize, Paragraph, Section, bundled, mm, render};
+
+let fonts = Fonts::new().family(bundled::inter()?);
+let document = Document::new()
+    .title("Monthly report")
+    .language("en")
+    .section(
+        Section::new(PageSize::A4)
+            .margin(mm(20.0))
+            .child(Heading::new("Monthly report"))
+            .child(Paragraph::new("Sales grew in every region.")),
+    );
+let output = render(&document, &fonts)?;
+std::fs::write("report.pdf", output.bytes)?;
+```
+
+More examples are in [crates/facade/examples](crates/facade/examples). Run one with `cargo run --example text_styles`. It writes to `target/examples-output`.
+
+## Fonts
+
+The library uses only the fonts it is given. Inter and Noto Sans can be compiled in with the features `inter` and `noto-sans`. Bold and italic need their own font files.
+
 ## Goals
 
 - Layout that follows CSS where it can: flex, padding, margin, absolute and relative positions.
@@ -21,4 +46,4 @@ Status: in development. The API is not ready for use.
 
 ## License
 
-Licensed under either of [MIT](LICENSE-MIT) or [Apache-2.0](LICENSE-APACHE), at your option.
+The code is licensed under either of [MIT](LICENSE-MIT) or [Apache-2.0](LICENSE-APACHE), at your option. The bundled fonts are licensed under the [SIL Open Font License](crates/fonts/assets/inter/OFL.txt).

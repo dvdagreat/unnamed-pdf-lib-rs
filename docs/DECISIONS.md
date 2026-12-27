@@ -82,6 +82,8 @@ Limit, 2026-12-27 17:06
 
 subsetter 0.2.6 depends on skrifa 0.42 while the latest is 0.50. This adds build time and some size. It goes away when subsetter updates.
 
+Resolved, 2026-12-27 18:09. The older version is needed only for variable fonts, which are turned off in subsetter.
+
 ## D-011: Missing accessibility details give a warning
 
 Decision, 2026-12-27 17:27
@@ -167,3 +169,27 @@ CSS lets such words run past the edge by default. On paper the rest would be los
 Limit, 2026-12-27 17:59
 
 Lines can break at a soft hyphen, but no hyphen is drawn there.
+
+## D-022: Draw accents and vowel signs as shapes
+
+Decision, 2026-12-27 18:09
+
+In scripts such as Hindi, Thai and Arabic, one letter can consist of a base and separate marks. When marks were written as text, Chrome, Poppler and MuPDF added stray characters or spaces when copying. Now the base carries the full text and the marks are drawn as shapes. The page looks the same, and all four engines that were tested (PDFium, pdf.js, Poppler, MuPDF) return the original text.
+
+## D-023: One code for each meaning of a glyph
+
+Decision, 2026-12-27 18:09
+
+A glyph can stand for different text in different places. Each meaning gets its own code in the PDF, so copying and searching work without extra hints in the page.
+
+## L-003: Fonts with CFF outlines rely on replacement text
+
+Limit, 2026-12-27 18:09
+
+These fonts allow one code for each glyph, so D-023 does not apply. If a glyph has two meanings, the second is written as replacement text, which some viewers ignore.
+
+## L-004: Text does not continue on the next page yet
+
+Limit, 2026-12-27 18:09
+
+Content that is taller than the page runs off the bottom. Page breaks are T-021.
