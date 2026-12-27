@@ -36,6 +36,10 @@ impl Color {
         self.alpha == 0
     }
 
+    pub const fn is_opaque(self) -> bool {
+        self.alpha == u8::MAX
+    }
+
     pub fn if_visible(self) -> Option<Self> {
         (!self.is_invisible()).then_some(self)
     }

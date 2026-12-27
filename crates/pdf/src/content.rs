@@ -23,6 +23,22 @@ pub(crate) fn draw_page(page: &Page) -> Vec<u8> {
     painter.content.finish().to_vec()
 }
 
+/// Ends the background under the middle of an opaque border.
+///
+/// If both shared an outer edge, viewers would show a thin line of background around the border.
+fn background_shape(painted: &PaintedBox) -> (Rect, Radii) {
+    match painted.border {
+        Some(border) if border.color.is_opaque() => {
+            let inset = border.width / 2.0;
+            (
+                painted.rect.inset(Edges::all(pt(inset))),
+                painted.radii.inside_border(inset),
+            )
+        }
+        _ => (painted.rect, painted.radii),
+    }
+}
+
 struct Painter {
     content: Content,
     page_height: f32,
@@ -45,7 +61,8 @@ impl Painter {
     fn draw_box(&mut self, painted: &PaintedBox) {
         self.content.begin_marked_content(ARTIFACT);
         if let Some(color) = painted.background {
-            self.fill_rect(painted.rect, painted.radii, color);
+            let (rect, radii) = background_shape(painted);
+            self.fill_rect(rect, radii, color);
         }
         if let Some(border) = painted.border {
             self.fill_border(painted.rect, painted.radii, border);
