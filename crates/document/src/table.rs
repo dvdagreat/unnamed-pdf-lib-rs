@@ -257,6 +257,13 @@ impl Cell {
         self
     }
 
+    /// The space around the content: its own padding, or else that of all cells.
+    #[must_use]
+    pub fn padding_in(&self, table: &Table) -> Edges {
+        let in_style = Some(self.content.style.padding).filter(|padding| *padding != Edges::ZERO);
+        self.padding.or(in_style).unwrap_or(table.cell_padding)
+    }
+
     pub const fn column_span(mut self, columns: usize) -> Self {
         self.column_span = columns;
         self

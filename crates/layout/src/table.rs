@@ -55,7 +55,7 @@ impl<'a> PlacedCell<'a> {
     ) -> Result<NodeId, LayoutError> {
         let content = &self.place.cell.content;
         let mut style = container_style(content)?;
-        style.padding = padding_of(self.place.cell.padding.unwrap_or(table.cell_padding))?;
+        style.padding = padding_of(self.place.cell.padding_in(table))?;
         if width != taffy::Dimension::auto() {
             style.size.width = width;
         }
