@@ -99,3 +99,9 @@ A PDF states in its metadata which standards it meets. A PDF with accessibility 
 Decision, 2026-12-27 17:27
 
 The development machine signs commits with its own key. GitHub shows them as unverified because the key does not belong to the author's account.
+
+## D-014: Layers only set the stacking order
+
+Decision, 2026-12-27 17:31
+
+All layers are always visible. Showing and hiding layers in the viewer is recorded as F-001 in [Future Scope](FUTURE_SCOPE.md).

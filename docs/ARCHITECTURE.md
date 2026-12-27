@@ -46,7 +46,7 @@ Headers, footers, watermarks and page numbers are placed on each page after spli
 
 ## Layers
 
-A layer is a named group with a position in the stacking order. Within a layer, later components draw over earlier ones. The watermark sits below all layers.
+A layer is a named group with a position in the stacking order. Within a layer, later components draw over earlier ones. The watermark sits below all layers. Layers are always visible. See D-014.
 
 ## Accessibility
 

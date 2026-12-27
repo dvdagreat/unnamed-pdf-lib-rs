@@ -17,6 +17,7 @@ Status: in development. The API is not ready for use.
 - [Architecture](docs/ARCHITECTURE.md)
 - [Decisions](docs/DECISIONS.md)
 - [Checklist](docs/CHECKLIST.md)
+- [Future scope](docs/FUTURE_SCOPE.md)
 
 ## License
 
