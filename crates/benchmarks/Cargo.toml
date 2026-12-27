@@ -1,0 +1,35 @@
+[package]
+name = "unnamed-pdf-benchmarks"
+description = "Benchmarks, stress tests and load tests"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[lib]
+name = "benchmarks"
+bench = false
+
+[[bin]]
+name = "stress"
+bench = false
+
+[[bin]]
+name = "load"
+bench = false
+
+[[bench]]
+name = "render"
+harness = false
+
+[dependencies]
+lopdf.workspace = true
+unnamed-pdf = { path = "../facade", features = ["inter", "svg"] }
+
+[dev-dependencies]
+criterion.workspace = true
+
+[lints]
+workspace = true

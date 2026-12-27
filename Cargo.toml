@@ -20,6 +20,7 @@ pdf = { package = "unnamed-pdf-writer", path = "crates/pdf" }
 testing = { package = "unnamed-pdf-testing", path = "crates/testing" }
 text = { package = "unnamed-pdf-text", path = "crates/text" }
 fonts = { package = "unnamed-pdf-fonts", path = "crates/fonts", default-features = false }
+criterion = { version = "0.8.2", default-features = false, features = ["cargo_bench_support"] }
 dhat = "0.3.3"
 flate2 = "1.1.11"
 harfrust = "0.16.2"
