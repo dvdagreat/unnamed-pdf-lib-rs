@@ -1,0 +1,89 @@
+# Checklist
+
+Times are IST. Unit and integration tests are part of each feature and not listed separately.
+
+## Setup
+
+| ID | Task | Status | Added | Updated | Completed |
+| --- | --- | --- | --- | --- | --- |
+| T-001 | Design documents and licenses | Done | 2026-12-27 17:06 | 2026-12-27 17:06 | 2026-12-27 17:06 |
+| T-002 | Workspace, formatting and lint rules | To do | 2026-12-27 17:06 |  |  |
+| T-003 | GitHub Actions: build, test, lint | To do | 2026-12-27 17:06 |  |  |
+
+## First PDF
+
+| ID | Task | Status | Added | Updated | Completed |
+| --- | --- | --- | --- | --- | --- |
+| T-004 | Units, colors and page sizes | To do | 2026-12-27 17:06 |  |  |
+| T-005 | Page margins and page padding | To do | 2026-12-27 17:06 |  |  |
+| T-006 | Write an empty page | To do | 2026-12-27 17:06 |  |  |
+| T-007 | Boxes with background, border and rounded corners | To do | 2026-12-27 17:06 |  |  |
+| T-008 | Alpha and transparency | To do | 2026-12-27 17:06 |  |  |
+| T-009 | Document metadata and tags | To do | 2026-12-27 17:06 |  |  |
+| T-010 | PDF standards check in GitHub Actions | To do | 2026-12-27 17:06 |  |  |
+
+## Text
+
+| ID | Task | Status | Added | Updated | Completed |
+| --- | --- | --- | --- | --- | --- |
+| T-011 | Load and embed fonts | To do | 2026-12-27 17:06 |  |  |
+| T-012 | Shaping and font fallback | To do | 2026-12-27 17:06 |  |  |
+| T-013 | Line breaks | To do | 2026-12-27 17:06 |  |  |
+| T-014 | Right to left text | To do | 2026-12-27 17:06 |  |  |
+| T-015 | Paragraphs and mixed styles | To do | 2026-12-27 17:06 |  |  |
+| T-016 | Headings | To do | 2026-12-27 17:06 |  |  |
+| T-017 | Emoji | To do | 2026-12-27 17:06 |  |  |
+
+## Layout
+
+| ID | Task | Status | Added | Updated | Completed |
+| --- | --- | --- | --- | --- | --- |
+| T-018 | Padding and margin | To do | 2026-12-27 17:06 |  |  |
+| T-019 | Flex layout | To do | 2026-12-27 17:06 |  |  |
+| T-020 | Relative and absolute positions | To do | 2026-12-27 17:06 |  |  |
+| T-021 | Page breaks | To do | 2026-12-27 17:06 |  |  |
+| T-022 | Headers and footers | To do | 2026-12-27 17:06 |  |  |
+| T-023 | Page numbers | To do | 2026-12-27 17:06 |  |  |
+| T-024 | Watermark | To do | 2026-12-27 17:06 |  |  |
+| T-025 | Layers | To do | 2026-12-27 17:06 |  |  |
+
+## Components
+
+| ID | Task | Status | Added | Updated | Completed |
+| --- | --- | --- | --- | --- | --- |
+| T-026 | Tables | To do | 2026-12-27 17:06 |  |  |
+| T-027 | Images: PNG and JPEG | To do | 2026-12-27 17:06 |  |  |
+| T-028 | SVG icons | To do | 2026-12-27 17:06 |  |  |
+| T-029 | Lists | To do | 2026-12-27 17:06 |  |  |
+| T-030 | Links | To do | 2026-12-27 17:06 |  |  |
+| T-031 | Dividers | To do | 2026-12-27 17:06 |  |  |
+| T-032 | Bookmarks | To do | 2026-12-27 17:06 |  |  |
+| T-033 | QR codes | To do | 2026-12-27 17:06 |  |  |
+
+## JSON
+
+| ID | Task | Status | Added | Updated | Completed |
+| --- | --- | --- | --- | --- | --- |
+| T-034 | Load and save documents | To do | 2026-12-27 17:06 |  |  |
+| T-035 | Versioned format with a published schema | To do | 2026-12-27 17:06 |  |  |
+
+## Quality
+
+| ID | Task | Status | Added | Updated | Completed |
+| --- | --- | --- | --- | --- | --- |
+| T-036 | Contract tests for the public API and JSON format | To do | 2026-12-27 17:06 |  |  |
+| T-037 | Property tests | To do | 2026-12-27 17:06 |  |  |
+| T-038 | Fuzz tests | To do | 2026-12-27 17:06 |  |  |
+| T-039 | Mutation tests | To do | 2026-12-27 17:06 |  |  |
+| T-040 | Benchmarks for speed and memory | To do | 2026-12-27 17:06 |  |  |
+| T-041 | Stress and load tests | To do | 2026-12-27 17:06 |  |  |
+| T-042 | WebAssembly build check | To do | 2026-12-27 17:06 |  |  |
+
+## Release
+
+| ID | Task | Status | Added | Updated | Completed |
+| --- | --- | --- | --- | --- | --- |
+| T-043 | One example per component | To do | 2026-12-27 17:06 |  |  |
+| T-044 | API reference | To do | 2026-12-27 17:06 |  |  |
+| T-045 | Library name | To do | 2026-12-27 17:06 |  |  |
+| T-046 | Publish to crates.io | To do | 2026-12-27 17:06 |  |  |

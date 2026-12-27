@@ -1,0 +1,83 @@
+# Decisions
+
+Each entry has a fixed number. Entries are not deleted. If one is replaced, it says which entry replaces it.
+
+Types: decision, hurdle, change, limit. Times are IST.
+
+## D-001: Write PDFs with pdf-writer
+
+Decision, 2026-12-27 17:06
+
+pdf-writer is low level, maintained and widely used. krilla offers more but is built on pdf-writer, and the project does not use libraries that wrap another PDF library. We write font embedding, images, transparency and tagging ourselves.
+
+## D-002: Accept Rust and JSON input
+
+Decision, 2026-12-27 17:06
+
+Both produce the same document tree. JSON lets a website save a design and send it to a server. HTML input is out of scope.
+
+## D-003: Support all major scripts
+
+Decision, 2026-12-27 17:06
+
+Latin, Indic, Arabic, Hebrew, Chinese, Japanese and Korean. This needs shaping, right to left text and font fallback from the start, so these are part of the text crate and not added later.
+
+## D-004: Target PDF/UA-1 and PDF/A-2a
+
+Decision, 2026-12-27 17:06
+
+Both use PDF 1.7. Level A of PDF/A-2 needs tagged content, which PDF/UA-1 needs too.
+
+## D-005: Use Taffy for flex layout
+
+Decision, 2026-12-27 17:06
+
+Taffy follows CSS flexbox and is widely used. It has no concept of pages, so page breaking is our own code.
+
+## D-006: The caller supplies fonts
+
+Decision, 2026-12-27 17:06
+
+The core has no bundled fonts and does not search the system, which keeps it small and its output the same on every machine. An optional crate provides one Latin font.
+
+## D-007: License under MIT or Apache-2.0
+
+Decision, 2026-12-27 17:06
+
+This is the usual choice for Rust libraries.
+
+## D-008: Push to main
+
+Decision, 2026-12-27 17:06
+
+Each commit must build and pass its tests before it is pushed.
+
+## D-009: Use icu_segmenter for line breaks
+
+Decision, 2026-12-27 17:06
+
+unicode-linebreak had its last release in 2023. icu_segmenter is maintained by the Unicode project and also handles languages written without spaces, such as Thai.
+
+## D-010: Make SVG icons an optional feature
+
+Decision, 2026-12-27 17:06
+
+Icons are SVG files read with usvg. usvg brings in about half of all dependencies, so users who do not need icons can leave it out.
+
+## H-001: PDF standards checker is not available in the development machine
+
+Hurdle, 2026-12-27 17:06
+
+veraPDF cannot be downloaded there. It will run in GitHub Actions instead. qpdf and Poppler are available locally and catch structural errors before each push.
+
+## H-002: Only stable Rust is available in the development machine
+
+Hurdle, 2026-12-27 17:06
+
+Fuzzing normally needs nightly Rust, and the WebAssembly target cannot be downloaded. Both will run in GitHub Actions. Property tests run locally.
+
+## L-001: Two versions of skrifa are compiled
+
+Limit, 2026-12-27 17:06
+
+subsetter 0.2.6 depends on skrifa 0.42 while the latest is 0.50. This adds build time and some size. It goes away when subsetter updates.
