@@ -1,0 +1,138 @@
+{
+  "version": 1,
+  "watermark": {
+    "children": [
+      {
+        "type": "paragraph",
+        "text": [
+          {
+            "text": "Draft"
+          }
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "page": {
+        "size": {
+          "width": 419.52756,
+          "height": 595.2756
+        },
+        "margin": {
+          "top": 20,
+          "right": 20,
+          "bottom": 20,
+          "left": 20
+        },
+        "padding": {
+          "top": 5,
+          "right": 5,
+          "bottom": 5,
+          "left": 5
+        }
+      },
+      "children": [
+        {
+          "type": "container",
+          "style": {
+            "margin": {
+              "top": "auto",
+              "right": "auto",
+              "bottom": "auto",
+              "left": "auto"
+            },
+            "padding": {
+              "top": 4,
+              "right": 4,
+              "bottom": 4,
+              "left": 4
+            },
+            "radius": {
+              "topLeft": 3,
+              "topRight": 3,
+              "bottomRight": 3,
+              "bottomLeft": 3
+            },
+            "gap": {
+              "row": 8,
+              "column": 8
+            },
+            "width": "10%",
+            "border": {
+              "width": 1,
+              "color": "#000000ff"
+            }
+          }
+        },
+        {
+          "type": "paragraph",
+          "text": [
+            {
+              "text": "Text",
+              "style": {}
+            }
+          ]
+        },
+        {
+          "type": "list",
+          "items": [
+            {
+              "children": [
+                {
+                  "type": "paragraph",
+                  "text": "One"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "cellPadding": {
+            "top": 3,
+            "right": 3,
+            "bottom": 3,
+            "left": 3
+          },
+          "columns": [
+            {
+              "width": 40
+            },
+            {
+              "width": "1fr"
+            }
+          ],
+          "header": [
+            {
+              "cells": [
+                {
+                  "children": [
+                    {
+                      "type": "paragraph",
+                      "text": "Head"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "rows": [
+            {
+              "cells": [
+                {
+                  "children": [
+                    {
+                      "type": "paragraph",
+                      "text": "Body"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

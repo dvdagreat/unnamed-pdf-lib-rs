@@ -1,0 +1,61 @@
+{
+  "version": 1,
+  "sections": [
+    {
+      "page": {
+        "size": "A4"
+      },
+      "children": [
+        {
+          "type": "container"
+        },
+        {
+          "type": "paragraph",
+          "text": "Text"
+        },
+        {
+          "type": "heading",
+          "level": 1,
+          "text": "Title"
+        },
+        {
+          "type": "image",
+          "name": "logo"
+        },
+        {
+          "type": "qrCode",
+          "text": "code"
+        },
+        {
+          "type": "divider"
+        },
+        {
+          "type": "list",
+          "items": [
+            {}
+          ]
+        },
+        {
+          "type": "table",
+          "rows": [
+            [
+              {}
+            ],
+            {
+              "cells": [
+                {}
+              ]
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "lines": {
+            "width": 1,
+            "color": "#000000"
+          }
+        }
+      ]
+    }
+  ]
+}

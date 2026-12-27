@@ -1,0 +1,586 @@
+{
+  "version": 1,
+  "bookmarks": true,
+  "keywords": [],
+  "sections": [
+    {
+      "page": {
+        "size": "A4",
+        "margin": 0,
+        "padding": 0
+      },
+      "layers": [],
+      "children": [
+        {
+          "type": "container",
+          "children": [],
+          "style": {
+            "width": "auto",
+            "height": "auto",
+            "minWidth": "auto",
+            "minHeight": "auto",
+            "maxWidth": "auto",
+            "maxHeight": "auto",
+            "margin": {
+              "top": 0,
+              "right": 0,
+              "bottom": 0,
+              "left": 0
+            },
+            "padding": {
+              "top": 0,
+              "right": 0,
+              "bottom": 0,
+              "left": 0
+            },
+            "radius": {
+              "topLeft": 0,
+              "topRight": 0,
+              "bottomRight": 0,
+              "bottomLeft": 0
+            },
+            "position": "static",
+            "top": "auto",
+            "right": "auto",
+            "bottom": "auto",
+            "left": "auto",
+            "grow": 0,
+            "shrink": 1,
+            "basis": "auto",
+            "breakBefore": false,
+            "keepTogether": false,
+            "keepWithNext": false,
+            "wrap": false,
+            "justify": "start",
+            "align": "stretch",
+            "gap": {
+              "row": 0,
+              "column": 0
+            }
+          }
+        },
+        {
+          "type": "paragraph",
+          "text": "Text",
+          "style": {
+            "width": "auto",
+            "height": "auto",
+            "minWidth": "auto",
+            "minHeight": "auto",
+            "maxWidth": "auto",
+            "maxHeight": "auto",
+            "margin": {
+              "top": 0,
+              "right": 0,
+              "bottom": 0,
+              "left": 0
+            },
+            "padding": {
+              "top": 0,
+              "right": 0,
+              "bottom": 0,
+              "left": 0
+            },
+            "radius": {
+              "topLeft": 0,
+              "topRight": 0,
+              "bottomRight": 0,
+              "bottomLeft": 0
+            },
+            "position": "static",
+            "top": "auto",
+            "right": "auto",
+            "bottom": "auto",
+            "left": "auto",
+            "grow": 0,
+            "shrink": 1,
+            "basis": "auto",
+            "breakBefore": false,
+            "keepTogether": false,
+            "keepWithNext": false
+          }
+        },
+        {
+          "type": "heading",
+          "level": 1,
+          "text": "Title",
+          "style": {
+            "width": "auto",
+            "height": "auto",
+            "minWidth": "auto",
+            "minHeight": "auto",
+            "maxWidth": "auto",
+            "maxHeight": "auto",
+            "margin": {
+              "top": 0,
+              "right": 0,
+              "bottom": 0,
+              "left": 0
+            },
+            "padding": {
+              "top": 0,
+              "right": 0,
+              "bottom": 0,
+              "left": 0
+            },
+            "radius": {
+              "topLeft": 0,
+              "topRight": 0,
+              "bottomRight": 0,
+              "bottomLeft": 0
+            },
+            "position": "static",
+            "top": "auto",
+            "right": "auto",
+            "bottom": "auto",
+            "left": "auto",
+            "grow": 0,
+            "shrink": 1,
+            "basis": "auto",
+            "breakBefore": false,
+            "keepTogether": false,
+            "keepWithNext": true
+          }
+        },
+        {
+          "type": "image",
+          "name": "logo",
+          "decorative": false,
+          "fit": "contain",
+          "style": {
+            "width": "auto",
+            "height": "auto",
+            "minWidth": "auto",
+            "minHeight": "auto",
+            "maxWidth": "100%",
+            "maxHeight": "auto",
+            "margin": {
+              "top": 0,
+              "right": 0,
+              "bottom": 0,
+              "left": 0
+            },
+            "padding": {
+              "top": 0,
+              "right": 0,
+              "bottom": 0,
+              "left": 0
+            },
+            "radius": {
+              "topLeft": 0,
+              "topRight": 0,
+              "bottomRight": 0,
+              "bottomLeft": 0
+            },
+            "position": "static",
+            "top": "auto",
+            "right": "auto",
+            "bottom": "auto",
+            "left": "auto",
+            "grow": 0,
+            "shrink": 1,
+            "basis": "auto",
+            "breakBefore": false,
+            "keepTogether": false,
+            "keepWithNext": false
+          }
+        },
+        {
+          "type": "qrCode",
+          "text": "code",
+          "correction": "medium",
+          "decorative": false,
+          "fit": "contain",
+          "style": {
+            "width": "auto",
+            "height": "auto",
+            "minWidth": "auto",
+            "minHeight": "auto",
+            "maxWidth": "100%",
+            "maxHeight": "auto",
+            "margin": {
+              "top": 0,
+              "right": 0,
+              "bottom": 0,
+              "left": 0
+            },
+            "padding": {
+              "top": 0,
+              "right": 0,
+              "bottom": 0,
+              "left": 0
+            },
+            "radius": {
+              "topLeft": 0,
+              "topRight": 0,
+              "bottomRight": 0,
+              "bottomLeft": 0
+            },
+            "position": "static",
+            "top": "auto",
+            "right": "auto",
+            "bottom": "auto",
+            "left": "auto",
+            "grow": 0,
+            "shrink": 1,
+            "basis": "auto",
+            "breakBefore": false,
+            "keepTogether": false,
+            "keepWithNext": false
+          }
+        },
+        {
+          "type": "divider",
+          "vertical": false,
+          "thickness": 1,
+          "pattern": "solid",
+          "style": {
+            "width": "auto",
+            "height": "auto",
+            "minWidth": "auto",
+            "minHeight": "auto",
+            "maxWidth": "auto",
+            "maxHeight": "auto",
+            "margin": {
+              "top": 0,
+              "right": 0,
+              "bottom": 0,
+              "left": 0
+            },
+            "padding": {
+              "top": 0,
+              "right": 0,
+              "bottom": 0,
+              "left": 0
+            },
+            "radius": {
+              "topLeft": 0,
+              "topRight": 0,
+              "bottomRight": 0,
+              "bottomLeft": 0
+            },
+            "position": "static",
+            "top": "auto",
+            "right": "auto",
+            "bottom": "auto",
+            "left": "auto",
+            "grow": 0,
+            "shrink": 1,
+            "basis": "auto",
+            "breakBefore": false,
+            "keepTogether": false,
+            "keepWithNext": false,
+            "color": "#d1d5db"
+          }
+        },
+        {
+          "type": "list",
+          "marker": "bullet",
+          "start": 1,
+          "gap": 0,
+          "items": [
+            {
+              "children": [],
+              "style": {
+                "width": "auto",
+                "height": "auto",
+                "minWidth": "auto",
+                "minHeight": "auto",
+                "maxWidth": "auto",
+                "maxHeight": "auto",
+                "margin": {
+                  "top": 0,
+                  "right": 0,
+                  "bottom": 0,
+                  "left": 0
+                },
+                "padding": {
+                  "top": 0,
+                  "right": 0,
+                  "bottom": 0,
+                  "left": 0
+                },
+                "radius": {
+                  "topLeft": 0,
+                  "topRight": 0,
+                  "bottomRight": 0,
+                  "bottomLeft": 0
+                },
+                "position": "static",
+                "top": "auto",
+                "right": "auto",
+                "bottom": "auto",
+                "left": "auto",
+                "grow": 0,
+                "shrink": 1,
+                "basis": "auto",
+                "breakBefore": false,
+                "keepTogether": false,
+                "keepWithNext": false,
+                "wrap": false,
+                "justify": "start",
+                "align": "stretch",
+                "gap": {
+                  "row": 0,
+                  "column": 0
+                }
+              }
+            }
+          ],
+          "style": {
+            "width": "auto",
+            "height": "auto",
+            "minWidth": "auto",
+            "minHeight": "auto",
+            "maxWidth": "auto",
+            "maxHeight": "auto",
+            "margin": {
+              "top": 0,
+              "right": 0,
+              "bottom": 0,
+              "left": 0
+            },
+            "padding": {
+              "top": 0,
+              "right": 0,
+              "bottom": 0,
+              "left": 0
+            },
+            "radius": {
+              "topLeft": 0,
+              "topRight": 0,
+              "bottomRight": 0,
+              "bottomLeft": 0
+            },
+            "position": "static",
+            "top": "auto",
+            "right": "auto",
+            "bottom": "auto",
+            "left": "auto",
+            "grow": 0,
+            "shrink": 1,
+            "basis": "auto",
+            "breakBefore": false,
+            "keepTogether": false,
+            "keepWithNext": false
+          }
+        },
+        {
+          "type": "table",
+          "cellPadding": {
+            "top": 4,
+            "right": 6,
+            "bottom": 4,
+            "left": 6
+          },
+          "verticalAlign": "top",
+          "columns": [],
+          "header": [],
+          "style": {
+            "width": "auto",
+            "height": "auto",
+            "minWidth": "auto",
+            "minHeight": "auto",
+            "maxWidth": "auto",
+            "maxHeight": "auto",
+            "margin": {
+              "top": 0,
+              "right": 0,
+              "bottom": 0,
+              "left": 0
+            },
+            "padding": {
+              "top": 0,
+              "right": 0,
+              "bottom": 0,
+              "left": 0
+            },
+            "radius": {
+              "topLeft": 0,
+              "topRight": 0,
+              "bottomRight": 0,
+              "bottomLeft": 0
+            },
+            "position": "static",
+            "top": "auto",
+            "right": "auto",
+            "bottom": "auto",
+            "left": "auto",
+            "grow": 0,
+            "shrink": 1,
+            "basis": "auto",
+            "breakBefore": false,
+            "keepTogether": false,
+            "keepWithNext": false
+          },
+          "rows": [
+            {
+              "cells": [
+                {
+                  "children": [],
+                  "columnSpan": 1,
+                  "rowSpan": 1,
+                  "namesRow": false,
+                  "style": {
+                    "width": "auto",
+                    "height": "auto",
+                    "minWidth": "auto",
+                    "minHeight": "auto",
+                    "maxWidth": "auto",
+                    "maxHeight": "auto",
+                    "margin": {
+                      "top": 0,
+                      "right": 0,
+                      "bottom": 0,
+                      "left": 0
+                    },
+                    "padding": {
+                      "top": 0,
+                      "right": 0,
+                      "bottom": 0,
+                      "left": 0
+                    },
+                    "radius": {
+                      "topLeft": 0,
+                      "topRight": 0,
+                      "bottomRight": 0,
+                      "bottomLeft": 0
+                    },
+                    "position": "static",
+                    "top": "auto",
+                    "right": "auto",
+                    "bottom": "auto",
+                    "left": "auto",
+                    "grow": 0,
+                    "shrink": 1,
+                    "basis": "auto",
+                    "breakBefore": false,
+                    "keepTogether": false,
+                    "keepWithNext": false,
+                    "wrap": false,
+                    "justify": "start",
+                    "align": "stretch",
+                    "gap": {
+                      "row": 0,
+                      "column": 0
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "cells": [
+                {
+                  "children": [],
+                  "columnSpan": 1,
+                  "rowSpan": 1,
+                  "namesRow": false,
+                  "style": {
+                    "width": "auto",
+                    "height": "auto",
+                    "minWidth": "auto",
+                    "minHeight": "auto",
+                    "maxWidth": "auto",
+                    "maxHeight": "auto",
+                    "margin": {
+                      "top": 0,
+                      "right": 0,
+                      "bottom": 0,
+                      "left": 0
+                    },
+                    "padding": {
+                      "top": 0,
+                      "right": 0,
+                      "bottom": 0,
+                      "left": 0
+                    },
+                    "radius": {
+                      "topLeft": 0,
+                      "topRight": 0,
+                      "bottomRight": 0,
+                      "bottomLeft": 0
+                    },
+                    "position": "static",
+                    "top": "auto",
+                    "right": "auto",
+                    "bottom": "auto",
+                    "left": "auto",
+                    "grow": 0,
+                    "shrink": 1,
+                    "basis": "auto",
+                    "breakBefore": false,
+                    "keepTogether": false,
+                    "keepWithNext": false,
+                    "wrap": false,
+                    "justify": "start",
+                    "align": "stretch",
+                    "gap": {
+                      "row": 0,
+                      "column": 0
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "cellPadding": {
+            "top": 4,
+            "right": 6,
+            "bottom": 4,
+            "left": 6
+          },
+          "verticalAlign": "top",
+          "columns": [],
+          "header": [],
+          "style": {
+            "width": "auto",
+            "height": "auto",
+            "minWidth": "auto",
+            "minHeight": "auto",
+            "maxWidth": "auto",
+            "maxHeight": "auto",
+            "margin": {
+              "top": 0,
+              "right": 0,
+              "bottom": 0,
+              "left": 0
+            },
+            "padding": {
+              "top": 0,
+              "right": 0,
+              "bottom": 0,
+              "left": 0
+            },
+            "radius": {
+              "topLeft": 0,
+              "topRight": 0,
+              "bottomRight": 0,
+              "bottomLeft": 0
+            },
+            "position": "static",
+            "top": "auto",
+            "right": "auto",
+            "bottom": "auto",
+            "left": "auto",
+            "grow": 0,
+            "shrink": 1,
+            "basis": "auto",
+            "breakBefore": false,
+            "keepTogether": false,
+            "keepWithNext": false
+          },
+          "rows": [],
+          "lines": {
+            "width": 1,
+            "color": "#000000",
+            "betweenRows": true,
+            "betweenColumns": true
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,64 @@
+{
+  "version": 1,
+  "watermark": {
+    "children": [
+      {
+        "type": "paragraph",
+        "text": "Draft"
+      }
+    ]
+  },
+  "sections": [
+    {
+      "page": {
+        "size": "A5",
+        "margin": 20,
+        "padding": 5
+      },
+      "children": [
+        {
+          "type": "container",
+          "style": {
+            "margin": "auto",
+            "padding": 4,
+            "radius": 3,
+            "gap": 8,
+            "width": "10%",
+            "border": {
+              "width": 1,
+              "color": "#000000"
+            }
+          }
+        },
+        {
+          "type": "paragraph",
+          "text": "Text"
+        },
+        {
+          "type": "list",
+          "items": [
+            "One"
+          ]
+        },
+        {
+          "type": "table",
+          "cellPadding": 3,
+          "columns": [
+            40,
+            "1fr"
+          ],
+          "header": [
+            [
+              "Head"
+            ]
+          ],
+          "rows": [
+            [
+              "Body"
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}
