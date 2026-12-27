@@ -314,6 +314,8 @@ Highest memory use while rendering, including the document itself:
 
 A 10,000 row table still takes about 1 second. 32 MB of its 77 MB is the document that the caller builds.
 
+Measured again on 2026-12-27 21:32, after links and lists were added: 86 MB for the 10,000 row table and 40 MB for the paragraphs.
+
 `crates/facade/tests/memory.rs` fails if a table row or a paragraph needs clearly more memory than now. It uses dhat, which only the tests depend on.
 
 ## L-006: Tables make large files
