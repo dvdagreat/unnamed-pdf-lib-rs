@@ -149,3 +149,21 @@ Rendering returns an error when text asks for a style that its font family does 
 Decision, 2026-12-27 17:52
 
 Extends D-006. Both are available in the optional fonts crate, each in regular, bold, italic and bold italic. Each family is a separate feature, so users compile only what they need.
+
+## D-020: A character without a glyph is an error
+
+Decision, 2026-12-27 17:59
+
+If no font has a character, rendering stops and names the character. PDF/A does not allow missing glyphs, and text that disappears from an invoice must not go unnoticed. Adding a font that has the character solves it.
+
+## D-021: Split words that are wider than the line
+
+Decision, 2026-12-27 17:59
+
+CSS lets such words run past the edge by default. On paper the rest would be lost, so we split them, like `overflow-wrap: anywhere`.
+
+## L-002: Soft hyphens do not show a hyphen
+
+Limit, 2026-12-27 17:59
+
+Lines can break at a soft hyphen, but no hyphen is drawn there.
