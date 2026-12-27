@@ -257,6 +257,8 @@ pub(crate) struct QrCode {
     #[serde(default, skip_serializing_if = "is_false")]
     decorative: bool,
     #[serde(default, skip_serializing_if = "Option::is_none")]
+    fit: Option<Fit>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     id: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     link: Option<Link>,
@@ -570,6 +572,7 @@ impl From<Component> for model::Component {
                 if code.decorative {
                     model = model.decorative();
                 }
+                model.fit = code.fit.map(Into::into).unwrap_or_default();
                 model.color = code.style.color();
                 code.style.apply_to(&mut model.style);
                 set_identity(&mut model.style, code.id, code.link);
@@ -876,6 +879,7 @@ impl QrCode {
                 _ => None,
             },
             decorative: picture.description == model::Description::Decorative,
+            fit: changed(picture.fit, model::Fit::default()).map(Into::into),
             id: picture.style.id.clone(),
             link: link_of(&picture.style),
             style: StyleOf::from_image(&picture.style, &usual.style, picture.color),

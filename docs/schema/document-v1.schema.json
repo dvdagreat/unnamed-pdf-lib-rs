@@ -823,6 +823,16 @@
                 "null"
               ]
             },
+            "fit": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Fit"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
             "id": {
               "type": [
                 "string",

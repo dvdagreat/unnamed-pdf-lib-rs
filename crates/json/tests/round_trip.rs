@@ -215,7 +215,7 @@ fn tables_are_kept() {
 
 #[test]
 fn qr_codes_are_kept() {
-    let code = Picture::qr_code("https://example.com");
+    let code = Picture::qr_code("https://example.com").fit(Fit::Stretch);
     let text = assert_kept(&with(code.clone()));
     assert!(text.contains("\"qrCode\"") && !text.contains("description"));
     let code = code
