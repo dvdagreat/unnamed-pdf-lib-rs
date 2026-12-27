@@ -11,7 +11,7 @@ use xxhash_rust::xxh3::xxh3_64;
 use crate::WriteError;
 use crate::stream::{compress, compressed_stream};
 
-const IDENTITY: SystemInfo = SystemInfo {
+pub(crate) const IDENTITY: SystemInfo = SystemInfo {
     registry: Str(b"Adobe"),
     ordering: Str(b"Identity"),
     supplement: 0,

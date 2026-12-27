@@ -3,13 +3,25 @@ use skrifa::instance::{LocationRef, Size};
 use skrifa::outline::{DrawSettings, OutlinePen};
 use skrifa::{FontRef, GlyphId, MetadataProvider};
 
-/// Reads the outline of a glyph for a font size of 1.
-pub(crate) fn read_outline(font: &[u8], glyph: u16) -> Path {
+#[derive(Clone, Copy, Debug)]
+pub(crate) enum OutlineSize {
+    /// The letter M is about one unit wide.
+    One,
+    FontUnits,
+}
+
+pub(crate) fn read_outline(font: &[u8], glyph: GlyphId, size: OutlineSize) -> Path {
     let mut pen = PathPen::default();
-    let settings = DrawSettings::unhinted(Size::new(1.0), LocationRef::default());
+    let settings = DrawSettings::unhinted(
+        match size {
+            OutlineSize::One => Size::new(1.0),
+            OutlineSize::FontUnits => Size::unscaled(),
+        },
+        LocationRef::default(),
+    );
     let outline = FontRef::new(font)
         .ok()
-        .and_then(|font| font.outline_glyphs().get(GlyphId::from(glyph)));
+        .and_then(|font| font.outline_glyphs().get(glyph));
     if let Some(outline) = outline {
         // A damaged outline is drawn as far as it can be read.
         let _ = outline.draw(settings, &mut pen);

@@ -7,7 +7,7 @@ use harfrust::{Script, unicode};
 use icu_segmenter::GraphemeClusterSegmenter;
 use unicode_bidi::Level;
 
-use crate::unicode::is_invisible;
+use crate::unicode::{is_emoji, is_invisible};
 use crate::{FontId, FontStyle, Fonts, TextError, TextProblem};
 
 /// Text with the same style, as byte offsets into the whole text.
@@ -119,6 +119,7 @@ struct FontChooser<'a> {
     fonts: &'a Fonts,
     style: FontStyle,
     candidates: Vec<Candidate<'a>>,
+    emoji: Option<Candidate<'a>>,
     last_used: usize,
 }
 
@@ -157,6 +158,10 @@ impl<'a> FontChooser<'a> {
             fonts,
             style: preferred.style(),
             candidates,
+            emoji: fonts.emoji_face().map(|(id, face)| Candidate {
+                id,
+                charmap: face.charmap(),
+            }),
             last_used: 0,
         }
     }
@@ -168,11 +173,17 @@ impl<'a> FontChooser<'a> {
         if stays {
             return Ok(self.candidates[self.last_used].id.into());
         }
+        let emoji = self.emoji.as_ref().filter(|font| covers(font));
+        if let Some(font) = emoji.filter(|_| is_emoji(cluster)) {
+            return Ok(font.id.into());
+        }
         if let Some(index) = self.candidates.iter().position(covers) {
             self.last_used = index;
             return Ok(self.candidates[index].id.into());
         }
+        let font = emoji.map(|font| Choice::from(font.id));
         self.in_other_style(cluster)
+            .or(font)
             .or_else(|| self.replaced(cluster))
             .ok_or_else(|| TextError::MissingCharacter(cluster.to_owned()))
     }

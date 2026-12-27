@@ -6,7 +6,9 @@ use pdf_writer::{Filter, Finish, Name, Pdf, Rect, Ref, TextStr};
 use text::Fonts;
 use xxhash_rust::xxh3::xxh3_128;
 
+use crate::color_font::UsedColorFonts;
 use crate::content::{PageContent, draw_page, with_font_name};
+use crate::drawings::GraphicsStates;
 use crate::font::UsedFonts;
 use crate::marks::{self, MarkShapes};
 use crate::opacity::{self, OpacityStates};
@@ -42,6 +44,7 @@ pub fn write(
         next: FIRST_FREE,
         opacity: OpacityStates::default(),
         fonts: UsedFonts::new(fonts),
+        color_fonts: UsedColorFonts::new(fonts),
         marks: MarkShapes::default(),
         images: UsedImages::default(),
         tags: TagWriter::new(tags),
@@ -57,7 +60,12 @@ pub fn write(
     shared.opacity.write(&mut pdf);
     shared.fonts.write(&mut pdf, &mut shared.next)?;
     shared.marks.write(&mut pdf, fonts)?;
-    shared.images.write(&mut pdf, &mut shared.next);
+    let mut states = GraphicsStates::default();
+    shared
+        .color_fonts
+        .write(&mut pdf, &mut shared.next, &mut states)?;
+    shared.images.write(&mut pdf, &mut shared.next, &mut states);
+    states.write(&mut pdf);
     shared
         .tags
         .write(&mut pdf, TAG_TREE, DOCUMENT_TAG, &mut shared.next);
@@ -78,6 +86,7 @@ pub(crate) struct SharedObjects<'a> {
     pub(crate) next: Ref,
     pub(crate) opacity: OpacityStates,
     pub(crate) fonts: UsedFonts<'a>,
+    pub(crate) color_fonts: UsedColorFonts<'a>,
     pub(crate) marks: MarkShapes,
     pub(crate) images: UsedImages,
     pub(crate) tags: TagWriter<'a>,

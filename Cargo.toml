@@ -21,6 +21,7 @@ fonts = { package = "unnamed-pdf-fonts", path = "crates/fonts", default-features
 dhat = "0.3.3"
 flate2 = "1.1.11"
 harfrust = "0.16.2"
+icu_properties = "2.4.0"
 icu_segmenter = "2.4.0"
 lopdf = { version = "0.48.0", default-features = false }
 pdf-writer = "0.16.0"

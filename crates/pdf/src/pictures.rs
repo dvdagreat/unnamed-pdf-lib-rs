@@ -17,7 +17,6 @@ const GRAY: Name = Name(b"DeviceGray");
 #[derive(Default)]
 pub(crate) struct UsedImages {
     used: BTreeMap<ImageKey, (Ref, Image)>,
-    states: GraphicsStates,
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
@@ -49,7 +48,7 @@ impl UsedImages {
             .0
     }
 
-    pub(crate) fn write(mut self, pdf: &mut Pdf, next: &mut Ref) {
+    pub(crate) fn write(&self, pdf: &mut Pdf, next: &mut Ref, states: &mut GraphicsStates) {
         for (key, (id, image)) in &self.used {
             match image.data() {
                 ImageData::Pixels(pixels) => write_image(pdf, *id, pixels, next),
@@ -62,13 +61,12 @@ impl UsedImages {
                         next,
                         bounds: drawing.bounds,
                         surrounding: color,
-                        states: &mut self.states,
+                        states,
                     }
                     .write_form(*id, &drawing.shapes, false);
                 }
             }
         }
-        self.states.write(pdf);
     }
 }
 

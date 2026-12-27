@@ -1,5 +1,6 @@
 //! Loads fonts and turns text into positioned glyphs.
 
+mod color_glyph;
 mod error;
 mod face;
 mod family;

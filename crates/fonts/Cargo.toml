@@ -15,6 +15,7 @@ name = "fonts"
 default = ["inter", "noto-sans"]
 inter = []
 noto-sans = []
+emoji = []
 
 [lints]
 workspace = true

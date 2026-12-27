@@ -47,6 +47,35 @@ impl<'a> Cluster<'a> {
     }
 }
 
+/// A glyph that stands for text.
+pub(crate) struct PlacedGlyph<'a> {
+    pub(crate) glyph: u16,
+    pub(crate) text: &'a str,
+    pub(crate) x: f32,
+    /// Distance above the baseline.
+    pub(crate) rise: f32,
+}
+
+/// Lists the glyphs of a run with their places. Leaves out those that stand for no text.
+pub(crate) fn placed_glyphs<'a>(run: &'a PaintedRun, text: &'a str) -> Vec<PlacedGlyph<'a>> {
+    let mut pen = run.x;
+    let mut placed = Vec::with_capacity(run.glyphs.len());
+    for cluster in clusters(run, text) {
+        for (glyph, text) in cluster.glyphs.iter().zip(cluster.glyph_texts()) {
+            if let Some(text) = text {
+                placed.push(PlacedGlyph {
+                    glyph: glyph.id,
+                    text,
+                    x: pen + glyph.x_offset,
+                    rise: glyph.y_offset,
+                });
+            }
+            pen += glyph.advance;
+        }
+    }
+    placed
+}
+
 /// Shows a run and returns the marks that have to be drawn on top of it.
 pub(crate) fn show_run(
     content: &mut Content,

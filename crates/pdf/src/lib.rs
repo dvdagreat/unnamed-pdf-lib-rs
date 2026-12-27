@@ -1,5 +1,6 @@
 //! Writes pages as PDF bytes.
 
+mod color_font;
 mod content;
 mod drawings;
 mod file;

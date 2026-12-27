@@ -3,7 +3,9 @@
 use std::collections::BTreeMap;
 
 use document::Color as TextColor;
-use drawing::{Blend, Bounds, Clip, Color, Fill, Gradient, Group, Mask, MaskKind, Paint, Shape};
+use drawing::{
+    Blend, Bounds, Clip, Color, Fill, Gradient, Group, Mask, MaskKind, Paint, Path, Shape,
+};
 use pdf_writer::types::{BlendMode, MaskType};
 use pdf_writer::writers::Resources;
 use pdf_writer::{Content, Filter, Finish, Name, Pdf, Rect, Ref};
@@ -12,15 +14,20 @@ use crate::gradients::{self, Channel};
 use crate::path::add_path;
 use crate::stream::compress;
 
-/// A finished stream of drawing instructions with the objects it refers to.
-pub(crate) struct Canvas {
-    pub(crate) content: Content,
+/// Positions are this many times finer than the longest side, which looks exact on a full page.
+const SMALLEST_DETAILS: f32 = 10_000.0;
+
+/// Drawing instructions and the objects they refer to.
+struct Canvas {
+    content: Content,
+    /// Shorter numbers make smaller files.
+    steps_per_unit: f32,
     objects: Objects,
 }
 
 /// The objects that a stream uses. Their names are made from their numbers.
 #[derive(Default)]
-struct Objects {
+pub(crate) struct Objects {
     states: Vec<Ref>,
     shadings: Vec<Ref>,
     forms: Vec<Ref>,
@@ -72,15 +79,22 @@ impl GraphicsStates {
 }
 
 impl Canvas {
-    fn new() -> Self {
+    fn new(bounds: Bounds, objects: Objects) -> Self {
+        let longest = bounds.width().max(bounds.height());
+        let decimals = (SMALLEST_DETAILS / longest).log10().ceil();
         Self {
             content: Content::new(),
-            objects: Objects::default(),
+            steps_per_unit: 10_f32.powf(decimals.max(0.0)),
+            objects,
         }
     }
 
+    fn add_path(&mut self, path: &Path) {
+        add_path(&mut self.content, &path.rounded(self.steps_per_unit));
+    }
+
     fn clip(&mut self, clip: &Clip) {
-        add_path(&mut self.content, &clip.path);
+        self.add_path(&clip.path);
         if clip.is_even_odd {
             self.content.clip_even_odd();
         } else {
@@ -98,7 +112,7 @@ impl Canvas {
 }
 
 impl Objects {
-    fn write(mut self, resources: &mut Resources<'_>) {
+    pub(crate) fn write(mut self, resources: &mut Resources<'_>) {
         for list in [&mut self.states, &mut self.shadings, &mut self.forms] {
             list.sort_unstable();
             list.dedup();
@@ -122,8 +136,22 @@ fn with_name(kind: &str, id: Ref, use_name: impl FnOnce(Name)) {
 }
 
 impl ShapeWriter<'_> {
+    /// Returns the instructions for a glyph and adds what they refer to to `objects`.
+    pub(crate) fn draw_glyph(
+        &mut self,
+        shapes: &[Shape],
+        width: f32,
+        objects: &mut Objects,
+    ) -> Vec<u8> {
+        let mut canvas = Canvas::new(self.bounds, std::mem::take(objects));
+        canvas.content.start_color_glyph(width);
+        self.draw_all(&mut canvas, shapes);
+        *objects = canvas.objects;
+        canvas.content.finish().to_vec()
+    }
+
     pub(crate) fn write_form(&mut self, id: Ref, shapes: &[Shape], is_group: bool) {
-        let mut canvas = Canvas::new();
+        let mut canvas = Canvas::new(self.bounds, Objects::default());
         self.draw_all(&mut canvas, shapes);
 
         let instructions = compress(&canvas.content.finish());
@@ -194,7 +222,7 @@ impl ShapeWriter<'_> {
                 if let Some([red, green, blue]) = self.rgb(*color) {
                     canvas.content.set_fill_rgb(red, green, blue);
                 }
-                add_path(&mut canvas.content, &fill.path);
+                canvas.add_path(&fill.path);
                 if fill.is_even_odd {
                     canvas.content.fill_even_odd();
                 } else {
@@ -260,7 +288,7 @@ impl ShapeWriter<'_> {
 
     /// PDF gradients have no transparency, so a second gradient in gray acts as a mask.
     fn write_gradient_mask(&mut self, gradient: &Gradient) -> (Ref, bool) {
-        let mut canvas = Canvas::new();
+        let mut canvas = Canvas::new(self.bounds, Objects::default());
         self.show_gradient(&mut canvas, gradient, Channel::Opacity);
         let instructions = compress(&canvas.content.finish());
 

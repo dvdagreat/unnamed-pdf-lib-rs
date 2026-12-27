@@ -69,15 +69,25 @@ impl Path {
 
     #[must_use]
     pub fn transformed(&self, transform: Transform) -> Self {
+        self.map(|point| transform.apply(point))
+    }
+
+    /// Moves each point to the closest multiple of 1 / `steps_per_unit`.
+    #[must_use]
+    pub fn rounded(&self, steps_per_unit: f32) -> Self {
+        self.map(|point| point.map(|value| (value * steps_per_unit).round() / steps_per_unit))
+    }
+
+    fn map(&self, change: impl Fn([f32; 2]) -> [f32; 2]) -> Self {
         let steps = self.steps.iter().map(|step| match *step {
-            Step::MoveTo(point) => Step::MoveTo(transform.apply(point)),
-            Step::LineTo(point) => Step::LineTo(transform.apply(point)),
-            Step::CurveTo(points) => Step::CurveTo(points.map(|point| transform.apply(point))),
+            Step::MoveTo(point) => Step::MoveTo(change(point)),
+            Step::LineTo(point) => Step::LineTo(change(point)),
+            Step::CurveTo(points) => Step::CurveTo(points.map(&change)),
             Step::Close => Step::Close,
         });
         Self {
             steps: steps.collect(),
-            position: transform.apply(self.position),
+            position: change(self.position),
         }
     }
 

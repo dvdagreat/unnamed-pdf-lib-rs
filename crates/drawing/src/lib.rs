@@ -9,7 +9,7 @@ pub use path::{Path, Step};
 pub use transform::Transform;
 
 /// A drawing in its own coordinates.
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Debug, Default, PartialEq)]
 pub struct Drawing {
     /// Nothing outside of this area is visible.
     pub bounds: Bounds,
@@ -85,6 +85,12 @@ pub enum MaskKind {
     Alpha,
     /// Bright parts of the mask are visible.
     Luminance,
+}
+
+impl Default for Group {
+    fn default() -> Self {
+        Self::new(Vec::new())
+    }
 }
 
 impl Group {

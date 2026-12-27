@@ -1,3 +1,6 @@
+use icu_properties::CodePointSetData;
+use icu_properties::props::EmojiPresentation;
+
 /// Prepares text for shaping: one kind of line break and no control characters.
 ///
 /// Tabs and other control characters have no glyphs, so they become spaces.
@@ -33,6 +36,21 @@ pub(crate) fn is_invisible(character: char) -> bool {
             | '\u{FEFF}'
             | '\u{E0000}'..='\u{E0FFF}'
     )
+}
+
+/// Whether a character with everything that belongs to it is shown as an emoji.
+///
+/// Some characters, such as a heart, are emoji only when an invisible
+/// character after them says so.
+pub(crate) fn is_emoji(cluster: &str) -> bool {
+    const SHOW_AS_TEXT: char = '\u{FE0E}';
+    const SHOW_AS_EMOJI: char = '\u{FE0F}';
+
+    let has_emoji = || {
+        let emoji = CodePointSetData::new::<EmojiPresentation>();
+        cluster.chars().any(|character| emoji.contains(character))
+    };
+    cluster.contains(SHOW_AS_EMOJI) || (!cluster.contains(SHOW_AS_TEXT) && has_emoji())
 }
 
 /// Spaces that stretch when a line is justified.

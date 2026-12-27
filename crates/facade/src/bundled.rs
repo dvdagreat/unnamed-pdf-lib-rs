@@ -2,6 +2,7 @@
 //!
 //! Each needs the feature with the same name.
 
+#[cfg(any(feature = "inter", feature = "noto-sans"))]
 use fonts::FamilyFiles;
 
 use crate::{FontError, FontFamily};
@@ -16,6 +17,13 @@ pub fn noto_sans() -> Result<FontFamily, FontError> {
     load(fonts::NOTO_SANS)
 }
 
+/// Color emoji, to be added with [`Fonts::emoji`](crate::Fonts::emoji).
+#[cfg(feature = "emoji")]
+pub fn emoji() -> Result<FontFamily, FontError> {
+    FontFamily::new("Noto Color Emoji", fonts::EMOJI)
+}
+
+#[cfg(any(feature = "inter", feature = "noto-sans"))]
 fn load(files: FamilyFiles) -> Result<FontFamily, FontError> {
     FontFamily::new(files.name, files.regular)?
         .bold(files.bold)?

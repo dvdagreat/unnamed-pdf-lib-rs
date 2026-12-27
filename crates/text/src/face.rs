@@ -1,4 +1,4 @@
-use drawing::Path;
+use drawing::{Drawing, Path};
 use std::fmt;
 use std::sync::Arc;
 
@@ -10,7 +10,8 @@ use skrifa::string::StringId;
 use skrifa::{FontRef, MetadataProvider, Tag};
 
 use crate::FontError;
-use crate::outline::read_outline;
+use crate::color_glyph::read_color_glyph;
+use crate::outline::{OutlineSize, read_outline};
 
 /// One font file. Copies share the same data.
 #[derive(Clone)]
@@ -22,6 +23,7 @@ struct FaceData {
     metrics: FontMetrics,
     postscript_name: String,
     has_cff_outlines: bool,
+    has_color_glyphs: bool,
 }
 
 /// Measurements for a font size of 1. Multiply by the font size to use them.
@@ -60,12 +62,14 @@ impl FontFace {
         let metrics = read_metrics(&tables);
         let postscript_name = read_postscript_name(&tables);
         let has_cff_outlines = tables.table_data(Tag::new(b"glyf")).is_none();
+        let has_color_glyphs = tables.table_data(Tag::new(b"COLR")).is_some();
         Ok(Self(Arc::new(FaceData {
             bytes,
             font,
             metrics,
             postscript_name,
             has_cff_outlines,
+            has_color_glyphs,
         })))
     }
 
@@ -84,7 +88,21 @@ impl FontFace {
     }
 
     pub fn outline(&self, glyph: u16) -> Path {
-        read_outline(&self.0.bytes, glyph)
+        read_outline(
+            &self.0.bytes,
+            skrifa::GlyphId::from(glyph),
+            OutlineSize::One,
+        )
+    }
+
+    /// Whether any glyph has its own colors, as in a font for emoji.
+    pub fn has_color_glyphs(&self) -> bool {
+        self.0.has_color_glyphs
+    }
+
+    /// The shapes of a glyph with their colors, in the units of the font.
+    pub fn drawing(&self, glyph: u16) -> Drawing {
+        read_color_glyph(&self.0.bytes, glyph)
     }
 
     /// Whether the glyphs are stored as CFF instead of TrueType outlines.

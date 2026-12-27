@@ -30,3 +30,7 @@ pub const NOTO_SANS: FamilyFiles = FamilyFiles {
     italic: include_bytes!("../assets/noto-sans/NotoSans-Italic.ttf"),
     bold_italic: include_bytes!("../assets/noto-sans/NotoSans-BoldItalic.ttf"),
 };
+
+/// Noto Color Emoji with shapes instead of pixels, so it is sharp at any size.
+#[cfg(feature = "emoji")]
+pub const EMOJI: &[u8] = include_bytes!("../assets/noto-color-emoji/NotoColorEmoji.ttf");

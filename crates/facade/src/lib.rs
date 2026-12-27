@@ -21,7 +21,7 @@
 //! # }
 //! ```
 
-#[cfg(any(feature = "inter", feature = "noto-sans"))]
+#[cfg(any(feature = "inter", feature = "noto-sans", feature = "emoji"))]
 pub mod bundled;
 
 use pdf::Accessibility;

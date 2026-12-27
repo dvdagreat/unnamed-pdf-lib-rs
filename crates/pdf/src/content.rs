@@ -7,11 +7,11 @@ use layout::{
     RotatedItems, TagId,
 };
 use pdf_writer::types::ArtifactType;
-use pdf_writer::{Content, Name, Ref};
+use pdf_writer::{Content, Name, Ref, Str};
 
 use crate::file::SharedObjects;
 use crate::font::UNITS_PER_SIZE;
-use crate::glyphs::show_run;
+use crate::glyphs::{placed_glyphs, show_run};
 use crate::marks::{self, PlacedMark};
 use crate::path::add_rect;
 use crate::pictures::{self, placement};
@@ -199,13 +199,18 @@ impl Painter {
         let mut marks = Vec::new();
         self.content.begin_text();
         for run in &painted.runs {
+            self.set_fill(run.color);
+            let baseline = self.page_height - run.baseline;
+            if shared.color_fonts.contains(run.font) {
+                self.show_color_run(run, &painted.text, baseline, shared);
+                marks.push(Vec::new());
+                continue;
+            }
             let font = shared.fonts.get(run.font, &mut shared.next)?;
             self.fonts.insert(font.reference);
-            self.set_fill(run.color);
             with_font_name(font.reference, |name| {
                 self.content.set_font(name, run.size);
             });
-            let baseline = self.page_height - run.baseline;
             marks.push(show_run(
                 &mut self.content,
                 font,
@@ -228,6 +233,28 @@ impl Painter {
             self.content.end_marked_content();
         }
         Ok(())
+    }
+
+    fn show_color_run(
+        &mut self,
+        run: &PaintedRun,
+        text: &str,
+        baseline: f32,
+        shared: &mut SharedObjects<'_>,
+    ) {
+        for placed in placed_glyphs(run, text) {
+            let glyph =
+                shared
+                    .color_fonts
+                    .glyph_for(run.font, placed.glyph, placed.text, &mut shared.next);
+            self.fonts.insert(glyph.font);
+            with_font_name(glyph.font, |name| {
+                self.content.set_font(name, run.size);
+            });
+            self.content
+                .set_text_matrix([1.0, 0.0, 0.0, 1.0, placed.x, baseline + placed.rise])
+                .show(Str(&[glyph.code]));
+        }
     }
 
     fn draw_image(&mut self, painted: &PaintedImage, shared: &mut SharedObjects<'_>) {

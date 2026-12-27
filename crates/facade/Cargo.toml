@@ -16,6 +16,8 @@ default = []
 # Fonts that are compiled into the program.
 inter = ["dep:fonts", "fonts/inter"]
 noto-sans = ["dep:fonts", "fonts/noto-sans"]
+# A font with color emoji, which adds 5 MB.
+emoji = ["dep:fonts", "fonts/emoji"]
 # Images from SVG files.
 svg = ["images/svg"]
 
@@ -31,7 +33,7 @@ thiserror.workspace = true
 [dev-dependencies]
 dhat.workspace = true
 lopdf.workspace = true
-unnamed-pdf = { path = ".", features = ["inter", "noto-sans", "svg"] }
+unnamed-pdf = { path = ".", features = ["inter", "noto-sans", "svg", "emoji"] }
 
 [lints]
 workspace = true
