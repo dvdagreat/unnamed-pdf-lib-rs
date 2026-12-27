@@ -12,7 +12,9 @@ publish.workspace = true
 name = "pdf"
 
 [dependencies]
+document.workspace = true
 layout.workspace = true
+pdf-writer.workspace = true
 
 [lints]
 workspace = true
