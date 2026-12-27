@@ -277,6 +277,8 @@ Limit, 2026-12-27 19:08
 
 A first measurement: 1,000 rows with 4 columns take 84 ms and 35 MB, 10,000 rows take 1 s and 304 MB. The time is in step with the size, but the memory is too high for small servers. Reducing it is a task on the checklist.
 
+Improved on 2026-12-27 20:11. See D-036.
+
 ## D-034: Prepare images when they are loaded
 
 Decision, 2026-12-27 19:14
@@ -290,3 +292,32 @@ JPEG files and simple PNG files are stored as they are. Other PNG files and JPEG
 Decision, 2026-12-27 19:14
 
 This follows D-011. Images that add nothing to the content can be marked as decorative.
+
+## D-036: Keep data only as long as a step needs it
+
+Decision, 2026-12-27 20:11
+
+Most of the memory in L-005 was held by data that no later step needed. The output is the same byte for byte.
+
+- Table cells share one Taffy tree that holds one cell at a time. Between the steps, only the shaped text of each cell is kept.
+- Measuring text no longer copies its glyphs.
+- Shaped text, blocks and pages are freed as soon as the next step has used them.
+- Lists that usually hold one item do not reserve room for more.
+
+Highest memory use while rendering, including the document itself:
+
+| Document | Before | After |
+| --- | --- | --- |
+| Table with 1,000 rows and 4 columns | not measured | 8 MB |
+| Table with 10,000 rows and 4 columns | 337 MB | 77 MB |
+| 2,000 paragraphs on 240 pages | 105 MB | 40 MB |
+
+A 10,000 row table still takes about 1 second. 32 MB of its 77 MB is the document that the caller builds.
+
+`crates/facade/tests/memory.rs` fails if a table row or a paragraph needs clearly more memory than now. It uses dhat, which only the tests depend on.
+
+## L-006: Tables make large files
+
+Limit, 2026-12-27 20:11
+
+The PDF of a table with 10,000 rows and 4 columns has 12.2 MB. In a table with 3,000 rows, the tags for screen readers take 77 percent of the file and the list of objects takes 14 percent. Neither is compressed yet. PDF 1.7 and PDF/A-2 allow storing them compressed.

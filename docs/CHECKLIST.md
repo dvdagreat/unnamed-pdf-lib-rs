@@ -88,7 +88,8 @@ Times are IST. Unit and integration tests are part of each feature and not liste
 | T-042 | WebAssembly build check | Done | 2026-12-27 17:06 | 2026-12-27 17:50 | 2026-12-27 17:50 |
 | T-053 | Compress page content | Done | 2026-12-27 17:36 | 2026-12-27 18:09 | 2026-12-27 18:09 |
 | T-055 | Check text copying in PDFium, pdf.js, Poppler and MuPDF automatically | To do | 2026-12-27 18:09 |  |  |
-| T-057 | Lower the memory use of large documents, see L-005 | To do | 2026-12-27 19:08 |  |  |
+| T-057 | Lower the memory use of large documents, see L-005 | Done | 2026-12-27 19:08 | 2026-12-27 20:11 | 2026-12-27 20:11 |
+| T-058 | Compress the tags to make files with large tables smaller, see L-006 | To do | 2026-12-27 20:11 |  |  |
 
 ## Release
 

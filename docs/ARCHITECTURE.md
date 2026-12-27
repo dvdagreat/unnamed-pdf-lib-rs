@@ -43,6 +43,8 @@ Tests, benchmarks, stress tests, fuzz targets and examples live beside the crate
 
 Table cells are laid out one by one and not by Taffy. See D-031.
 
+Each step frees what later steps do not need, so memory use stays low for long documents. See D-036.
+
 ## Stacking order
 
 From bottom to top: page background, watermark, header and footer, layers by their order. The content of a section is the layer with order 0. Layers are always visible. See D-014 and D-027.
