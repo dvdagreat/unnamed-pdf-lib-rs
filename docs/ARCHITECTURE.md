@@ -31,11 +31,12 @@ Each stage takes the output of the one before it and knows nothing about the lat
 | `pdf` | Fonts, images, transparency, tags and metadata as PDF bytes | pdf-writer, xmp-writer, subsetter, flate2 |
 | `facade` | The public API, named `unnamed-pdf` for now, that users depend on | the crates above |
 | `fonts` | Optional font files: Inter, Noto Sans and Noto Color Emoji | none |
+| `benchmarks` | Benchmarks, stress tests and load tests, never published | criterion |
 | `testing` | Random documents for tests, never published | proptest |
 
 These are working names. Final crate names depend on the library name.
 
-Tests, benchmarks, stress tests, fuzz targets and examples live beside the crates in the same workspace.
+Tests and examples live in the crate that they belong to. Fuzz targets are in `fuzz`, outside of the workspace, because they need nightly Rust.
 
 ## Layout
 

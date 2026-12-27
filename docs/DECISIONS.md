@@ -498,3 +498,19 @@ Decision, 2026-12-28 01:13
 A test compares the files with the schema and names every field and value that is in none of them.
 
 `crates/facade/tests/api.rs` uses every public name and the exact signature of each function. After the first release, `cargo-semver-checks` can compare versions in full, see T-046.
+
+## D-053: Fuzz tests run every week
+
+Decision, 2026-12-28 02:03
+
+`fuzz` has three targets for cargo-fuzz: designs in JSON, fonts and images. Damaged input has to give an error, and everything that is accepted has to render. `.github/workflows/weekly.yml` runs each for ten minutes with nightly Rust, which cargo-fuzz needs, and checks the rules of D-050 with 10,000 documents. It can also be started by hand.
+
+The first four million inputs found one mistake. A font whose name table points outside of the file stopped programs built without optimization, because of an addition without an overflow check in `subsetter`. Such fonts are now rejected when they are loaded.
+
+## D-054: Benchmarks have a crate of their own
+
+Decision, 2026-12-28 02:03
+
+`crates/benchmarks` holds benchmarks with criterion and two tools: `stress` renders larger and larger documents, and `load` renders on many threads. Results are in BENCHMARKS.md.
+
+They do not run on every push, because shared machines are too uneven to compare times. The test `memory.rs` runs on every push and fails if a table row or a paragraph needs much more memory than now.

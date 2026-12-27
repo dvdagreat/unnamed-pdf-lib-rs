@@ -63,13 +63,14 @@ let name = Paragraph::new(customer_name).height(mm(10.0)).id("customer-name");
 - Layout that follows CSS where it can: flex, padding, margin, absolute and relative positions.
 - Documents of fixed length and documents that grow, such as invoices.
 - Accessible output that meets PDF/UA-1 and PDF/A-2a.
-- Low memory use and fast start, for small servers and serverless functions.
+- Low memory use and fast start, for small servers and serverless functions. An invoice takes about 1.3 ms, see [Benchmarks](docs/BENCHMARKS.md).
 - Documents built in Rust or loaded from JSON.
 
 ## Documents
 
 - [Architecture](docs/ARCHITECTURE.md)
 - [Decisions](docs/DECISIONS.md)
+- [Benchmarks](docs/BENCHMARKS.md)
 - [Checklist](docs/CHECKLIST.md)
 - [Future scope](docs/FUTURE_SCOPE.md)
 
