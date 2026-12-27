@@ -237,7 +237,9 @@ impl<'l> Canvas<'l> {
     }
 
     fn paint_picture(&mut self, picture: &PlacedPicture<'_>) -> Result<(), LayoutError> {
-        let painted = picture.paint();
+        let Some(painted) = picture.paint() else {
+            return Ok(());
+        };
         let area = picture.area;
         if area.width <= 0.0 || area.height <= 0.0 {
             return Ok(());

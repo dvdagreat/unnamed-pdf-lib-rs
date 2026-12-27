@@ -11,12 +11,39 @@ use crate::{BoxStyle, Color, Length, percent};
 #[must_use]
 pub struct Picture {
     pub style: BoxStyle,
-    pub image: Image,
+    pub image: ImageSource,
     pub description: Description,
     pub fit: Fit,
     /// For the parts of an SVG image that use `currentColor`. Without it, they
     /// have the color of the surrounding text.
     pub color: Option<Color>,
+}
+
+/// Where the content of a picture comes from.
+#[derive(Clone, Debug, PartialEq)]
+pub enum ImageSource {
+    Loaded(Image),
+    /// The name of an image that is added with [`Document::image`](crate::Document::image).
+    /// So one design can show other images each time.
+    Named(String),
+}
+
+impl From<Image> for ImageSource {
+    fn from(image: Image) -> Self {
+        Self::Loaded(image)
+    }
+}
+
+impl From<&str> for ImageSource {
+    fn from(name: &str) -> Self {
+        Self::Named(name.to_owned())
+    }
+}
+
+impl From<String> for ImageSource {
+    fn from(name: String) -> Self {
+        Self::Named(name)
+    }
 }
 
 /// What screen readers say about an image.
@@ -43,13 +70,14 @@ pub enum Fit {
 }
 
 impl Picture {
-    pub fn new(image: Image) -> Self {
+    /// Shows an image, or the one that the document has under a name.
+    pub fn new(image: impl Into<ImageSource>) -> Self {
         Self {
             style: BoxStyle {
                 max_width: percent(100.0),
                 ..BoxStyle::default()
             },
-            image,
+            image: image.into(),
             description: Description::default(),
             fit: Fit::default(),
             color: None,
@@ -57,7 +85,7 @@ impl Picture {
     }
 
     /// A decorative image in a square with sides of `size`.
-    pub fn icon(image: Image, size: Length) -> Self {
+    pub fn icon(image: impl Into<ImageSource>, size: Length) -> Self {
         Self::new(image).width(size).height(size).decorative()
     }
 

@@ -1,3 +1,7 @@
+use std::collections::BTreeMap;
+
+use images::Image;
+
 use crate::{Metadata, Section, TextStyle, Watermark};
 
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -8,6 +12,8 @@ pub struct Document {
     pub text_style: TextStyle,
     pub watermark: Option<Watermark>,
     pub sections: Vec<Section>,
+    /// Images that pictures refer to by name.
+    pub images: BTreeMap<String, Image>,
 }
 
 impl Document {
@@ -50,6 +56,12 @@ impl Document {
     /// Shows components in the background of every page.
     pub fn watermark(mut self, watermark: Watermark) -> Self {
         self.watermark = Some(watermark);
+        self
+    }
+
+    /// Gives an image a name that pictures can refer to. It replaces an image with the same name.
+    pub fn image(mut self, name: impl Into<String>, image: Image) -> Self {
+        self.images.insert(name.into(), image);
         self
     }
 

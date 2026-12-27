@@ -28,6 +28,9 @@ pub enum ProblemKind {
     #[error("the header or footer is so tall that it covers the content")]
     CoversContent,
 
+    #[error("the document has no image with the name `{name}`")]
+    MissingImage { name: String },
+
     #[error("the link leads to `#{id}`, but no component has this id")]
     UnknownLinkTarget { id: String },
 

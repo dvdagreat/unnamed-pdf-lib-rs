@@ -32,10 +32,11 @@ pub(crate) fn add_nodes<'a>(
                 return add_list(tree, list, leaves);
             }
             let mut style = box_style(component.box_style())?;
-            if let Component::Picture(picture) = component {
+            let leaf = leaves.next();
+            if let Some(Leaf::Picture(picture)) = &leaf {
                 keep_proportions(&mut style, picture);
             }
-            Ok(tree.new_leaf_with_context(style, leaves.next())?)
+            Ok(tree.new_leaf_with_context(style, leaf)?)
         })
         .collect()
 }

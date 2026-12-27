@@ -66,6 +66,7 @@ pub fn layout(document: &Document, fonts: &Fonts) -> Result<Layout, LayoutError>
         language: document.metadata.language.as_deref(),
         repeated: None,
         links: &links,
+        images: &document.images,
     };
     let mut tags = Tags::default();
     let mut findings = Findings {

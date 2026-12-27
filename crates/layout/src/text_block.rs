@@ -1,12 +1,14 @@
 //! Prepares text components for measuring and painting.
 
 use std::borrow::Cow;
+use std::collections::BTreeMap;
 use std::ops::Range;
 use std::sync::Arc;
 
 use document::{
     Color, HeadingLevel, Length, Link, SpanContent, TextAlign, TextBlock, TextStyle, pt,
 };
+use images::Image;
 use text::{
     Decoration, FontFace, FontMetrics, FontStyle, Fonts, Line, LineRun, ShapedText, TextError,
     TextOptions, TextProblem, TextSize, TextSpan,
@@ -33,6 +35,7 @@ pub(crate) struct TextContext<'a> {
     /// Set for components that repeat on every page. Screen readers skip them.
     pub(crate) repeated: Option<PageNumbers>,
     pub(crate) links: &'a LinkTargets<'a>,
+    pub(crate) images: &'a BTreeMap<String, Image>,
 }
 
 /// What text takes over from the components around it.

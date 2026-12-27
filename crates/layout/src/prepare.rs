@@ -1,10 +1,13 @@
 //! Turns the text, tables and pictures of a document into leaves that can be measured.
 
-use document::{BoxStyle, Color, Component, Container, TextAlign, TextStyle};
+use document::{BoxStyle, Color, Component, Container, ImageSource, TextAlign, TextStyle};
+
+use images::Image;
 
 use crate::LayoutError;
 use crate::list::PreparedList;
 use crate::picture::{PreparedPicture, tag_kind};
+use crate::problem::ProblemKind;
 use crate::table::PreparedTable;
 use crate::tags::{TagId, TagKind};
 use crate::text_block::{Inherited, PreparedText, TextContext};
@@ -101,11 +104,14 @@ impl<'a> Preparer<'a, '_, '_> {
                 }
                 Component::Picture(picture) => {
                     let tag = tag_kind(picture).and_then(|kind| self.add_tag(kind, around.tag));
-                    let color = picture.color.or(around.text.style.color);
                     Leaf::Picture(PreparedPicture {
                         picture,
+                        image: self.find_image(&picture.image, around.element),
                         tag,
-                        color: color.unwrap_or(Color::BLACK),
+                        color: picture
+                            .color
+                            .or(around.text.style.color)
+                            .unwrap_or(Color::BLACK),
                     })
                 }
                 Component::Table(table) => {
@@ -141,6 +147,20 @@ impl<'a> Preparer<'a, '_, '_> {
             ..around
         };
         self.prepare(&container.children, inside, leaves)
+    }
+
+    fn find_image(&mut self, source: &'a ImageSource, element: Option<&str>) -> Option<&'a Image> {
+        match source {
+            ImageSource::Loaded(image) => Some(image),
+            ImageSource::Named(name) => {
+                let image = self.context.images.get(name);
+                if image.is_none() {
+                    let problem = ProblemKind::MissingImage { name: name.clone() };
+                    self.findings.problems.add(element, problem);
+                }
+                image
+            }
+        }
     }
 
     /// Puts everything inside a linked component into the tag of the link.

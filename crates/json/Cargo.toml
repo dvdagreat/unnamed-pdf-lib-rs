@@ -1,0 +1,31 @@
+[package]
+name = "unnamed-pdf-json"
+description = "Loads and saves documents as JSON"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lib]
+name = "json"
+
+[features]
+# Generates the JSON schema. Only tests need it.
+schema = ["dep:schemars"]
+
+[dependencies]
+document.workspace = true
+schemars = { workspace = true, optional = true }
+serde.workspace = true
+serde_json.workspace = true
+serde_path_to_error.workspace = true
+thiserror.workspace = true
+
+[dev-dependencies]
+images.workspace = true
+unnamed-pdf-json = { path = ".", features = ["schema"] }
+
+[lints]
+workspace = true

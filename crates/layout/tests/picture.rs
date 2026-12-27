@@ -1,7 +1,8 @@
 #![allow(clippy::unwrap_used)]
 
 use document::{
-    Color, Container, Document, Fit, PageSize, Picture, Section, TextStyle, percent, pt,
+    Color, Container, Document, Fit, ImageSource, PageSize, Picture, Section, TextStyle, percent,
+    pt,
 };
 use images::Image;
 use layout::{PaintItem, PaintedImage, TagKind, layout};
@@ -138,4 +139,29 @@ fn a_picture_takes_the_color_of_the_text_around_it() {
     assert_eq!(color(picture()), red);
     assert_eq!(color(picture().color(blue)), blue);
     assert_eq!(paint(picture())[0][0].color, Color::BLACK);
+}
+
+#[test]
+fn a_picture_can_name_an_image_of_the_document() {
+    let named = Picture::new("logo").id("header-logo");
+    let ImageSource::Loaded(image) = picture().image else {
+        unreachable!()
+    };
+    let document = Document::new().section(
+        Section::new(PageSize::A4)
+            .child(named)
+            .child(Container::new().height(pt(5.0)).background(Color::BLACK)),
+    );
+
+    let with_image = document.clone().image("logo", image);
+    let result = layout(&with_image, &Fonts::new()).unwrap();
+    assert_eq!(result.problems, []);
+    assert_eq!(result.pages[0].items.len(), 2);
+
+    let without_image = layout(&document, &Fonts::new()).unwrap();
+    assert_eq!(without_image.pages[0].items.len(), 1);
+    assert_eq!(
+        without_image.problems[0].to_string(),
+        "`header-logo`: the document has no image with the name `logo`"
+    );
 }

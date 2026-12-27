@@ -27,6 +27,8 @@ jobs:
       - run: cargo fmt --all --check
       - run: cargo clippy --workspace --all-targets --locked -- -D warnings
       - run: cargo test --workspace --locked
+      - name: Check the JSON example against the schema
+        run: pipx run check-jsonschema --schemafile docs/schema/document-v1.schema.json crates/facade/examples/invoice.json
 
   minimum-rust:
     runs-on: ubuntu-latest

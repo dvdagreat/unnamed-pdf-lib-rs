@@ -12,7 +12,9 @@ publish.workspace = true
 name = "unnamed_pdf"
 
 [features]
-default = []
+default = ["json"]
+# Loads and saves documents as JSON.
+json = ["dep:json"]
 # Fonts that are compiled into the program.
 inter = ["dep:fonts", "fonts/inter"]
 noto-sans = ["dep:fonts", "fonts/noto-sans"]
@@ -24,6 +26,7 @@ svg = ["images/svg"]
 [dependencies]
 document.workspace = true
 images.workspace = true
+json = { workspace = true, optional = true }
 layout.workspace = true
 fonts = { workspace = true, optional = true }
 pdf.workspace = true

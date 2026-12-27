@@ -38,7 +38,7 @@ pub use link::Link;
 pub use list::{List, ListItem, ListMarker};
 pub use metadata::Metadata;
 pub use page::{PageSize, PageStyle};
-pub use picture::{Description, Fit, Picture};
+pub use picture::{Description, Fit, ImageSource, Picture};
 pub use section::Section;
 pub use table::{Cell, Column, ColumnWidth, Row, Table, TableLines, VerticalAlign};
 pub use text::{Heading, HeadingLevel, Paragraph, Span, SpanContent, TextAlign, TextBlock};
