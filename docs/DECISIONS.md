@@ -535,3 +535,9 @@ Drawing the designs for the first time showed four mistakes, which are fixed:
 - A thin line of the border showed at the page end if a box continues on the next page.
 - `break_before` on the first component in a box left an empty part of the box behind. Now the box moves along.
 - An absolute component with a top and a bottom kept its height when page breaks made its parent taller.
+
+## D-057: Outlines are read in the units of the font
+
+Decision, 2026-12-28 04:29
+
+Accents and vowel signs are drawn as shapes, see D-022. Their outlines were read for a font size of 1, which skrifa rounds to parts of 64, so they were slightly misshapen. They are now read in the units of the font and scaled afterwards. A test compares measurements and outlines with values from fontTools.
