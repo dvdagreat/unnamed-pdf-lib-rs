@@ -52,7 +52,7 @@ A layer is a named group with a position in the stacking order. Within a layer, 
 
 Each draw command carries the tag of the component it came from. Headings, paragraphs, tables, lists and figures are tagged in reading order. Headers, footers, watermarks and page numbers are marked as decoration so screen readers skip them.
 
-Rendering returns an error when required information is missing, such as the document title, the language, or alternative text for an image.
+Rendering returns the PDF and a list of warnings. A warning means that information needed for accessibility is missing, such as the document title, the language, or alternative text for an image. See D-011 and D-012.
 
 ## Rules
 

@@ -81,3 +81,21 @@ Fuzzing normally needs nightly Rust, and the WebAssembly target cannot be downlo
 Limit, 2026-12-27 17:06
 
 subsetter 0.2.6 depends on skrifa 0.42 while the latest is 0.50. This adds build time and some size. It goes away when subsetter updates.
+
+## D-011: Missing accessibility details give a warning
+
+Decision, 2026-12-27 17:27
+
+Rendering returns the PDF with a list of warnings when the title, the language or alternative text for an image is missing. It does not fail. Input that cannot produce a valid PDF, such as a page with no width, is still an error.
+
+## D-012: Claim PDF/UA-1 only when there are no accessibility warnings
+
+Decision, 2026-12-27 17:27
+
+A PDF states in its metadata which standards it meets. A PDF with accessibility warnings leaves out the PDF/UA-1 claim, because the claim would be false.
+
+## D-013: Keep the signature on commits
+
+Decision, 2026-12-27 17:27
+
+The development machine signs commits with its own key. GitHub shows them as unverified because the key does not belong to the author's account.

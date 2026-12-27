@@ -21,6 +21,7 @@ Times are IST. Unit and integration tests are part of each feature and not liste
 | T-008 | Alpha and transparency | To do | 2026-12-27 17:06 |  |  |
 | T-009 | Document metadata and tags | To do | 2026-12-27 17:06 |  |  |
 | T-010 | PDF standards check in GitHub Actions | To do | 2026-12-27 17:06 |  |  |
+| T-051 | Warnings for missing accessibility details | To do | 2026-12-27 17:27 |  |  |
 
 ## Text
 
@@ -33,6 +34,10 @@ Times are IST. Unit and integration tests are part of each feature and not liste
 | T-015 | Paragraphs and mixed styles | To do | 2026-12-27 17:06 |  |  |
 | T-016 | Headings | To do | 2026-12-27 17:06 |  |  |
 | T-017 | Emoji | To do | 2026-12-27 17:06 |  |  |
+| T-047 | Font sizes | To do | 2026-12-27 17:27 |  |  |
+| T-048 | Bold and italic | To do | 2026-12-27 17:27 |  |  |
+| T-049 | Underline and strikethrough | To do | 2026-12-27 17:27 |  |  |
+| T-050 | Text alignment: left, right, center, justify | To do | 2026-12-27 17:27 |  |  |
 
 ## Layout
 
