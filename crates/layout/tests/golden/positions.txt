@@ -35,8 +35,13 @@ page 3, content 10.00 10.00 200.00 x 100.00
   text 10.00 65.64 width 28.80 size 10 #000000ff "Line 3"
   text 10.00 75.64 width 29.09 size 10 #000000ff "Line 4"
   text 30.00 103.64 width 15.04 size 10 #000000ff "Far"
+  box 10.00 68.00 200.00 x 22.00 border 4.00 #dc2626ff
+  text 14.00 80.64 width 58.15 size 10 #000000ff "In a border 1"
+  text 14.00 90.64 width 60.18 size 10 #000000ff "In a border 2"
+  text 14.00 100.64 width 60.26 size 10 #000000ff "In a border 3"
 problem: `card`: the content is 1.0 pt wider than its box
 problem: `card`: the component reaches 42.0 pt past the end of the page
 problem: `narrow`: the content is 139.0 pt wider than its box
 problem: `low`: the content is 23.0 pt taller than its box
+problem: `border`: the content is 16.0 pt taller than its box
 problem: `far`: the component reaches 15.0 pt past the end of the page

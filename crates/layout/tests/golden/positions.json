@@ -142,6 +142,18 @@
           "children": [
             { "type": "paragraph", "text": "Far", "style": { "width": 90, "lineHeight": 1 } }
           ]
+        },
+        {
+          "type": "container",
+          "id": "border",
+          "style": { "height": 22, "border": { "width": 4, "color": "#dc2626" }, "margin": { "top": 14 } },
+          "children": [
+            {
+              "type": "paragraph",
+              "text": "In a border 1\nIn a border 2\nIn a border 3",
+              "style": { "lineHeight": 1 }
+            }
+          ]
         }
       ]
     }
