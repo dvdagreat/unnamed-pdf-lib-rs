@@ -5,10 +5,10 @@ use crate::{BoxStyle, Container, Heading, List, Paragraph, Picture, Table};
 pub enum Component {
     Container(Container),
     Heading(Heading),
-    List(List),
+    List(Box<List>),
     Paragraph(Paragraph),
     Picture(Picture),
-    Table(Table),
+    Table(Box<Table>),
 }
 
 impl Component {
@@ -56,7 +56,7 @@ impl From<Heading> for Component {
 
 impl From<List> for Component {
     fn from(list: List) -> Self {
-        Self::List(list)
+        Self::List(Box::new(list))
     }
 }
 
@@ -68,7 +68,7 @@ impl From<Paragraph> for Component {
 
 impl From<Table> for Component {
     fn from(table: Table) -> Self {
-        Self::Table(table)
+        Self::Table(Box::new(table))
     }
 }
 

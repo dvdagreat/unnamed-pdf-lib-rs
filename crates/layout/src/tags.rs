@@ -28,6 +28,7 @@ pub struct Tag {
 pub enum TagKind {
     Paragraph,
     Heading(HeadingLevel),
+    Link,
     Table,
     TableHeader,
     TableBody,

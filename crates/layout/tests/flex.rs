@@ -19,7 +19,7 @@ fn rects(section: Section) -> Vec<[f32; 4]> {
         .iter()
         .filter_map(|item| match item {
             PaintItem::Box(painted) => Some(painted.rect),
-            PaintItem::Text(_) | PaintItem::Image(_) | PaintItem::Rotated(_) => None,
+            _ => None,
         })
         .map(|rect| [rect.x - 10.0, rect.y - 10.0, rect.width, rect.height])
         .collect()
@@ -181,7 +181,7 @@ fn text_of_different_sizes_shares_a_baseline() {
         .iter()
         .filter_map(|item| match item {
             PaintItem::Text(text) => Some(text.runs[0].baseline),
-            PaintItem::Box(_) | PaintItem::Image(_) | PaintItem::Rotated(_) => None,
+            _ => None,
         })
         .collect();
     assert!((baselines[0] - baselines[1]).abs() < 0.05, "{baselines:?}");

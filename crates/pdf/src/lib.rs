@@ -7,6 +7,7 @@ mod file;
 mod font;
 mod glyphs;
 mod gradients;
+mod links;
 mod marks;
 mod opacity;
 mod path;

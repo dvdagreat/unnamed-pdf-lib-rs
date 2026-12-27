@@ -16,11 +16,10 @@ use crate::fragment::translate_content;
 use crate::geometry::{require_valid, require_valid_edges};
 use crate::nodes::{Tree, add_container, compute, take_leaves};
 use crate::prepare::{Around, Leaf, Preparer};
-use crate::problem::Problems;
 use crate::style::container_style;
 use crate::tags::{CellNames, TagKind};
 use crate::text_block::{Inherited, WidthLimit};
-use crate::tree::{TableRow, TableRows};
+use crate::tree::{Findings, TableRow, TableRows};
 
 /// Added where a row has fewer cells than the table has columns.
 static EMPTY_CELL: LazyLock<Cell> = LazyLock::new(Cell::default);
@@ -203,7 +202,7 @@ impl<'a> PreparedTable<'a> {
     /// Turns the cells into blocks.
     pub(crate) fn place(
         mut self,
-        problems: &mut Problems,
+        findings: &mut Findings<'_>,
         around: Surroundings<'a>,
         width: f32,
     ) -> Result<TableRows<'a>, LayoutError> {
@@ -249,7 +248,7 @@ impl<'a> PreparedTable<'a> {
             };
             let mut collector = Collector {
                 tree: &mut self.workspace,
-                problems,
+                findings,
             };
             let mut block = collector.collect_container(&place.cell.content, node, inside)?;
             let height = row_tops[place.row + place.rows] - origin.y;
@@ -423,6 +422,7 @@ fn prepare_cells<'a>(
                 list_depth: 0,
             };
             let mut leaves = Vec::new();
+            let inside = preparer.link(&content.style, inside);
             preparer.prepare_container(content, inside, &mut leaves)?;
             cells.push(PlacedCell {
                 place,

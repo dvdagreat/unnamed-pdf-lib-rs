@@ -5,6 +5,7 @@ mod collect;
 mod error;
 mod fragment;
 mod geometry;
+mod link;
 mod list;
 mod nodes;
 mod page;
@@ -19,9 +20,12 @@ mod tags;
 mod text_block;
 mod tree;
 
+use std::collections::VecDeque;
+
 use document::Document;
 use text::Fonts;
 
+use link::LinkTargets;
 use page::layout_section;
 use problem::Problems;
 use repeat::RepeatedItems;
@@ -32,8 +36,8 @@ pub use error::LayoutError;
 pub use geometry::{Rect, Size};
 pub use page::Page;
 pub use paint::{
-    PaintItem, PaintedBorder, PaintedBox, PaintedImage, PaintedLine, PaintedRun, PaintedText,
-    Radii, RotatedItems,
+    PaintItem, PaintedBorder, PaintedBox, PaintedImage, PaintedLine, PaintedLink, PaintedRun,
+    PaintedText, Radii, RotatedItems,
 };
 pub use problem::{ContentProblem, ProblemKind};
 pub use tags::{CellNames, ListNumbering, Tag, TagId, TagKind, Tags};
@@ -54,17 +58,20 @@ pub fn layout(document: &Document, fonts: &Fonts) -> Result<Layout, LayoutError>
     if document.sections.is_empty() {
         return Err(LayoutError::NoSections);
     }
+    let mut problems = Problems::default();
+    let links = LinkTargets::find(document, &mut problems);
     let context = TextContext {
         fonts,
         style: &document.text_style,
         language: document.metadata.language.as_deref(),
         repeated: None,
+        links: &links,
     };
-    let mut problems = Problems::default();
     let mut tags = Tags::default();
     let mut findings = Findings {
         problems: &mut problems,
         tags: &mut tags,
+        link_tags: VecDeque::new(),
     };
     let sections = document
         .sections

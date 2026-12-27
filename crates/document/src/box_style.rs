@@ -1,4 +1,4 @@
-use crate::{Align, Color, Corners, Dimension, Edges, Length};
+use crate::{Align, Color, Corners, Dimension, Edges, Length, Link};
 
 /// The box around a component. All values work as in CSS.
 ///
@@ -23,6 +23,8 @@ pub struct BoxStyle {
     pub inset: Edges<Dimension>,
     pub flex: FlexItemStyle,
     pub breaks: BreakStyle,
+    /// Makes the whole component clickable.
+    pub link: Option<Box<Link>>,
 }
 
 impl Default for BoxStyle {
@@ -44,6 +46,7 @@ impl Default for BoxStyle {
             inset: Edges::all(Dimension::Auto),
             flex: FlexItemStyle::default(),
             breaks: BreakStyle::default(),
+            link: None,
         }
     }
 }
@@ -215,6 +218,13 @@ macro_rules! box_style_methods {
         /// Overrides the alignment that the row or column sets.
         pub fn align_self(mut self, align: $crate::Align) -> Self {
             self.$($style).+.flex.align_self = Some(align);
+            self
+        }
+
+        /// Makes the whole component clickable. The link is a web address or the `#id`
+        /// of another component.
+        pub fn link(mut self, link: impl Into<$crate::Link>) -> Self {
+            self.$($style).+.link = Some(Box::new(link.into()));
             self
         }
 

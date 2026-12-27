@@ -4,16 +4,22 @@ use std::borrow::Cow;
 use std::ops::Range;
 use std::sync::Arc;
 
-use document::{Color, HeadingLevel, Length, SpanContent, TextAlign, TextBlock, TextStyle, pt};
+use document::{
+    Color, HeadingLevel, Length, Link, SpanContent, TextAlign, TextBlock, TextStyle, pt,
+};
 use text::{
     Decoration, FontFace, FontMetrics, FontStyle, Fonts, Line, LineRun, ShapedText, TextError,
     TextOptions, TextProblem, TextSize, TextSpan,
 };
 
 use crate::geometry::require_valid;
-use crate::paint::{PaintedLine, PaintedRun, PaintedText};
-use crate::tags::TagId;
+use crate::link::LinkTargets;
+use crate::paint::{PaintedLine, PaintedLink, PaintedRun, PaintedText};
+use crate::tags::{TagId, TagKind, Tags};
 use crate::{LayoutError, Rect};
+
+/// Pieces of text that are closer than this belong together.
+const TOUCHING: f32 = 0.01;
 
 /// The size of 16 CSS pixels.
 const DEFAULT_SIZE: Length = pt(12.0);
@@ -26,6 +32,7 @@ pub(crate) struct TextContext<'a> {
     pub(crate) language: Option<&'a str>,
     /// Set for components that repeat on every page. Screen readers skip them.
     pub(crate) repeated: Option<PageNumbers>,
+    pub(crate) links: &'a LinkTargets<'a>,
 }
 
 /// What text takes over from the components around it.
@@ -56,6 +63,15 @@ pub(crate) struct TextLooks {
     spans: Vec<SpanPaint>,
     align: TextAlign,
     pub(crate) tag: Option<TagId>,
+    pub(crate) links: Vec<TextLink>,
+}
+
+#[derive(Clone)]
+pub(crate) struct TextLink {
+    target: Link,
+    /// The text of the link.
+    description: String,
+    tag: TagId,
 }
 
 /// A line with its position on the page.
@@ -72,6 +88,8 @@ struct SpanPaint {
     /// Already multiplied by the font size.
     underline: Option<Decoration>,
     strikethrough: Option<Decoration>,
+    /// The place of the link in [`TextLooks::links`].
+    link: Option<usize>,
 }
 
 /// How wide a text may become.
@@ -89,10 +107,11 @@ impl<'a> PreparedText<'a> {
         block: &TextBlock,
         inherited: Inherited<'_>,
         context: TextContext<'a>,
+        tags: &mut Tags,
         tag: Option<TagId>,
     ) -> Result<Self, LayoutError> {
         let style = block.style.clone().or(inherited.style);
-        Self::new(block, &style, inherited.align, context, tag)
+        Self::new(block, &style, inherited.align, context, tags, tag)
     }
 
     pub(crate) fn heading(
@@ -100,6 +119,7 @@ impl<'a> PreparedText<'a> {
         level: HeadingLevel,
         inherited: Inherited<'_>,
         context: TextContext<'a>,
+        tags: &mut Tags,
         tag: Option<TagId>,
     ) -> Result<Self, LayoutError> {
         let base_size = inherited.style.size.unwrap_or(DEFAULT_SIZE);
@@ -109,7 +129,7 @@ impl<'a> PreparedText<'a> {
             ..TextStyle::default()
         };
         let style = block.style.clone().or(&heading_style).or(inherited.style);
-        Self::new(block, &style, inherited.align, context, tag)
+        Self::new(block, &style, inherited.align, context, tags, tag)
     }
 
     fn new(
@@ -117,6 +137,7 @@ impl<'a> PreparedText<'a> {
         style: &TextStyle,
         align: TextAlign,
         context: TextContext<'a>,
+        tags: &mut Tags,
         tag: Option<TagId>,
     ) -> Result<Self, LayoutError> {
         if let Some(factor) = block.line_height {
@@ -146,14 +167,19 @@ impl<'a> PreparedText<'a> {
             line_height: block.line_height,
         };
         let shaped = ShapedText::new(&spans, context.fonts, options)?;
+        let (links, links_of_spans) = find_links(block, &texts, context.links, tags, tag);
         let paints = styles
             .iter()
+            .zip(links_of_spans)
             .enumerate()
-            .map(|(index, style)| {
+            .map(|(index, (style, link))| {
                 let face = shaped
                     .span_font(index)
                     .and_then(|font| context.fonts.face(font));
-                span_paint(style, face.map(FontFace::metrics))
+                SpanPaint {
+                    link,
+                    ..span_paint(style, face.map(FontFace::metrics))
+                }
             })
             .collect();
         Ok(Self {
@@ -162,6 +188,7 @@ impl<'a> PreparedText<'a> {
                 spans: paints,
                 align: block.align.unwrap_or(align),
                 tag,
+                links,
             },
             shaped,
             measured: None,
@@ -200,10 +227,12 @@ impl TextLooks {
     pub(crate) fn paint(&self, lines: Vec<PlacedLine>, width: f32) -> PaintedText {
         let mut runs = Vec::with_capacity(lines.iter().map(|placed| placed.line.runs.len()).sum());
         let mut decorations = Vec::new();
+        let mut links = Vec::new();
         for PlacedLine { mut line, x, top } in lines {
             let x = x + self.align_line(&mut line, width);
             let baseline = top + line.above;
             decorations.extend(self.decorations(&line, x, baseline));
+            links.extend(self.link_areas(&line, x, top));
             runs.extend(
                 line.runs
                     .into_iter()
@@ -215,6 +244,7 @@ impl TextLooks {
             text: Arc::clone(&self.text),
             runs,
             decorations,
+            links,
         }
     }
 
@@ -246,11 +276,54 @@ impl TextLooks {
             font: run.font,
             size: run.size,
             color: self.spans[run.span].color,
+            link: self.link_of(run.span).map(|link| link.tag),
             x: x + run.x,
             baseline,
             range: run.range,
             glyphs: run.glyphs,
         }
+    }
+
+    /// Copies on other pages are not read again and lead nowhere.
+    pub(crate) fn remove_tags(&mut self) {
+        self.tag = None;
+        self.links.clear();
+    }
+
+    fn link_of(&self, span: usize) -> Option<&TextLink> {
+        self.links.get(self.spans[span].link?)
+    }
+
+    fn link_areas(&self, line: &Line, x: f32, top: f32) -> Vec<PaintedLink> {
+        if self.links.is_empty() {
+            return Vec::new();
+        }
+        let mut areas: Vec<PaintedLink> = Vec::new();
+        for (span, extent) in span_extents(line) {
+            let Some(link) = self.link_of(span) else {
+                continue;
+            };
+            let end = x + extent.end;
+            match areas.last_mut() {
+                Some(last)
+                    if last.tag == link.tag && x + extent.start - last.rect.right() < TOUCHING =>
+                {
+                    last.rect.width = end - last.rect.x;
+                }
+                _ => areas.push(PaintedLink {
+                    rect: Rect {
+                        x: x + extent.start,
+                        y: top,
+                        width: extent.end - extent.start,
+                        height: line.height(),
+                    },
+                    target: link.target.clone(),
+                    description: link.description.clone(),
+                    tag: link.tag,
+                }),
+            }
+        }
+        areas
     }
 
     /// Underlines and strikethroughs of one line. Their position comes from the
@@ -275,10 +348,42 @@ impl TextLooks {
     }
 }
 
+/// Lists the links of a text and which one each span belongs to.
+///
+/// Spans next to each other that lead to the same place are one link.
+fn find_links(
+    block: &TextBlock,
+    texts: &[Cow<'_, str>],
+    targets: &LinkTargets<'_>,
+    tags: &mut Tags,
+    tag: Option<TagId>,
+) -> (Vec<TextLink>, Vec<Option<usize>>) {
+    let mut links: Vec<TextLink> = Vec::new();
+    let mut previous: Option<&Link> = None;
+    let mut links_of_spans = Vec::with_capacity(texts.len());
+    for (span, text) in block.spans.iter().zip(texts) {
+        let link = span.link.as_deref().or(block.box_style.link.as_deref());
+        let link = link.filter(|link| targets.can_open(link));
+        if let Some(target) = link {
+            if previous != link {
+                links.push(TextLink {
+                    target: target.clone(),
+                    description: String::new(),
+                    tag: tags.add(TagKind::Link, tag),
+                });
+            }
+            if let Some(last) = links.last_mut() {
+                last.description.push_str(text);
+            }
+        }
+        links_of_spans.push(link.map(|_| links.len() - 1));
+        previous = link;
+    }
+    (links, links_of_spans)
+}
+
 /// The left and right edge of each span on a line, joined where its runs touch.
 fn span_extents(line: &Line) -> Vec<(usize, Range<f32>)> {
-    const TOUCHING: f32 = 0.01;
-
     let mut runs: Vec<&LineRun> = line
         .runs
         .iter()
@@ -349,6 +454,7 @@ fn span_paint(style: &TextStyle, metrics: Option<&FontMetrics>) -> SpanPaint {
     };
     SpanPaint {
         color: style.color.unwrap_or(Color::BLACK),
+        link: None,
         underline: scaled(style.underline, |metrics| metrics.underline),
         strikethrough: scaled(style.strikethrough, |metrics| metrics.strikethrough),
     }

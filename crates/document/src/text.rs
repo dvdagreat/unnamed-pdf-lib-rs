@@ -1,6 +1,6 @@
 use crate::box_style::box_style_methods;
 use crate::text_style::text_style_methods;
-use crate::{BoxStyle, TextStyle};
+use crate::{BoxStyle, Link, TextStyle};
 
 /// A piece of text with its own style.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -8,6 +8,7 @@ use crate::{BoxStyle, TextStyle};
 pub struct Span {
     pub content: SpanContent,
     pub style: TextStyle,
+    pub link: Option<Box<Link>>,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -40,6 +41,14 @@ impl Span {
         SpanContent::PageCount.into()
     }
 
+    /// Makes the text clickable. The link is a web address or the `#id` of a component.
+    ///
+    /// It looks like other text unless it has its own style.
+    pub fn link(mut self, link: impl Into<Link>) -> Self {
+        self.link = Some(Box::new(link.into()));
+        self
+    }
+
     text_style_methods!(style);
 }
 
@@ -47,7 +56,7 @@ impl From<SpanContent> for Span {
     fn from(content: SpanContent) -> Self {
         Self {
             content,
-            style: TextStyle::default(),
+            ..Self::default()
         }
     }
 }

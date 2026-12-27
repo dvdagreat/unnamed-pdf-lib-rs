@@ -18,7 +18,7 @@ fn try_boxes(children: Vec<Container>) -> Result<Vec<PaintedBox>, LayoutError> {
         .iter()
         .filter_map(|item| match item {
             PaintItem::Box(painted) => Some(*painted),
-            PaintItem::Text(_) | PaintItem::Image(_) | PaintItem::Rotated(_) => None,
+            _ => None,
         })
         .collect())
 }

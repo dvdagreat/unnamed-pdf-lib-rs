@@ -68,7 +68,7 @@ fn a_static_element_grows_over_what_follows() {
         .iter()
         .filter_map(|item| match item {
             PaintItem::Text(text) => Some(text.runs.iter().map(|run| run.baseline).collect()),
-            PaintItem::Box(_) | PaintItem::Image(_) | PaintItem::Rotated(_) => None,
+            _ => None,
         })
         .collect();
     assert_eq!(baselines[0].len(), 5, "all lines are drawn");

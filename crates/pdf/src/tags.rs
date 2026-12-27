@@ -3,7 +3,7 @@
 use document::HeadingLevel;
 use layout::{CellNames, Tag, TagId, TagKind, Tags};
 use pdf_writer::types::{ListNumbering, StructRole, TableHeaderScope};
-use pdf_writer::writers::{StructElement, StructTreeRoot};
+use pdf_writer::writers::{StructChildren, StructElement, StructTreeRoot};
 use pdf_writer::{Finish, Pdf, Rect, Ref, TextStr};
 
 /// Links the content of the pages to the tags of the document.
@@ -11,15 +11,29 @@ pub(crate) struct TagWriter<'a> {
     tags: &'a Tags,
     /// Where the content of each tag is drawn.
     parts: Vec<(TagId, TagPart)>,
-    /// The tags on each page, by the number that the page gives them.
-    pages: Vec<Vec<TagId>>,
+    /// What the numbers that pages and links refer to stand for.
+    owners: Vec<Owner>,
+}
+
+enum Owner {
+    /// The tags on a page, by the number that the page gives them.
+    Page(Vec<TagId>),
+    Link(TagId),
 }
 
 struct TagPart {
     page: Ref,
-    /// Number of the part on its page.
-    marker: i32,
-    area: Option<Rect>,
+    content: PartContent,
+}
+
+enum PartContent {
+    Drawn {
+        /// Number of the part on its page.
+        marker: i32,
+        area: Option<Rect>,
+    },
+    /// The clickable area of a link.
+    Link(Ref),
 }
 
 /// A tag whose content is on a page.
@@ -34,7 +48,7 @@ impl<'a> TagWriter<'a> {
         Self {
             tags,
             parts: Vec::new(),
-            pages: Vec::new(),
+            owners: Vec::new(),
         }
     }
 
@@ -47,36 +61,55 @@ impl<'a> TagWriter<'a> {
         for (marker, drawn) in (0..).zip(&content) {
             let part = TagPart {
                 page,
-                marker,
-                area: drawn.area,
+                content: PartContent::Drawn {
+                    marker,
+                    area: drawn.area,
+                },
             };
             self.parts.push((drawn.tag, part));
         }
-        self.pages
-            .push(content.into_iter().map(|drawn| drawn.tag).collect());
-        as_number(self.pages.len() - 1)
+        let tags = content.into_iter().map(|drawn| drawn.tag).collect();
+        self.add_owner(Owner::Page(tags))
+    }
+
+    /// Adds a clickable area and returns the number that it refers to its tag by.
+    pub(crate) fn add_link(&mut self, tag: TagId, page: Ref, area: Ref) -> i32 {
+        let part = TagPart {
+            page,
+            content: PartContent::Link(area),
+        };
+        self.parts.push((tag, part));
+        self.add_owner(Owner::Link(tag))
+    }
+
+    fn add_owner(&mut self, owner: Owner) -> i32 {
+        self.owners.push(owner);
+        as_number(self.owners.len() - 1)
     }
 
     pub(crate) fn write(mut self, pdf: &mut Pdf, tree: Ref, document: Ref, next: &mut Ref) {
         self.parts.sort_by_key(|&(tag, _)| tag);
         let (ids, children) = self.used_tags(next);
-        let page_lists: Vec<Ref> = self
-            .pages
+        let owners: Vec<Ref> = self
+            .owners
             .iter()
-            .map(|content| {
-                let list = next.bump();
-                let elements = content.iter().filter_map(|tag| ids[tag.index()]);
-                pdf.indirect(list).array().items(elements);
-                list
+            .map(|owner| match owner {
+                Owner::Page(tags) => {
+                    let list = next.bump();
+                    let elements = tags.iter().filter_map(|tag| ids[tag.index()]);
+                    pdf.indirect(list).array().items(elements);
+                    list
+                }
+                Owner::Link(tag) => ids[tag.index()].unwrap_or(document),
             })
             .collect();
-        write_root(pdf, tree, document, &page_lists);
+        write_root(pdf, tree, document, &owners);
 
         let mut element = pdf.struct_element(document);
         element.kind(StructRole::Document).parent(tree);
         let mut top_level = element.children();
         for (_, child) in entries_of(&children, None) {
-            top_level.struct_element(*child);
+            top_level.struct_element(child.element);
         }
         top_level.finish();
         element.finish();
@@ -93,16 +126,35 @@ impl<'a> TagWriter<'a> {
             write_attributes(&mut element, &tag.kind);
             self.write_figure(&mut element, id, &tag.kind);
             let mut inside = element.children();
-            for (_, part) in entries_of(&self.parts, id) {
-                inside
-                    .marked_content_ref()
-                    .page(part.page)
-                    .marked_content_id(part.marker);
-            }
-            for (_, child) in entries_of(&children, Some(id)) {
-                inside.struct_element(*child);
+            for item in self.items_in_order(id, entries_of(&children, Some(id))) {
+                match item {
+                    Item::Tag(child) => {
+                        inside.struct_element(child);
+                    }
+                    Item::Part(part) => write_part(&mut inside, part),
+                }
             }
         }
+    }
+
+    /// The content of a tag and the tags inside it. If it has both, such as a
+    /// paragraph with a link, they are sorted by where they are drawn.
+    fn items_in_order(&self, id: TagId, children: &[(Option<TagId>, Child)]) -> Vec<Item<'_>> {
+        let parts = entries_of(&self.parts, id);
+        let mut items: Vec<Item<'_>> = parts.iter().map(|(_, part)| Item::Part(part)).collect();
+        items.extend(children.iter().map(|(_, child)| Item::Tag(child.element)));
+        if parts.is_empty() || children.is_empty() {
+            return items;
+        }
+        let places = parts.iter().map(|(_, part)| part.place());
+        let places_of_children = children.iter().map(|(_, child)| {
+            let first = entries_of(&self.parts, child.tag).first();
+            first.map_or((i32::MAX, i32::MAX), |(_, part)| part.place())
+        });
+        let places: Vec<(i32, i32)> = places.chain(places_of_children).collect();
+        let mut order: Vec<usize> = (0..items.len()).collect();
+        order.sort_by_key(|&index| places[index]);
+        order.into_iter().map(|index| items[index]).collect()
     }
 
     fn write_figure(&self, element: &mut StructElement<'_>, id: TagId, kind: &TagKind) {
@@ -113,13 +165,17 @@ impl<'a> TagWriter<'a> {
             element.alt(TextStr(description));
         }
         let first = entries_of(&self.parts, id).first();
-        if let Some(area) = first.and_then(|(_, part)| part.area) {
+        if let Some((_, part)) = first
+            && let PartContent::Drawn {
+                area: Some(area), ..
+            } = part.content
+        {
             element.attributes().push().layout().bbox(area);
         }
     }
 
     /// Numbers the tags that have content and lists the children of each.
-    fn used_tags(&self, next: &mut Ref) -> (Vec<Option<Ref>>, Vec<Child>) {
+    fn used_tags(&self, next: &mut Ref) -> (Vec<Option<Ref>>, Children) {
         let count = self.tags.iter().len();
         let mut is_used = vec![false; count];
         for (tag, _) in &self.parts {
@@ -137,15 +193,56 @@ impl<'a> TagWriter<'a> {
         for (id, tag) in self.tags.iter().filter(|(id, _)| is_used[id.index()]) {
             let reference = next.bump();
             ids[id.index()] = Some(reference);
-            children.push((tag.parent, reference));
+            let child = Child {
+                tag: id,
+                element: reference,
+            };
+            children.push((tag.parent, child));
         }
         children.sort_by_key(|&(parent, _)| parent);
         (ids, children)
     }
 }
 
-/// A tag and the one it belongs to. Tags without a parent belong to the document.
-type Child = (Option<TagId>, Ref);
+/// Sorted by the tag they are in. Tags without one belong to the document.
+type Children = Vec<(Option<TagId>, Child)>;
+
+/// A tag inside of another one or of the document.
+struct Child {
+    tag: TagId,
+    element: Ref,
+}
+
+#[derive(Clone, Copy)]
+enum Item<'a> {
+    Tag(Ref),
+    Part(&'a TagPart),
+}
+
+impl TagPart {
+    /// Sorts parts in the order in which they are drawn.
+    fn place(&self) -> (i32, i32) {
+        let marker = match self.content {
+            PartContent::Drawn { marker, .. } => marker,
+            PartContent::Link(_) => i32::MAX,
+        };
+        (self.page.get(), marker)
+    }
+}
+
+fn write_part(inside: &mut StructChildren<'_>, part: &TagPart) {
+    match part.content {
+        PartContent::Drawn { marker, .. } => {
+            inside
+                .marked_content_ref()
+                .page(part.page)
+                .marked_content_id(marker);
+        }
+        PartContent::Link(area) => {
+            inside.object_ref().page(part.page).object(area);
+        }
+    }
+}
 
 /// Finds the entries of one tag in a sorted list.
 fn entries_of<K: Ord + Copy, V>(sorted: &[(K, V)], key: K) -> &[(K, V)] {
@@ -159,14 +256,14 @@ fn is_needed_when_empty(tag: &Tag) -> bool {
     matches!(tag.kind, TagKind::TableCell { .. })
 }
 
-fn write_root(pdf: &mut Pdf, tree: Ref, document: Ref, page_lists: &[Ref]) {
+fn write_root(pdf: &mut Pdf, tree: Ref, document: Ref, owners: &[Ref]) {
     let mut root = pdf.indirect(tree).start::<StructTreeRoot>();
     root.child(document)
-        .parent_tree_next_key(as_number(page_lists.len()));
+        .parent_tree_next_key(as_number(owners.len()));
     let mut parents = root.parent_tree();
     let mut numbers = parents.nums();
-    for (page, &list) in (0..).zip(page_lists) {
-        numbers.insert(page, list);
+    for (number, &owner) in (0..).zip(owners) {
+        numbers.insert(number, owner);
     }
 }
 
@@ -231,6 +328,7 @@ const fn struct_role(kind: &TagKind) -> StructRole {
         TagKind::Heading(HeadingLevel::Five) => StructRole::H5,
         TagKind::Heading(HeadingLevel::Six) => StructRole::H6,
         TagKind::Figure { .. } => StructRole::Figure,
+        TagKind::Link => StructRole::Link,
         TagKind::List(_) => StructRole::L,
         TagKind::ListItem => StructRole::LI,
         TagKind::ListLabel => StructRole::Lbl,

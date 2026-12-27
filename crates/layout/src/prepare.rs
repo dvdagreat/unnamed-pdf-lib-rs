@@ -1,6 +1,6 @@
 //! Turns the text, tables and pictures of a document into leaves that can be measured.
 
-use document::{Color, Component, Container, TextAlign, TextStyle};
+use document::{BoxStyle, Color, Component, Container, TextAlign, TextStyle};
 
 use crate::LayoutError;
 use crate::list::PreparedList;
@@ -63,6 +63,10 @@ impl<'a> Preparer<'a, '_, '_> {
                 element: component.box_style().id.as_deref().or(around.element),
                 ..around
             };
+            let around = match component {
+                Component::Heading(_) | Component::Paragraph(_) => around,
+                _ => self.link(component.box_style(), around),
+            };
             let leaf = match component {
                 Component::Container(container) => {
                     self.prepare_container(container, around, leaves)?;
@@ -75,6 +79,7 @@ impl<'a> Preparer<'a, '_, '_> {
                         heading.level,
                         around.text,
                         self.context,
+                        self.findings.tags,
                         tag,
                     )?;
                     self.text_leaf(text, around)
@@ -89,6 +94,7 @@ impl<'a> Preparer<'a, '_, '_> {
                         &paragraph.content,
                         around.text,
                         self.context,
+                        self.findings.tags,
                         tag,
                     )?;
                     self.text_leaf(text, around)
@@ -135,6 +141,20 @@ impl<'a> Preparer<'a, '_, '_> {
             ..around
         };
         self.prepare(&container.children, inside, leaves)
+    }
+
+    /// Puts everything inside a linked component into the tag of the link.
+    pub(crate) fn link<'s>(&mut self, style: &BoxStyle, around: Around<'a, 's>) -> Around<'a, 's> {
+        let Some(link) = &style.link else {
+            return around;
+        };
+        let can_open = self.context.links.can_open(link);
+        let tag = can_open.then(|| self.findings.tags.add(TagKind::Link, around.tag));
+        self.findings.link_tags.push_back(tag);
+        Around {
+            tag: tag.or(around.tag),
+            ..around
+        }
     }
 
     pub(crate) fn add_tag(&mut self, kind: TagKind, parent: Option<TagId>) -> Option<TagId> {

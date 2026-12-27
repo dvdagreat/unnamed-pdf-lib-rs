@@ -1,7 +1,7 @@
 use std::ops::Range;
 use std::sync::Arc;
 
-use document::{Color, Corners};
+use document::{Color, Corners, Link};
 use images::Image;
 use text::{FontId, Glyph};
 
@@ -14,6 +14,13 @@ pub enum PaintItem {
     Text(PaintedText),
     Image(PaintedImage),
     Rotated(RotatedItems),
+    Link(PaintedLink),
+    /// The top left corner of a component that links lead to.
+    LinkTarget {
+        id: String,
+        x: f32,
+        y: f32,
+    },
 }
 
 /// Items that turn together around a point.
@@ -37,6 +44,18 @@ pub struct PaintedText {
     pub runs: Vec<PaintedRun>,
     /// Underlines and strikethroughs, drawn over the text.
     pub decorations: Vec<PaintedLine>,
+    /// One for each line that a link is on.
+    pub links: Vec<PaintedLink>,
+}
+
+/// An area that can be clicked.
+#[derive(Clone, Debug, PartialEq)]
+pub struct PaintedLink {
+    pub rect: Rect,
+    pub target: Link,
+    /// What screen readers say about the link.
+    pub description: String,
+    pub tag: TagId,
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -60,6 +79,8 @@ pub struct PaintedRun {
     pub font: FontId,
     pub size: f32,
     pub color: Color,
+    /// The tag of the link that the run belongs to.
+    pub link: Option<TagId>,
     pub x: f32,
     pub baseline: f32,
     /// Byte offsets into [`PaintedText::text`].

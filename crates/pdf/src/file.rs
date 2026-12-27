@@ -10,6 +10,7 @@ use crate::color_font::UsedColorFonts;
 use crate::content::{PageContent, draw_page, with_font_name};
 use crate::drawings::GraphicsStates;
 use crate::font::UsedFonts;
+use crate::links::{LinkArea, Links};
 use crate::marks::{self, MarkShapes};
 use crate::opacity::{self, OpacityStates};
 use crate::pictures::{self, UsedImages};
@@ -48,6 +49,7 @@ pub fn write(
         marks: MarkShapes::default(),
         images: UsedImages::default(),
         tags: TagWriter::new(tags),
+        links: Links::default(),
     };
     let page_ids = pages
         .into_iter()
@@ -60,6 +62,7 @@ pub fn write(
     shared.opacity.write(&mut pdf);
     shared.fonts.write(&mut pdf, &mut shared.next)?;
     shared.marks.write(&mut pdf, fonts)?;
+    shared.links.write(&mut pdf);
     let mut states = GraphicsStates::default();
     shared
         .color_fonts
@@ -90,6 +93,7 @@ pub(crate) struct SharedObjects<'a> {
     pub(crate) marks: MarkShapes,
     pub(crate) images: UsedImages,
     pub(crate) tags: TagWriter<'a>,
+    pub(crate) links: Links,
 }
 
 fn write_page(
@@ -104,6 +108,7 @@ fn write_page(
     compressed_stream(pdf, content_id, &compress(&content.instructions));
     let tags = std::mem::take(&mut content.tags);
     let tag_list = (!tags.is_empty()).then(|| shared.tags.add_page(page_id, tags));
+    let links = add_links(page_id, &mut content, shared);
 
     let mut dictionary = pdf.page(page_id);
     dictionary
@@ -111,9 +116,13 @@ fn write_page(
         .media_box(Rect::new(0.0, 0.0, page.size.width, page.size.height))
         .contents(content_id);
     if let Some(tag_list) = tag_list {
-        dictionary
-            .struct_parents(tag_list)
-            .tab_order(TabOrder::StructureOrder);
+        dictionary.struct_parents(tag_list);
+    }
+    if tag_list.is_some() || !links.is_empty() {
+        dictionary.tab_order(TabOrder::StructureOrder);
+    }
+    if !links.is_empty() {
+        dictionary.annotations(links);
     }
     if !content.alphas.is_empty() || content.has_transparent_image {
         dictionary.group().transparency().color_space().device_rgb();
@@ -121,6 +130,26 @@ fn write_page(
     write_resources(&mut dictionary.resources(), content, shared);
     dictionary.finish();
     Ok(page_id)
+}
+
+/// Registers the clickable areas of a page and returns their numbers.
+fn add_links(page: Ref, content: &mut PageContent, shared: &mut SharedObjects<'_>) -> Vec<Ref> {
+    for (id, x, y) in content.link_targets.drain(..) {
+        shared.links.add_destination(&id, page, x, y);
+    }
+    let mut ids = Vec::with_capacity(content.links.len());
+    for (rect, link) in content.links.drain(..) {
+        let id = shared.next.bump();
+        let parent_key = shared.tags.add_link(link.tag, page, id);
+        shared.links.add(LinkArea {
+            id,
+            rect,
+            link,
+            parent_key,
+        });
+        ids.push(id);
+    }
+    ids
 }
 
 /// Names the shared objects that a page uses.

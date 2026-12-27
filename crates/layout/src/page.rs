@@ -97,7 +97,7 @@ fn layout_flow(
     split_over_pages(&mut blocks, pages);
     let room_below = frame.size.height - content.bottom();
     report_past_page_end(&blocks, pages, room_below, findings.problems);
-    let mut canvas = Canvas::new(content);
+    let mut canvas = Canvas::new(content, context.links);
     canvas.paint(blocks)?;
     Ok(canvas.into_pages())
 }

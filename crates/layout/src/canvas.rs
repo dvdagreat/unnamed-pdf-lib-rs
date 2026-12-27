@@ -3,8 +3,9 @@
 use document::{Border, BoxStyle, Color, TableLines};
 
 use crate::fragment::{Pages, translate};
+use crate::link::LinkTargets;
 use crate::list::Marker;
-use crate::paint::{PaintItem, PaintedBorder, PaintedBox, PaintedImage, Radii};
+use crate::paint::{PaintItem, PaintedBorder, PaintedBox, PaintedImage, PaintedLink, Radii};
 use crate::picture::PlacedPicture;
 use crate::text_block::PlacedLine;
 use crate::tree::{Block, BlockContent, TableRow, TableRows, TextLines};
@@ -13,16 +14,18 @@ use crate::{LayoutError, Rect};
 const PAGE_LIMIT: usize = 100_000;
 
 /// Pages that grow in number as blocks are painted on them.
-pub(crate) struct Canvas {
+pub(crate) struct Canvas<'l> {
+    links: &'l LinkTargets<'l>,
     pages: Pages,
     /// Where the content starts on each page.
     content: Rect,
     items: Vec<Vec<PaintItem>>,
 }
 
-impl Canvas {
-    pub(crate) fn new(content: Rect) -> Self {
+impl<'l> Canvas<'l> {
+    pub(crate) fn new(content: Rect, links: &'l LinkTargets<'l>) -> Self {
         Self {
+            links,
             pages: Pages {
                 height: content.height,
             },
@@ -32,10 +35,10 @@ impl Canvas {
     }
 
     /// A canvas for components that do not continue on other pages.
-    pub(crate) fn single(origin: Rect) -> Self {
+    pub(crate) fn single(origin: Rect, links: &'l LinkTargets<'l>) -> Self {
         Self {
             pages: Pages { height: f32::MAX },
-            ..Self::new(origin)
+            ..Self::new(origin, links)
         }
     }
 
@@ -54,6 +57,7 @@ impl Canvas {
             if let Some(painted) = visible_box(block.style, rect) {
                 self.paint_box(&painted)?;
             }
+            self.paint_link(&block)?;
             for marker in std::mem::take(&mut block.markers) {
                 let baseline = block.first_baseline();
                 let baseline = baseline.unwrap_or(block.y + marker.ascent());
@@ -65,6 +69,51 @@ impl Canvas {
                 BlockContent::Table(table) => self.paint_table(*table)?,
                 BlockContent::Picture(picture) => self.paint_picture(&picture)?,
             }
+        }
+        Ok(())
+    }
+
+    /// The part of a rectangle on each page, in the coordinates of the page.
+    fn parts_of(&self, rect: Rect) -> Vec<(usize, Rect)> {
+        let first = self.pages.index_at(rect.y);
+        let last = self.pages.last_index_before(rect.bottom()).max(first);
+        let part = |page| {
+            let top = rect.y.max(self.pages.top_of(page));
+            let bottom = rect.bottom().min(self.pages.top_of(page + 1));
+            Rect {
+                y: self.local_y(top, page),
+                height: bottom - top,
+                ..rect
+            }
+        };
+        (first..=last).map(|page| (page, part(page))).collect()
+    }
+
+    /// Marks where links lead and where a click on the block leads.
+    fn paint_link(&mut self, block: &Block<'_>) -> Result<(), LayoutError> {
+        let rect = self.on_canvas(block.x, block.y, block.width, block.height);
+        if let Some(id) = &block.style.id
+            && self.links.is_linked(id)
+        {
+            let page = self.pages.index_at(rect.y);
+            let target = PaintItem::LinkTarget {
+                id: id.clone(),
+                x: rect.x,
+                y: self.local_y(rect.y, page),
+            };
+            self.add(page, target)?;
+        }
+        let (Some(tag), Some(target)) = (block.link, &block.style.link) else {
+            return Ok(());
+        };
+        for (page, visible) in self.parts_of(rect) {
+            let link = PaintedLink {
+                rect: visible,
+                target: (**target).clone(),
+                description: target.to_string(),
+                tag,
+            };
+            self.add(page, PaintItem::Link(link))?;
         }
         Ok(())
     }
@@ -290,9 +339,10 @@ fn copy_rows<'a>(rows: &[TableRow<'a>], shift: f32) -> Vec<TableRow<'a>> {
 
 fn remove_tags(blocks: &mut [Block<'_>]) {
     for block in blocks {
+        block.link = None;
         block.markers.iter_mut().for_each(Marker::remove_tag);
         match &mut block.content {
-            BlockContent::Text(text) => text.looks.tag = None,
+            BlockContent::Text(text) => text.looks.remove_tags(),
             BlockContent::Picture(picture) => picture.prepared.tag = None,
             BlockContent::Children(_) | BlockContent::Table(_) => {}
         }

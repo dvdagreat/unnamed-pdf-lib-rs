@@ -27,7 +27,7 @@ fn paint(section_content: impl Into<document::Component>) -> Vec<Vec<PaintedImag
                 .into_iter()
                 .filter_map(|item| match item {
                     PaintItem::Image(image) => Some(image),
-                    PaintItem::Box(_) | PaintItem::Text(_) | PaintItem::Rotated(_) => None,
+                    _ => None,
                 })
                 .collect()
         })

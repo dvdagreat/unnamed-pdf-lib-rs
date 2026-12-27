@@ -114,6 +114,7 @@ impl<'a> Preparer<'a, '_, '_> {
                 tag: self.add_tag(TagKind::ListBody, item_tag),
                 list_depth: depth + 1,
             };
+            let inside = self.link(&item.content.style, inside);
             self.prepare_container(&item.content, inside, leaves)?;
         }
 
@@ -138,7 +139,7 @@ impl<'a> Preparer<'a, '_, '_> {
         Ok(())
     }
 
-    fn prepare_bullet(&self, bullet: Bullet, style: &TextStyle) -> Result<Marker, LayoutError> {
+    fn prepare_bullet(&mut self, bullet: Bullet, style: &TextStyle) -> Result<Marker, LayoutError> {
         // A bullet is not text, but it needs to know how tall a line is.
         let (line, _) = self.single_line(" ".to_owned(), style, None)?;
         let size = size_of(style).points();
@@ -172,7 +173,7 @@ impl<'a> Preparer<'a, '_, '_> {
     }
 
     fn single_line(
-        &self,
+        &mut self,
         text: String,
         style: &TextStyle,
         tag: Option<TagId>,
@@ -185,7 +186,8 @@ impl<'a> Preparer<'a, '_, '_> {
             style,
             align: TextAlign::Left,
         };
-        let prepared = PreparedText::paragraph(&text, inherited, self.context, tag)?;
+        let prepared =
+            PreparedText::paragraph(&text, inherited, self.context, self.findings.tags, tag)?;
         let (lines, looks) = prepared.finish(f32::INFINITY)?;
         Ok((lines.into_iter().next().unwrap_or_default(), looks))
     }
@@ -223,7 +225,7 @@ impl Marker {
     /// Copies on other pages are not read again.
     pub(crate) fn remove_tag(&mut self) {
         if let MarkerShape::Text { looks, .. } = &mut self.shape {
-            looks.tag = None;
+            looks.remove_tags();
         }
     }
 

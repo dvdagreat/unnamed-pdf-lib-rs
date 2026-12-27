@@ -27,6 +27,10 @@ impl Rect {
         }
     }
 
+    pub(crate) const fn right(self) -> f32 {
+        self.x + self.width
+    }
+
     pub(crate) const fn bottom(self) -> f32 {
         self.y + self.height
     }

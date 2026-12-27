@@ -3,8 +3,8 @@ use std::collections::BTreeSet;
 use document::{Color, Edges, pt};
 use images::ImageData;
 use layout::{
-    Page, PaintItem, PaintedBorder, PaintedBox, PaintedImage, PaintedRun, PaintedText, Radii, Rect,
-    RotatedItems, TagId,
+    Page, PaintItem, PaintedBorder, PaintedBox, PaintedImage, PaintedLink, PaintedRun, PaintedText,
+    Radii, Rect, RotatedItems, TagId,
 };
 use pdf_writer::types::ArtifactType;
 use pdf_writer::{Content, Name, Ref, Str};
@@ -31,6 +31,9 @@ pub(crate) struct PageContent {
     pub(crate) has_transparent_image: bool,
     /// The tags in the order they are drawn, which is how the page numbers them.
     pub(crate) tags: Vec<DrawnTag>,
+    pub(crate) links: Vec<(pdf_writer::Rect, PaintedLink)>,
+    /// The ids of components that links lead to, with their places.
+    pub(crate) link_targets: Vec<(String, f32, f32)>,
 }
 
 pub(crate) fn draw_page(
@@ -48,6 +51,8 @@ pub(crate) fn draw_page(
         images: BTreeSet::new(),
         has_transparent_image: false,
         tags: Vec::new(),
+        links: Vec::new(),
+        link_targets: Vec::new(),
     };
     if let Some(color) = page.background {
         painter.draw_background(Rect::covering(page.size), color);
@@ -63,6 +68,8 @@ pub(crate) fn draw_page(
         images: painter.images,
         has_transparent_image: painter.has_transparent_image,
         tags: painter.tags,
+        links: painter.links,
+        link_targets: painter.link_targets,
     })
 }
 
@@ -97,6 +104,8 @@ struct Painter {
     images: BTreeSet<Ref>,
     has_transparent_image: bool,
     tags: Vec<DrawnTag>,
+    links: Vec<(pdf_writer::Rect, PaintedLink)>,
+    link_targets: Vec<(String, f32, f32)>,
 }
 
 /// What the viewer goes back to after a temporary change.
@@ -116,6 +125,11 @@ impl Painter {
             PaintItem::Text(painted) => self.draw_text(painted, shared)?,
             PaintItem::Image(painted) => self.draw_image(painted, shared),
             PaintItem::Rotated(rotated) => self.draw_rotated(rotated, shared)?,
+            PaintItem::Link(link) => self.add_link(link),
+            PaintItem::LinkTarget { id, x, y } => {
+                self.link_targets
+                    .push((id.clone(), *x, self.page_height - y));
+            }
         }
         Ok(())
     }
@@ -137,9 +151,13 @@ impl Painter {
             x - x * cos + y * sin,
             y - x * sin - y * cos,
         ]);
+        let links = (self.links.len(), self.link_targets.len());
         for item in &rotated.items {
             self.draw_item(item, shared)?;
         }
+        // Viewers do not turn clickable areas.
+        self.links.truncate(links.0);
+        self.link_targets.truncate(links.1);
         self.restore_state(&state);
         Ok(())
     }
@@ -195,36 +213,15 @@ impl Painter {
         painted: &PaintedText,
         shared: &mut SharedObjects<'_>,
     ) -> Result<(), WriteError> {
-        self.begin_tagged(painted.tag, None, shared);
-        let mut marks = Vec::new();
-        self.content.begin_text();
-        for run in &painted.runs {
-            self.set_fill(run.color);
-            let baseline = self.page_height - run.baseline;
-            if shared.color_fonts.contains(run.font) {
-                self.show_color_run(run, &painted.text, baseline, shared);
-                marks.push(Vec::new());
-                continue;
-            }
-            let font = shared.fonts.get(run.font, &mut shared.next)?;
-            self.fonts.insert(font.reference);
-            with_font_name(font.reference, |name| {
-                self.content.set_font(name, run.size);
-            });
-            marks.push(show_run(
-                &mut self.content,
-                font,
-                run,
-                &painted.text,
-                baseline,
-            ));
+        for runs in painted.runs.chunk_by(|left, right| left.link == right.link) {
+            let tag = runs[0].link.or(painted.tag);
+            self.begin_tagged(tag, None, shared);
+            self.draw_runs(runs, &painted.text, shared)?;
+            self.content.end_marked_content();
         }
-        self.content.end_text();
-        for (run, marks) in painted.runs.iter().zip(marks) {
-            self.draw_marks(run, &marks, shared);
+        for link in &painted.links {
+            self.add_link(link);
         }
-        self.content.end_marked_content();
-
         if !painted.decorations.is_empty() {
             self.content.begin_marked_content(ARTIFACT);
             for line in &painted.decorations {
@@ -233,6 +230,40 @@ impl Painter {
             self.content.end_marked_content();
         }
         Ok(())
+    }
+
+    fn draw_runs(
+        &mut self,
+        runs: &[PaintedRun],
+        text: &str,
+        shared: &mut SharedObjects<'_>,
+    ) -> Result<(), WriteError> {
+        let mut marks = Vec::new();
+        self.content.begin_text();
+        for run in runs {
+            self.set_fill(run.color);
+            let baseline = self.page_height - run.baseline;
+            if shared.color_fonts.contains(run.font) {
+                self.show_color_run(run, text, baseline, shared);
+                marks.push(Vec::new());
+                continue;
+            }
+            let font = shared.fonts.get(run.font, &mut shared.next)?;
+            self.fonts.insert(font.reference);
+            with_font_name(font.reference, |name| {
+                self.content.set_font(name, run.size);
+            });
+            marks.push(show_run(&mut self.content, font, run, text, baseline));
+        }
+        self.content.end_text();
+        for (run, marks) in runs.iter().zip(marks) {
+            self.draw_marks(run, &marks, shared);
+        }
+        Ok(())
+    }
+
+    fn add_link(&mut self, link: &PaintedLink) {
+        self.links.push((self.to_pdf(link.rect), link.clone()));
     }
 
     fn show_color_run(

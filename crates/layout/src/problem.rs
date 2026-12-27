@@ -28,6 +28,12 @@ pub enum ProblemKind {
     #[error("the header or footer is so tall that it covers the content")]
     CoversContent,
 
+    #[error("the link leads to `#{id}`, but no component has this id")]
+    UnknownLinkTarget { id: String },
+
+    #[error("the link `{url}` is empty or could run code or open local files, so it is left out")]
+    UnsafeLink { url: String },
+
     #[error("no font has the character `{character}`, so a replacement is shown")]
     MissingCharacter { character: String },
 

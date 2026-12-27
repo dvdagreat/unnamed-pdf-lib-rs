@@ -7,9 +7,9 @@ use crate::nodes::Tree;
 use crate::paint::Radii;
 use crate::picture::{PlacedPicture, PreparedPicture};
 use crate::prepare::Leaf;
-use crate::problem::{ProblemKind, Problems};
+use crate::problem::ProblemKind;
 use crate::text_block::PreparedText;
-use crate::tree::{Block, BlockContent, TextLines};
+use crate::tree::{Block, BlockContent, Findings, TextLines};
 use crate::{LayoutError, Rect};
 
 /// Where blocks are placed.
@@ -34,12 +34,12 @@ enum Side {
 }
 
 /// Takes leaves out of a tree and turns them into blocks.
-pub(crate) struct Collector<'a, 't> {
+pub(crate) struct Collector<'a, 't, 'f> {
     pub(crate) tree: &'t mut Tree<'a>,
-    pub(crate) problems: &'t mut Problems,
+    pub(crate) findings: &'t mut Findings<'f>,
 }
 
-impl<'a> Collector<'a, '_> {
+impl<'a> Collector<'a, '_, '_> {
     pub(crate) fn collect(
         &mut self,
         components: &'a [Component],
@@ -137,6 +137,12 @@ impl<'a> Collector<'a, '_> {
                 Position::Relative | Position::Absolute => origin,
             },
         };
+        let is_text = matches!(self.tree.get_node_context(node), Some(Some(Leaf::Text(_))));
+        let link = if style.link.is_some() && !is_text {
+            self.findings.link_tags.pop_front().flatten()
+        } else {
+            None
+        };
         let block = Block {
             element,
             style,
@@ -147,6 +153,7 @@ impl<'a> Collector<'a, '_> {
             old_y: origin.y,
             old_bottom: origin.y + layout.size.height,
             markers: Vec::new(),
+            link,
             content: collect_content(self, node, inside)?,
         };
         self.report_content_outside(&block, &layout);
@@ -177,7 +184,7 @@ impl<'a> Collector<'a, '_> {
                 }
                 Some(Leaf::Table(table)) => {
                     let around = Surroundings { origin, ..around };
-                    BlockContent::Table(Box::new(table.place(self.problems, around, area.width)?))
+                    BlockContent::Table(Box::new(table.place(self.findings, around, area.width)?))
                 }
                 Some(Leaf::Picture(prepared)) => {
                     let outer = Rect {
@@ -210,7 +217,7 @@ impl<'a> Collector<'a, '_> {
                 Side::Right => ProblemKind::TooWide { excess },
                 Side::Bottom => ProblemKind::TooTall { excess },
             };
-            self.problems.add(element, kind);
+            self.findings.problems.add(element, kind);
         }
     }
 }

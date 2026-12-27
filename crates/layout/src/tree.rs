@@ -1,5 +1,7 @@
 //! Components with their places on an endless page.
 
+use std::collections::VecDeque;
+
 use document::{BoxStyle, Color, Component, Position};
 use taffy::{AvailableSpace, Display, Style, TaffyTree};
 use text::Line;
@@ -11,7 +13,7 @@ use crate::nodes::{add_nodes, compute};
 use crate::picture::PlacedPicture;
 use crate::prepare::{Around, Preparer};
 use crate::problem::Problems;
-use crate::tags::Tags;
+use crate::tags::{TagId, Tags};
 use crate::text_block::{TextContext, TextLooks};
 
 /// Positions are in points from the top left corner of the content.
@@ -29,6 +31,8 @@ pub(crate) struct Block<'a> {
     pub(crate) old_bottom: f32,
     /// Bullets and numbers beside the first line.
     pub(crate) markers: Vec<Marker>,
+    /// The tag of the link, if a click on the block leads somewhere.
+    pub(crate) link: Option<TagId>,
     pub(crate) content: BlockContent<'a>,
 }
 
@@ -188,6 +192,9 @@ pub(crate) struct Room {
 pub(crate) struct Findings<'p> {
     pub(crate) problems: &'p mut Problems,
     pub(crate) tags: &'p mut Tags,
+    /// The tags of linked components that are not collected yet, in reading order.
+    /// Links that lead nowhere have none.
+    pub(crate) link_tags: VecDeque<Option<TagId>>,
 }
 
 pub(crate) struct Measured<'a> {
@@ -214,7 +221,7 @@ pub(crate) fn measure<'a>(
     let height = tree.layout(root)?.size.height;
     let mut collector = Collector {
         tree: &mut tree,
-        problems: findings.problems,
+        findings,
     };
     let blocks = collector.collect(components, root, Surroundings::default())?;
     collector.report_wide_blocks(&blocks, room.width);
