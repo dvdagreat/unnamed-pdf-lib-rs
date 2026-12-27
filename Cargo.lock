@@ -1739,6 +1739,7 @@ dependencies = [
  "unnamed-pdf-document",
  "unnamed-pdf-fonts",
  "unnamed-pdf-images",
+ "unnamed-pdf-json",
  "unnamed-pdf-text",
 ]
 

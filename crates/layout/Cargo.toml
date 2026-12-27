@@ -19,6 +19,7 @@ text.workspace = true
 thiserror.workspace = true
 
 [dev-dependencies]
+json.workspace = true
 fonts = { workspace = true, features = ["inter"] }
 
 [lints]

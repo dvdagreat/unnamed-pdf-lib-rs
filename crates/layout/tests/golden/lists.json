@@ -1,0 +1,101 @@
+{
+  "version": 1,
+  "title": "Golden",
+  "language": "en",
+  "textStyle": { "fontFamily": "Inter", "fontSize": 10 },
+  "sections": [
+    {
+      "page": { "size": { "width": 220, "height": 200 }, "margin": 10 },
+      "children": [
+        {
+          "type": "list",
+          "items": [
+            "Disc",
+            {
+              "children": [
+                { "type": "paragraph", "text": "With more", "style": { "lineHeight": 1 } },
+                {
+                  "type": "list",
+                  "items": [
+                    "Circle",
+                    {
+                      "children": [{ "type": "list", "items": ["Square"] }]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "marker": { "text": "→" },
+              "children": [
+                { "type": "paragraph", "text": "Arrow", "style": { "lineHeight": 1 } }
+              ]
+            },
+            {
+              "marker": "none",
+              "children": [
+                { "type": "paragraph", "text": "Nothing", "style": { "lineHeight": 1 } }
+              ]
+            }
+          ],
+          "gap": 3
+        },
+        {
+          "type": "list",
+          "items": [
+            "Eight",
+            {
+              "children": [
+                { "type": "paragraph", "text": "Nine 1\nNine 2", "style": { "lineHeight": 1 } }
+              ]
+            },
+            "Ten"
+          ],
+          "marker": "number",
+          "start": 8,
+          "markerStyle": { "bold": true, "color": "#dc2626" },
+          "style": { "background": "#dcfce7", "padding": 4, "margin": { "top": 6 } }
+        },
+        {
+          "type": "list",
+          "items": ["Letters"],
+          "marker": "lowerLetter",
+          "start": 27,
+          "indent": 40
+        },
+        { "type": "list", "items": ["Roman"], "marker": "upperRoman", "start": 14 }
+      ]
+    },
+    {
+      "page": { "size": { "width": 220, "height": 150 }, "margin": 10 },
+      "children": [
+        {
+          "type": "list",
+          "items": [
+            {},
+            {
+              "children": [
+                { "type": "container", "style": { "height": 6, "background": "#dbeafe" } }
+              ]
+            },
+            {
+              "children": [
+                { "type": "image", "name": "photo", "decorative": true, "style": { "width": 10 } }
+              ]
+            },
+            "Large marker"
+          ],
+          "markerStyle": { "fontSize": 18 }
+        },
+        { "type": "list", "items": ["שלום", "עולם"], "marker": "number" },
+        { "type": "container", "style": { "height": 5 } },
+        {
+          "type": "list",
+          "items": ["Line 1\nLine 2\nLine 3"],
+          "marker": "square",
+          "style": { "fontSize": 14 }
+        }
+      ]
+    }
+  ]
+}

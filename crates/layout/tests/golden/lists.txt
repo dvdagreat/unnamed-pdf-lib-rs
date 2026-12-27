@@ -1,0 +1,46 @@
+page 1, content 10.00 10.00 200.00 x 180.00
+  box 16.04 14.74 3.50 x 3.50 radius 1.75 1.75 fill #000000ff
+  text 24.54 19.69 width 20.63 size 10 #000000ff "Disc"
+  box 16.04 28.79 3.50 x 3.50 radius 1.75 1.75 fill #000000ff
+  text 24.54 33.74 width 48.46 size 10 #000000ff "With more"
+  box 28.54 39.84 3.50 x 3.50 radius 1.75 1.75 border 0.60 #000000ff
+  text 37.04 44.79 width 27.29 size 10 #000000ff "Circle"
+  box 41.04 51.94 3.50 x 3.50 fill #000000ff
+  box 28.54 51.94 3.50 x 3.50 radius 1.75 1.75 border 0.60 #000000ff
+  text 49.54 56.89 width 33.50 size 10 #000000ff "Square"
+  text 10.00 70.94 width 9.54 size 10 #000000ff "→"
+  text 24.54 70.94 width 28.42 size 10 #000000ff "Arrow"
+  text 24.54 83.94 width 37.18 size 10 #000000ff "Nothing"
+  box 10.00 91.30 200.00 x 52.20 fill #dcfce7ff
+  text 18.46 104.99 width 9.64 size 10 #dc2626ff "8."
+  text 33.10 104.99 width 23.75 size 10 #000000ff "Eight"
+  text 18.56 116.04 width 9.54 size 10 #dc2626ff "9."
+  text 33.10 116.04 width 28.57 size 10 #000000ff "Nine 1"
+  text 33.10 126.04 width 30.61 size 10 #000000ff "Nine 2"
+  text 14.00 137.09 width 14.10 size 10 #dc2626ff "10."
+  text 33.10 137.09 width 17.41 size 10 #000000ff "Ten"
+  text 30.89 153.19 width 14.11 size 10 #000000ff "aa."
+  text 50.00 153.19 width 32.80 size 10 #000000ff "Letters"
+  text 10.00 165.29 width 18.33 size 10 #000000ff "XIV."
+  text 33.33 165.29 width 32.57 size 10 #000000ff "Roman"
+page 2, content 10.00 10.00 200.00 x 130.00
+  box 17.20 18.53 6.30 x 6.30 radius 3.15 3.15 fill #000000ff
+  box 17.20 40.31 6.30 x 6.30 radius 3.15 3.15 fill #000000ff
+  box 32.50 31.78 177.50 x 6.00 fill #dbeafeff
+  box 17.20 62.09 6.30 x 6.30 radius 3.15 3.15 fill #000000ff
+  image 32.50 53.56 10.00 x 6.67
+  box 17.20 76.12 6.30 x 6.30 radius 3.15 3.15 fill #000000ff
+  text 32.50 85.03 width 62.80 size 10 #000000ff "Large marker"
+  text 207.97 98.12 width -0.00 size 10 #000000ff "\u{200f}"
+  text 203.90 98.12 width 4.07 size 10 #000000ff "1"
+  text 201.02 98.12 width 2.88 size 10 #000000ff "."
+  text 173.75 98.12 width 22.27 size 10 #000000ff "שלום"
+  text 210.00 111.72 width -0.00 size 10 #000000ff "\u{200f}"
+  text 203.90 111.72 width 6.10 size 10 #000000ff "2"
+  text 201.02 111.72 width 2.88 size 10 #000000ff "."
+  text 175.02 111.72 width 21.00 size 10 #000000ff "עולם"
+page 3, content 10.00 10.00 200.00 x 130.00
+  box 15.60 16.63 4.90 x 4.90 fill #000000ff
+  text 27.50 23.56 width 37.37 size 14 #000000ff "Line 1"
+  text 27.50 40.50 width 40.22 size 14 #000000ff "Line 2"
+  text 27.50 57.44 width 40.33 size 14 #000000ff "Line 3"

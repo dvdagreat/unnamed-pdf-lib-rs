@@ -1,0 +1,81 @@
+{
+  "version": 1,
+  "title": "Golden",
+  "language": "en",
+  "textStyle": { "fontFamily": "Inter", "fontSize": 10 },
+  "sections": [
+    {
+      "page": { "size": { "width": 220, "height": 120 }, "margin": 10 },
+      "children": [
+        {
+          "type": "paragraph",
+          "text": "Before",
+          "style": { "margin": { "bottom": 7 }, "lineHeight": 1 }
+        },
+        {
+          "type": "table",
+          "id": "prices",
+          "columns": [{ "width": "1fr" }, { "width": "auto", "align": "right" }, 40],
+          "header": [
+            { "cells": ["Item", "Amount", "Tax"], "background": "#dcfce7" },
+            {
+              "cells": [
+                {
+                  "columnSpan": 2,
+                  "children": [
+                    { "type": "paragraph", "text": "Name", "style": { "lineHeight": 1 } }
+                  ]
+                },
+                "%"
+              ],
+              "background": "#dbeafe"
+            }
+          ],
+          "rows": [
+            ["Paper", "12", "5"],
+            ["Ink and pens", "1,250", "18"],
+            [
+              {
+                "rowSpan": 2,
+                "children": [
+                  { "type": "paragraph", "text": "Joined", "style": { "lineHeight": 1 } }
+                ],
+                "verticalAlign": "middle"
+              },
+              "1",
+              "2"
+            ],
+            ["3", "4"],
+            ["Last", "6", "7"],
+            ["More", "8", "9"],
+            {
+              "cells": [
+                {
+                  "columnSpan": 3,
+                  "children": [
+                    { "type": "paragraph", "text": "Total", "style": { "lineHeight": 1 } }
+                  ]
+                }
+              ],
+              "background": "#fef9c3"
+            }
+          ],
+          "lines": { "width": 1, "color": "#9ca3af" },
+          "cellPadding": { "top": 3, "right": 4, "bottom": 3, "left": 4 },
+          "stripes": "#f3f4f6",
+          "verticalAlign": "bottom",
+          "style": {
+            "margin": { "left": 5, "right": 15 },
+            "border": { "width": 2, "color": "#dc2626" },
+            "padding": 2
+          }
+        },
+        {
+          "type": "paragraph",
+          "text": "After",
+          "style": { "margin": { "top": 4 }, "lineHeight": 1 }
+        }
+      ]
+    }
+  ]
+}

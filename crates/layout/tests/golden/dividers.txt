@@ -1,0 +1,26 @@
+page 1, content 10.00 10.00 200.00 x 100.00
+  box 10.00 10.00 200.00 x 1.00 fill #d1d5dbff
+  dashes 10.00 15.00 200.00 x 3.00 dash 9.00 gap 8.36
+  dashes 10.00 22.00 200.00 x 2.00 dash 2.00 gap 1.96
+  box 10.00 27.50 100.00 x 2.00 fill #d1d5dbff
+  text 10.00 41.64 width 41.36 size 10 #000000ff "Between"
+  text 10.00 51.64 width 5.62 size 10 #000000ff "a"
+  box 18.62 43.00 1.00 x 22.00 fill #d1d5dbff
+  text 22.62 51.64 width 6.12 size 10 #000000ff "b"
+  dashes 31.74 43.00 3.00 x 22.00 dash 9.00 gap 4.00
+  text 37.74 51.64 width 5.71 size 10 #000000ff "c"
+  dashes 50.45 43.00 2.00 x 17.00 dash 2.00 gap 1.75
+  text 59.45 51.64 width 6.12 size 10 #000000ff "d"
+  dashes 10.00 65.00 10.00 x 4.00 dash 10.00 gap 10.00
+  image 10.00 63.67 40.00 x 26.67 shape 10.00 72.00 40.00 x 10.00
+  box 10.00 82.00 40.00 x 14.00 fill #dcfce7ff
+  image 22.50 84.00 15.00 x 10.00
+page 2, content 10.00 10.00 200.00 x 100.00
+  text 10.00 18.64 width 27.67 size 10 #000000ff "Side 1"
+  text 10.00 28.64 width 29.70 size 10 #000000ff "Side 2"
+  text 10.00 38.64 width 29.78 size 10 #000000ff "Side 3"
+  text 10.00 48.64 width 30.06 size 10 #000000ff "Side 4"
+  text 10.00 58.64 width 29.54 size 10 #000000ff "Side 5"
+  text 10.00 68.64 width 29.80 size 10 #000000ff "Side 6"
+  dashes 207.00 10.00 2.00 x 60.00 dash 6.00 gap 4.80
+  box 209.00 10.00 1.00 x 60.00 fill #d1d5dbff

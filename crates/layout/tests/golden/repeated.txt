@@ -1,0 +1,60 @@
+page 1, content 12.00 22.00 196.00 x 81.00
+  turned by -30 around 110.00 60.00
+    text 44.18 74.55 width 131.64 size 40 #0000001f "DRAFT"
+  text 10.00 13.64 width 34.69 size 10 #000000ff "Header"
+  text 190.53 13.64 width 4.07 size 10 #000000ff "1"
+  text 194.59 13.64 width 9.23 size 10 #000000ff " / "
+  text 203.82 13.64 width 6.18 size 10 #000000ff "3"
+  text 94.58 116.14 width 26.78 size 10 #000000ff "Page "
+  text 121.35 116.14 width 4.07 size 10 #000000ff "1"
+  box 12.00 22.00 196.00 x 82.00 visible 12.00 22.00 196.00 x 81.00 fill #fef9c3ff
+  target 12.00 22.00 start
+  bookmark 22.00 Start
+  text 12.00 30.64 width 23.99 size 10 #000000ff "Start"
+  link 12.00 22.00 23.99 x 10.00 to #end
+  text 12.00 40.64 width 28.25 size 10 #000000ff "Go to "
+  text 40.25 40.64 width 67.90 size 10 #000000ff "the end of this"
+  text 108.15 40.64 width 2.81 size 10 #000000ff " "
+  text 12.00 50.64 width 70.79 size 10 #000000ff "long document"
+  text 82.79 50.64 width 12.57 size 10 #000000ff " or"
+  text 95.36 50.64 width 2.81 size 10 #000000ff " "
+  text 12.00 60.64 width 28.49 size 10 #000000ff "online"
+  link 40.25 32.00 67.90 x 10.00 to #end
+  link 12.00 42.00 70.79 x 10.00 to #end
+  link 12.00 52.00 28.49 x 10.00 to https://example.com
+  text 12.00 70.64 width 26.69 size 10 #000000ff "Line 1"
+  text 12.00 80.64 width 28.73 size 10 #000000ff "Line 2"
+  text 12.00 90.64 width 28.80 size 10 #000000ff "Line 3"
+  text 12.00 100.64 width 29.09 size 10 #000000ff "Line 4"
+  box 174.55 52.00 28.45 x 16.00 border 1.00 #dc2626ff
+  text 177.55 63.64 width 22.45 size 10 #000000ff "PAID"
+page 2, content 12.00 22.00 196.00 x 81.00
+  turned by -30 around 110.00 60.00
+    text 44.18 74.55 width 131.64 size 40 #0000001f "DRAFT"
+  text 10.00 13.64 width 34.69 size 10 #000000ff "Header"
+  text 188.50 13.64 width 6.10 size 10 #000000ff "2"
+  text 194.59 13.64 width 9.23 size 10 #000000ff " / "
+  text 203.82 13.64 width 6.18 size 10 #000000ff "3"
+  text 93.56 116.14 width 26.78 size 10 #000000ff "Page "
+  text 120.34 116.14 width 6.10 size 10 #000000ff "2"
+  box 12.00 21.00 196.00 x 50.00 visible 12.00 22.00 196.00 x 49.00 fill #fef9c3ff
+  text 12.00 30.64 width 28.56 size 10 #000000ff "Line 5"
+  text 12.00 40.64 width 28.83 size 10 #000000ff "Line 6"
+  text 12.00 50.64 width 28.29 size 10 #000000ff "Line 7"
+  text 12.00 60.64 width 28.81 size 10 #000000ff "Line 8"
+  box 12.00 62.00 196.00 x 16.00 fill #dcfce7ff
+  target 12.00 62.00 end
+  link 12.00 62.00 196.00 x 16.00 to #start
+  text 15.00 73.64 width 38.87 size 10 #000000ff "The end"
+page 3, content 10.00 34.00 277.64 x 365.53
+  turned by -30 around 148.82 209.76
+    text 83.00 224.31 width 131.64 size 40 #0000001f "DRAFT"
+  text 12.00 10.64 width 59.05 size 10 #000000ff "Tall header 1"
+  text 12.00 20.64 width 61.08 size 10 #000000ff "Tall header 2"
+  text 12.00 30.64 width 61.16 size 10 #000000ff "Tall header 3"
+  box 10.00 399.53 277.64 x 20.00 fill #dbeafeff
+  text 10.00 408.17 width 54.04 size 10 #000000ff "Tall footer 1"
+  text 10.00 418.17 width 56.07 size 10 #000000ff "Tall footer 2"
+  text 10.00 42.64 width 26.69 size 10 #000000ff "Line 1"
+  text 10.00 52.64 width 28.73 size 10 #000000ff "Line 2"
+  text 10.00 62.64 width 28.80 size 10 #000000ff "Line 3"

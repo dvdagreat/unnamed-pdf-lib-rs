@@ -1,0 +1,96 @@
+page 1, content 10.00 10.00 200.00 x 100.00
+  text 10.00 18.64 width 31.21 size 10 #000000ff "Before"
+  box 15.00 27.00 180.00 x 86.00 visible 15.00 27.00 180.00 x 83.00 border 2.00 #dc2626ff
+  box 19.00 31.00 172.00 x 18.10 fill #dcfce7ff
+  text 23.00 43.69 width 21.60 size 10 #000000ff "Item"
+  text 108.16 43.69 width 38.84 size 10 #000000ff "Amount"
+  text 155.00 43.69 width 17.55 size 10 #000000ff "Tax"
+  box 103.66 31.00 1.00 x 18.10 fill #9ca3afff
+  box 150.50 31.00 1.00 x 18.10 fill #9ca3afff
+  box 19.00 49.10 172.00 x 18.10 fill #dbeafeff
+  text 23.00 62.84 width 28.51 size 10 #000000ff "Name"
+  text 155.00 61.79 width 10.16 size 10 #000000ff "%"
+  box 19.00 48.60 132.00 x 1.00 fill #9ca3afff
+  box 151.00 48.60 40.00 x 1.00 fill #9ca3afff
+  box 150.50 49.10 1.00 x 18.10 fill #9ca3afff
+  text 23.00 79.89 width 27.72 size 10 #000000ff "Paper"
+  text 136.83 79.89 width 10.17 size 10 #000000ff "12"
+  text 155.00 79.89 width 5.93 size 10 #000000ff "5"
+  box 19.00 66.70 85.16 x 1.00 fill #9ca3afff
+  box 104.16 66.70 46.84 x 1.00 fill #9ca3afff
+  box 103.66 67.20 1.00 x 18.10 fill #9ca3afff
+  box 151.00 66.70 40.00 x 1.00 fill #9ca3afff
+  box 150.50 67.20 1.00 x 18.10 fill #9ca3afff
+  box 19.00 85.30 172.00 x 18.10 fill #f3f4f6ff
+  text 23.00 97.99 width 60.49 size 10 #000000ff "Ink and pens"
+  text 121.71 97.99 width 25.29 size 10 #000000ff "1,250"
+  text 155.00 97.99 width 10.25 size 10 #000000ff "18"
+  box 19.00 84.80 85.16 x 1.00 fill #9ca3afff
+  box 104.16 84.80 46.84 x 1.00 fill #9ca3afff
+  box 103.66 85.30 1.00 x 18.10 fill #9ca3afff
+  box 151.00 84.80 40.00 x 1.00 fill #9ca3afff
+  box 150.50 85.30 1.00 x 18.10 fill #9ca3afff
+page 2, content 10.00 10.00 200.00 x 100.00
+  box 15.00 7.00 180.00 x 106.00 visible 15.00 10.00 180.00 x 100.00 border 2.00 #dc2626ff
+  box 19.00 10.00 172.00 x 18.10 fill #dcfce7ff
+  text 23.00 22.69 width 21.60 size 10 #000000ff "Item"
+  text 108.16 22.69 width 38.84 size 10 #000000ff "Amount"
+  text 155.00 22.69 width 17.55 size 10 #000000ff "Tax"
+  box 103.66 10.00 1.00 x 18.10 fill #9ca3afff
+  box 150.50 10.00 1.00 x 18.10 fill #9ca3afff
+  box 19.00 28.10 172.00 x 18.10 fill #dbeafeff
+  text 23.00 41.84 width 28.51 size 10 #000000ff "Name"
+  text 155.00 40.79 width 10.16 size 10 #000000ff "%"
+  box 19.00 27.60 132.00 x 1.00 fill #9ca3afff
+  box 151.00 27.60 40.00 x 1.00 fill #9ca3afff
+  box 150.50 28.10 1.00 x 18.10 fill #9ca3afff
+  text 23.00 67.94 width 31.99 size 10 #000000ff "Joined"
+  text 142.93 58.89 width 4.07 size 10 #000000ff "1"
+  text 155.00 58.89 width 6.10 size 10 #000000ff "2"
+  box 19.00 45.70 85.16 x 1.00 fill #9ca3afff
+  box 104.16 45.70 46.84 x 1.00 fill #9ca3afff
+  box 103.66 46.20 1.00 x 18.10 fill #9ca3afff
+  box 151.00 45.70 40.00 x 1.00 fill #9ca3afff
+  box 150.50 46.20 1.00 x 18.10 fill #9ca3afff
+  box 104.16 64.30 86.84 x 18.10 fill #f3f4f6ff
+  text 140.82 76.99 width 6.18 size 10 #000000ff "3"
+  text 155.00 76.99 width 6.46 size 10 #000000ff "4"
+  box 104.16 63.80 46.84 x 1.00 fill #9ca3afff
+  box 103.66 64.30 1.00 x 18.10 fill #9ca3afff
+  box 151.00 63.80 40.00 x 1.00 fill #9ca3afff
+  box 150.50 64.30 1.00 x 18.10 fill #9ca3afff
+  text 23.00 95.09 width 19.82 size 10 #000000ff "Last"
+  text 140.80 95.09 width 6.20 size 10 #000000ff "6"
+  text 155.00 95.09 width 5.66 size 10 #000000ff "7"
+  box 19.00 81.90 85.16 x 1.00 fill #9ca3afff
+  box 104.16 81.90 46.84 x 1.00 fill #9ca3afff
+  box 103.66 82.40 1.00 x 18.10 fill #9ca3afff
+  box 151.00 81.90 40.00 x 1.00 fill #9ca3afff
+  box 150.50 82.40 1.00 x 18.10 fill #9ca3afff
+page 3, content 10.00 10.00 200.00 x 100.00
+  box 15.00 7.00 180.00 x 77.30 visible 15.00 10.00 180.00 x 74.30 border 2.00 #dc2626ff
+  box 19.00 10.00 172.00 x 18.10 fill #dcfce7ff
+  text 23.00 22.69 width 21.60 size 10 #000000ff "Item"
+  text 108.16 22.69 width 38.84 size 10 #000000ff "Amount"
+  text 155.00 22.69 width 17.55 size 10 #000000ff "Tax"
+  box 103.66 10.00 1.00 x 18.10 fill #9ca3afff
+  box 150.50 10.00 1.00 x 18.10 fill #9ca3afff
+  box 19.00 28.10 172.00 x 18.10 fill #dbeafeff
+  text 23.00 41.84 width 28.51 size 10 #000000ff "Name"
+  text 155.00 40.79 width 10.16 size 10 #000000ff "%"
+  box 19.00 27.60 132.00 x 1.00 fill #9ca3afff
+  box 151.00 27.60 40.00 x 1.00 fill #9ca3afff
+  box 150.50 28.10 1.00 x 18.10 fill #9ca3afff
+  box 19.00 46.20 172.00 x 18.10 fill #f3f4f6ff
+  text 23.00 58.89 width 24.46 size 10 #000000ff "More"
+  text 140.81 58.89 width 6.19 size 10 #000000ff "8"
+  text 155.00 58.89 width 6.20 size 10 #000000ff "9"
+  box 19.00 45.70 85.16 x 1.00 fill #9ca3afff
+  box 104.16 45.70 46.84 x 1.00 fill #9ca3afff
+  box 103.66 46.20 1.00 x 18.10 fill #9ca3afff
+  box 151.00 45.70 40.00 x 1.00 fill #9ca3afff
+  box 150.50 46.20 1.00 x 18.10 fill #9ca3afff
+  box 19.00 64.30 172.00 x 16.00 fill #fef9c3ff
+  text 23.00 75.94 width 23.03 size 10 #000000ff "Total"
+  box 19.00 63.80 172.00 x 1.00 fill #9ca3afff
+  text 10.00 96.94 width 23.03 size 10 #000000ff "After"

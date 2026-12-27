@@ -1,0 +1,76 @@
+{
+  "version": 1,
+  "title": "Golden",
+  "language": "en",
+  "textStyle": { "fontFamily": "Inter", "fontSize": 10 },
+  "sections": [
+    {
+      "page": { "size": { "width": 220, "height": 120 }, "margin": 10 },
+      "children": [
+        { "type": "divider" },
+        {
+          "type": "divider",
+          "thickness": 3,
+          "pattern": "dashed",
+          "style": { "margin": { "top": 4, "bottom": 4 }, "color": "#dc2626" }
+        },
+        { "type": "divider", "thickness": 2, "pattern": "dotted" },
+        { "type": "divider", "thickness": 2, "style": { "height": 9, "width": "50%" } },
+        { "type": "paragraph", "text": "Between", "style": { "lineHeight": 1 } },
+        {
+          "type": "container",
+          "style": { "direction": "row", "height": 22, "gap": 3 },
+          "children": [
+            { "type": "paragraph", "text": "a", "style": { "lineHeight": 1 } },
+            { "type": "divider", "vertical": true },
+            { "type": "paragraph", "text": "b", "style": { "lineHeight": 1 } },
+            { "type": "divider", "vertical": true, "thickness": 3, "pattern": "dashed" },
+            { "type": "paragraph", "text": "c", "style": { "lineHeight": 1 } },
+            {
+              "type": "divider",
+              "vertical": true,
+              "thickness": 2,
+              "pattern": "dotted",
+              "style": { "width": 10, "height": 17 }
+            },
+            { "type": "paragraph", "text": "d", "style": { "lineHeight": 1 } }
+          ]
+        },
+        { "type": "divider", "thickness": 4, "pattern": "dashed", "style": { "width": 10 } },
+        {
+          "type": "image",
+          "name": "photo",
+          "decorative": true,
+          "fit": "cover",
+          "style": { "width": 40, "height": 10, "radius": 3, "margin": { "top": 3 } }
+        },
+        {
+          "type": "image",
+          "name": "photo",
+          "decorative": true,
+          "fit": "contain",
+          "style": { "width": 40, "height": 14, "background": "#dcfce7", "padding": 2 }
+        },
+        {
+          "type": "container",
+          "style": { "direction": "row" },
+          "children": [
+            {
+              "type": "container",
+              "style": { "grow": 1 },
+              "children": [
+                {
+                  "type": "paragraph",
+                  "text": "Side 1\nSide 2\nSide 3\nSide 4\nSide 5\nSide 6",
+                  "style": { "lineHeight": 1 }
+                }
+              ]
+            },
+            { "type": "divider", "vertical": true, "thickness": 2, "pattern": "dashed" },
+            { "type": "divider", "vertical": true }
+          ]
+        }
+      ]
+    }
+  ]
+}

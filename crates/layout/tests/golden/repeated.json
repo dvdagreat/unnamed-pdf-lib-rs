@@ -1,0 +1,133 @@
+{
+  "version": 1,
+  "title": "Golden",
+  "language": "en",
+  "textStyle": { "fontFamily": "Inter", "fontSize": 10 },
+  "watermark": {
+    "rotate": -30,
+    "children": [
+      {
+        "type": "paragraph",
+        "text": "DRAFT",
+        "style": { "fontSize": 40, "color": "#0000001f", "lineHeight": 1 }
+      }
+    ]
+  },
+  "sections": [
+    {
+      "page": {
+        "size": { "width": 220, "height": 120 },
+        "margin": { "top": 20, "right": 10, "bottom": 15, "left": 10 },
+        "padding": 2,
+        "background": "#fafafa"
+      },
+      "header": {
+        "type": "container",
+        "style": { "direction": "row", "justify": "spaceBetween" },
+        "children": [
+          { "type": "paragraph", "text": "Header", "style": { "lineHeight": 1 } },
+          {
+            "type": "paragraph",
+            "text": [{ "field": "pageNumber" }, { "text": " / " }, { "field": "pageCount" }],
+            "style": { "lineHeight": 1 }
+          }
+        ]
+      },
+      "footer": {
+        "type": "paragraph",
+        "text": [{ "text": "Page " }, { "field": "pageNumber" }],
+        "style": { "textAlign": "center", "lineHeight": 1 }
+      },
+      "layers": [
+        {
+          "name": "Stamp",
+          "order": 2,
+          "children": [
+            {
+              "type": "container",
+              "style": {
+                "position": "absolute",
+                "top": 30,
+                "right": 5,
+                "border": { "width": 1, "color": "#dc2626" },
+                "padding": 2
+              },
+              "children": [
+                { "type": "paragraph", "text": "PAID", "style": { "lineHeight": 1 } }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Under",
+          "order": -1,
+          "children": [
+            { "type": "container", "style": { "height": 130, "background": "#fef9c3" } }
+          ]
+        }
+      ],
+      "children": [
+        {
+          "type": "heading",
+          "level": 1,
+          "text": "Start",
+          "id": "start",
+          "link": "#end",
+          "style": { "lineHeight": 1, "fontSize": 10 }
+        },
+        {
+          "type": "paragraph",
+          "text": [
+            { "text": "Go to " },
+            { "text": "the end of this long document", "link": "#end" },
+            { "text": " or " },
+            { "text": "online", "link": "https://example.com" }
+          ],
+          "style": { "width": 100, "lineHeight": 1 }
+        },
+        {
+          "type": "paragraph",
+          "text": "Line 1\nLine 2\nLine 3\nLine 4\nLine 5\nLine 6\nLine 7\nLine 8",
+          "style": { "lineHeight": 1 }
+        },
+        {
+          "type": "container",
+          "id": "end",
+          "link": "#start",
+          "style": { "padding": 3, "background": "#dcfce7" },
+          "children": [
+            { "type": "paragraph", "text": "The end", "style": { "lineHeight": 1 } }
+          ]
+        }
+      ]
+    },
+    {
+      "page": { "size": "A6", "margin": 10 },
+      "header": {
+        "type": "container",
+        "style": { "padding": 2 },
+        "children": [
+          {
+            "type": "paragraph",
+            "text": "Tall header 1\nTall header 2\nTall header 3",
+            "style": { "lineHeight": 1 }
+          }
+        ]
+      },
+      "footer": {
+        "type": "container",
+        "style": { "background": "#dbeafe" },
+        "children": [
+          {
+            "type": "paragraph",
+            "text": "Tall footer 1\nTall footer 2",
+            "style": { "lineHeight": 1 }
+          }
+        ]
+      },
+      "children": [
+        { "type": "paragraph", "text": "Line 1\nLine 2\nLine 3", "style": { "lineHeight": 1 } }
+      ]
+    }
+  ]
+}
