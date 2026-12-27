@@ -72,8 +72,8 @@ Times are IST. Unit and integration tests are part of each feature and not liste
 
 | ID | Task | Status | Added | Updated | Completed |
 | --- | --- | --- | --- | --- | --- |
-| T-034 | Load and save documents | To do | 2026-12-27 17:06 |  |  |
-| T-035 | Versioned format with a published schema | To do | 2026-12-27 17:06 |  |  |
+| T-034 | Load and save documents | Done | 2026-12-27 17:06 | 2026-12-27 21:24 | 2026-12-27 21:24 |
+| T-035 | Versioned format with a published schema | Done | 2026-12-27 17:06 | 2026-12-27 21:24 | 2026-12-27 21:24 |
 
 ## Quality
 

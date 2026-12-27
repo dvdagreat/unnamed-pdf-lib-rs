@@ -387,3 +387,24 @@ Links have no look of their own, because the design decides how they look. Brows
 Decision, 2026-12-27 21:09
 
 Screen readers skip repeated content, but PDF/UA-1 wants every clickable area to be tagged. So the text of a link in a footer is read, and the rest of the footer is not. Links in watermarks are not clickable, because viewers do not turn clickable areas.
+
+## D-044: JSON holds only the names of images
+
+Decision, 2026-12-27 21:24
+
+Saved designs stay small, and one design can show another logo for each customer. The program adds the images with `Document::image`. A name without an image is listed in the problems and leaves its place empty, so the PDF is still made.
+
+`json::write` returns an error if a picture has an image without a name.
+
+## D-045: The JSON format has its own types
+
+Decision, 2026-12-27 21:24
+
+The crate `json` has types for the format and converts them to the document. The Rust types can change without breaking saved designs. Each document has a version, which is checked first.
+
+- One `style` object holds what CSS would, with the same names where CSS has them.
+- Common values have a short form: `"20mm"`, `"50%"`, `"2fr"`, `"A4 landscape"`, or plain text as a table cell.
+- Unknown fields and styles without an effect are errors. A design that loads has no typing mistakes in its field names.
+- Errors name the place, such as `sections[0].children[2].style.width`. Serde loses the place in objects with a `type`, so these are read by our own code.
+
+The schema in `docs/schema` is generated from the types. A test fails if it is out of date.

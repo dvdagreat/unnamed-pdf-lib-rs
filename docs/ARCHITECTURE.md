@@ -22,7 +22,8 @@ Each stage takes the output of the one before it and knows nothing about the lat
 
 | Crate | Job | Main dependencies |
 | --- | --- | --- |
-| `document` | Components, styles, units, colors, JSON format | serde |
+| `document` | Components, styles, units, colors | none |
+| `json` | Loads and saves documents, checks the format | serde, serde_json |
 | `text` | Font loading, fallback, shaping, right to left text, line breaks | harfrust, skrifa, icu_segmenter, unicode-bidi |
 | `drawing` | Shapes, gradients, clips and masks of vector drawings | none |
 | `images` | Checks PNG, JPEG and SVG files and prepares them for a PDF | png, zune-jpeg, flate2, usvg (optional) |
