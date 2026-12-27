@@ -361,3 +361,13 @@ Unicode decides what is an emoji. A heart is text unless an invisible character 
 Limit, 2026-12-27 20:49
 
 Parts of an emoji that have their own transparency ignore the transparency of the text. Emoji in a transparent watermark can look too strong.
+
+## D-041: Bullets are shapes and belong to the first line
+
+Decision, 2026-12-27 20:58
+
+Discs, circles and squares are drawn and not taken from a font, because many fonts lack some of them. Numbers, letters and other markers are text. Screen readers learn from the list itself which kind of bullet it has.
+
+A marker is attached to the first line of its item. If that line moves to the next page, the marker moves too.
+
+The space for markers is as wide as the widest one needs, unless `indent` is set. Browsers use a fixed space, where long numbers can reach past the edge. If the first text of a list is written from right to left, the markers are on the right.
