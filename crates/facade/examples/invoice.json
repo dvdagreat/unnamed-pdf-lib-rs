@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "title": "Invoice 2041",
+  "language": "en",
+  "textStyle": { "fontSize": "10pt", "color": "#1f2937" },
+  "sections": [
+    {
+      "page": { "size": "A4", "margin": "18mm" },
+      "footer": {
+        "type": "container",
+        "style": { "direction": "row", "justify": "spaceBetween", "fontSize": "8pt", "color": "#6b7280" },
+        "children": [
+          { "type": "paragraph", "text": [{ "text": "example.com", "link": "https://example.com" }] },
+          { "type": "paragraph", "text": ["Page ", { "field": "pageNumber" }, " of ", { "field": "pageCount" }] }
+        ]
+      },
+      "children": [
+        {
+          "type": "container",
+          "style": { "direction": "row", "justify": "spaceBetween", "align": "center", "margin": { "bottom": "8mm" } },
+          "children": [
+            { "type": "image", "name": "logo", "description": "Company logo", "id": "logo", "style": { "width": "22mm" } },
+            { "type": "heading", "text": "Invoice 2041", "style": { "fontSize": "22pt" } }
+          ]
+        },
+        {
+          "type": "table",
+          "id": "items",
+          "columns": ["2fr", { "width": "auto", "align": "end" }, { "width": "25mm", "align": "end" }],
+          "header": [{ "cells": ["Item", "Quantity", "Amount"], "background": "#1d4ed8", "style": { "color": "#ffffff" } }],
+          "rows": [
+            ["Website design", "1", "$1,200.00"],
+            ["Hosting for one year", "1", "$240.00"],
+            ["Support hours", "6", "$480.00"],
+            [
+              { "columnSpan": 2, "children": [{ "type": "paragraph", "text": "Total", "style": { "bold": true, "textAlign": "end" } }] },
+              { "children": [{ "type": "paragraph", "text": "$1,920.00", "style": { "bold": true } }] }
+            ]
+          ],
+          "lines": { "width": 0.5, "color": "#d1d5db", "betweenColumns": false }
+        },
+        { "type": "heading", "level": 2, "text": "How to pay", "style": { "fontSize": "13pt", "margin": { "top": "8mm", "bottom": "2mm" } } },
+        {
+          "type": "list",
+          "marker": "number",
+          "gap": "3pt",
+          "items": [
+            "Transfer the amount within 14 days.",
+            { "children": [{ "type": "paragraph", "text": ["Use ", { "text": "2041", "style": { "bold": true } }, " as the reference."] }] }
+          ]
+        }
+      ]
+    }
+  ]
+}
