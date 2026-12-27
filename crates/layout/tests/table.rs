@@ -270,6 +270,21 @@ fn a_header_larger_than_a_page_continues_on_the_next() {
 }
 
 #[test]
+fn a_cell_can_have_its_own_padding() {
+    let place = |cell: Cell| {
+        let row = Row::new([cell]);
+        boxes(&arrange(Table::new().row(row)).pages[0])[0]
+    };
+    let styled = Cell::from(
+        Container::new()
+            .padding(pt(3.0))
+            .child(block(5.0, 5.0).content),
+    );
+    assert_close(&place(styled.clone())[..2], &[3.0, 3.0]);
+    assert_close(&place(styled.padding(pt(7.0)))[..2], &[7.0, 7.0]);
+}
+
+#[test]
 fn a_table_without_room_has_no_width() {
     let inner = Table::new().column(Column::share(1.0)).padding(pt(5.0));
     let table = Table::new()

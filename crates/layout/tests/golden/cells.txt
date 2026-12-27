@@ -35,7 +35,7 @@ page 1, content 10.00 10.00 200.00 x 200.00
   text 84.27 122.29 width 25.09 size 10 #000000ff "Tall 2"
   text 84.27 134.38 width 25.17 size 10 #000000ff "Tall 3"
   text 139.67 122.29 width 31.95 size 10 #000000ff "Middle"
-  text 10.00 145.43 width 40.28 size 10 #000000ff "Bold cell"
+  text 12.00 147.43 width 40.28 size 10 #000000ff "Bold cell"
   text 50.00 146.48 width 5.46 size 10 #000000ff "x"
 problem: `inner`: the content is 50.0 pt wider than its box
-problem: `outer`: the content is 20.0 pt wider than its box
+problem: `outer`: the content is 22.0 pt wider than its box
