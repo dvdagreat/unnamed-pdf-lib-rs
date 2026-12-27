@@ -14,7 +14,11 @@ publish = false
 document = { package = "unnamed-pdf-document", path = "crates/document" }
 layout = { package = "unnamed-pdf-layout", path = "crates/layout" }
 pdf = { package = "unnamed-pdf-writer", path = "crates/pdf" }
+text = { package = "unnamed-pdf-text", path = "crates/text" }
+fonts = { package = "unnamed-pdf-fonts", path = "crates/fonts", default-features = false }
+harfrust = "0.16.2"
 pdf-writer = "0.16.0"
+skrifa = "0.50.0"
 taffy = { version = "0.17.0", default-features = false, features = ["std", "taffy_tree", "flexbox", "block_layout", "content_size"] }
 thiserror = "2.0.24"
 xmp-writer = "0.3.4"

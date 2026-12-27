@@ -23,11 +23,11 @@ Each stage takes the output of the one before it and knows nothing about the lat
 | Crate | Job | Main dependencies |
 | --- | --- | --- |
 | `document` | Components, styles, units, colors, JSON format | serde |
-| `text` | Font loading, fallback, shaping, bidi, line breaks | harfrust, skrifa, icu_segmenter, unicode-bidi |
+| `text` | Font loading, fallback, shaping, right to left text, line breaks | harfrust, skrifa, icu_segmenter, unicode-bidi |
 | `layout` | Flex layout, positions, page breaks, draw commands | taffy |
 | `pdf` | Fonts, images, transparency, tags and metadata as PDF bytes | pdf-writer, xmp-writer, subsetter, flate2 |
 | `facade` | The public API, named `unnamed-pdf` for now, that users depend on | the crates above |
-| `default-font` | Optional Latin font | none |
+| `fonts` | Optional font files: Inter and Noto Sans | none |
 
 These are working names. Final crate names depend on the library name.
 

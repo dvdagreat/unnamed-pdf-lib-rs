@@ -1,0 +1,23 @@
+[package]
+name = "unnamed-pdf-text"
+description = "Loads fonts and turns text into positioned glyphs"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lib]
+name = "text"
+
+[dependencies]
+harfrust.workspace = true
+skrifa.workspace = true
+thiserror.workspace = true
+
+[dev-dependencies]
+fonts = { workspace = true, features = ["inter", "noto-sans"] }
+
+[lints]
+workspace = true

@@ -1,0 +1,144 @@
+use std::fmt;
+use std::sync::Arc;
+
+use harfrust::Font;
+use harfrust::font::Blob;
+use skrifa::instance::{LocationRef, Size};
+use skrifa::string::StringId;
+use skrifa::{FontRef, MetadataProvider, Tag};
+
+use crate::FontError;
+
+/// One font file. Copies share the same data.
+#[derive(Clone)]
+pub struct FontFace(Arc<FaceData>);
+
+struct FaceData {
+    bytes: Blob,
+    font: Font,
+    metrics: FontMetrics,
+    postscript_name: String,
+}
+
+/// Measurements for a font size of 1. Multiply by the font size to use them.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct FontMetrics {
+    pub units_per_em: f32,
+    /// Distance from the baseline up to the top of the line.
+    pub ascent: f32,
+    /// Distance from the baseline down to the bottom of the line.
+    pub descent: f32,
+    pub line_gap: f32,
+    pub cap_height: f32,
+    pub italic_angle: f32,
+    pub underline: Decoration,
+    pub strikethrough: Decoration,
+    /// Left, bottom, right and top of the box that fits every glyph.
+    pub bounds: [f32; 4],
+}
+
+/// A line drawn along text.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Decoration {
+    /// Distance from the baseline up to the top of the line.
+    pub offset: f32,
+    pub thickness: f32,
+}
+
+impl FontFace {
+    pub fn new(bytes: impl Into<Blob>) -> Result<Self, FontError> {
+        let bytes = bytes.into();
+        let font = Font::new(bytes.clone(), 0).ok_or(FontError::UnsupportedFormat)?;
+        let tables = FontRef::new(&bytes).map_err(|_| FontError::UnsupportedFormat)?;
+        if !is_complete(&tables) {
+            return Err(FontError::Incomplete);
+        }
+        let metrics = read_metrics(&tables);
+        let postscript_name = read_postscript_name(&tables);
+        Ok(Self(Arc::new(FaceData {
+            bytes,
+            font,
+            metrics,
+            postscript_name,
+        })))
+    }
+
+    pub fn bytes(&self) -> &[u8] {
+        &self.0.bytes
+    }
+
+    pub fn metrics(&self) -> &FontMetrics {
+        &self.0.metrics
+    }
+
+    pub fn postscript_name(&self) -> &str {
+        &self.0.postscript_name
+    }
+
+    pub fn has_character(&self, character: char) -> bool {
+        self.0.font.charmap().map_unicode(character).is_some()
+    }
+}
+
+impl fmt::Debug for FontFace {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter
+            .debug_tuple("FontFace")
+            .field(&self.postscript_name())
+            .finish()
+    }
+}
+
+/// Checks for the tables that shaping and PDF embedding need.
+fn is_complete(font: &FontRef<'_>) -> bool {
+    const REQUIRED: [&[u8; 4]; 5] = [b"cmap", b"head", b"hhea", b"hmtx", b"maxp"];
+    const TRUETYPE_OUTLINES: [&[u8; 4]; 2] = [b"glyf", b"loca"];
+    const CFF_OUTLINES: [&[u8; 4]; 1] = [b"CFF "];
+
+    let has_all = |tags: &[&[u8; 4]]| {
+        tags.iter()
+            .all(|tag| font.table_data(Tag::new(tag)).is_some())
+    };
+    has_all(&REQUIRED) && (has_all(&TRUETYPE_OUTLINES) || has_all(&CFF_OUTLINES))
+}
+
+fn read_metrics(font: &FontRef<'_>) -> FontMetrics {
+    const DEFAULT_THICKNESS: f32 = 0.05;
+    const DEFAULT_UNDERLINE_OFFSET: f32 = -0.1;
+
+    let metrics = font.metrics(Size::new(1.0), LocationRef::default());
+    let bounds = metrics.bounds.unwrap_or_default();
+    let decoration = |found: Option<skrifa::metrics::Decoration>, default_offset: f32| {
+        let line = found.filter(|line| line.thickness > 0.0);
+        Decoration {
+            offset: line.map_or(default_offset, |line| line.offset),
+            thickness: line.map_or(DEFAULT_THICKNESS, |line| line.thickness),
+        }
+    };
+    let cap_height = metrics.cap_height.unwrap_or(metrics.ascent);
+
+    FontMetrics {
+        units_per_em: f32::from(metrics.units_per_em),
+        ascent: metrics.ascent,
+        descent: -metrics.descent,
+        line_gap: metrics.leading.max(0.0),
+        cap_height,
+        italic_angle: metrics.italic_angle,
+        underline: decoration(metrics.underline, DEFAULT_UNDERLINE_OFFSET),
+        strikethrough: decoration(metrics.strikeout, cap_height / 2.0),
+        bounds: [bounds.x_min, bounds.y_min, bounds.x_max, bounds.y_max],
+    }
+}
+
+fn read_postscript_name(font: &FontRef<'_>) -> String {
+    let name: String = font
+        .localized_strings(StringId::POSTSCRIPT_NAME)
+        .english_or_first()
+        .map(|name| name.chars().filter(char::is_ascii_graphic).collect())
+        .unwrap_or_default();
+    if name.is_empty() {
+        "Unnamed".to_owned()
+    } else {
+        name
+    }
+}
