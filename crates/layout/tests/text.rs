@@ -4,7 +4,7 @@ use document::{
     Container, Document, Heading, HeadingLevel, PageSize, Paragraph, Section, Span, TextAlign,
     TextStyle, pt,
 };
-use layout::{LayoutError, PaintItem, PaintedText, TextRole, layout};
+use layout::{LayoutError, PaintItem, PaintedText, layout};
 use text::{FontFamily, Fonts};
 
 const TEXT: &str = "Several words that need more than one line in a narrow column of text";
@@ -142,7 +142,6 @@ fn headings_are_bold_and_sized_by_level() {
     let sizes: Vec<f32> = texts.iter().map(|text| text.runs[0].size).collect();
 
     assert!(is_close(sizes[0], 24.0) && is_close(sizes[1], 18.0) && is_close(sizes[2], 9.0));
-    assert_eq!(texts[1].role, TextRole::Heading(HeadingLevel::Two));
     let regular = paint(Paragraph::new("One")).runs[0].font;
     assert!(texts.iter().all(|text| text.runs[0].font != regular));
 }

@@ -4,7 +4,7 @@ use document::{
     Color, Container, Document, Edges, Layer, PageSize, Paragraph, Position, Section, Span,
     Watermark, pt,
 };
-use layout::{LayoutError, Page, PaintItem, PaintedText, TextRole, layout};
+use layout::{LayoutError, Page, PaintItem, PaintedText, layout};
 use text::{FontFamily, Fonts};
 
 fn inter() -> Fonts {
@@ -112,7 +112,7 @@ fn a_tall_header_pushes_the_content_down() {
 }
 
 #[test]
-fn repeated_text_is_decoration() {
+fn repeated_text_has_no_tag() {
     let document = Document::new()
         .watermark(Watermark::new(Paragraph::new("DRAFT")))
         .section(
@@ -121,17 +121,13 @@ fn repeated_text_is_decoration() {
                 .child(Paragraph::new("Body")),
         );
     let pages = pages(&document);
-    let roles: Vec<(&str, TextRole)> = all_texts(&pages[0].items)
+    let tagged: Vec<(&str, bool)> = all_texts(&pages[0].items)
         .iter()
-        .map(|text| (&*text.text, text.role))
+        .map(|text| (&*text.text, text.tag.is_some()))
         .collect();
     assert_eq!(
-        roles,
-        [
-            ("DRAFT", TextRole::Decoration),
-            ("Header", TextRole::Decoration),
-            ("Body", TextRole::Paragraph)
-        ]
+        tagged,
+        [("DRAFT", false), ("Header", false), ("Body", true)]
     );
 }
 

@@ -88,7 +88,7 @@ fn long_text_continues_on_the_next_page() {
 #[test]
 fn parts_of_a_text_share_an_id() {
     let pages = pages(page().child(lines(15)).child(lines(2)));
-    let ids: Vec<usize> = pages.iter().flat_map(texts).map(|text| text.id).collect();
+    let ids: Vec<_> = pages.iter().flat_map(texts).map(|text| text.tag).collect();
     assert_eq!(ids[0], ids[1]);
     assert_ne!(ids[1], ids[2]);
 }
