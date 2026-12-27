@@ -60,7 +60,7 @@ Times are IST. Unit and integration tests are part of each feature and not liste
 | ID | Task | Status | Added | Updated | Completed |
 | --- | --- | --- | --- | --- | --- |
 | T-026 | Tables | Done | 2026-12-27 17:06 | 2026-12-27 19:08 | 2026-12-27 19:08 |
-| T-027 | Images: PNG and JPEG | To do | 2026-12-27 17:06 |  |  |
+| T-027 | Images: PNG and JPEG | Done | 2026-12-27 17:06 | 2026-12-27 19:14 | 2026-12-27 19:14 |
 | T-028 | SVG icons | To do | 2026-12-27 17:06 |  |  |
 | T-029 | Lists | To do | 2026-12-27 17:06 |  |  |
 | T-030 | Links | To do | 2026-12-27 17:06 |  |  |

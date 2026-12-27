@@ -24,6 +24,7 @@ Each stage takes the output of the one before it and knows nothing about the lat
 | --- | --- | --- |
 | `document` | Components, styles, units, colors, JSON format | serde |
 | `text` | Font loading, fallback, shaping, right to left text, line breaks | harfrust, skrifa, icu_segmenter, unicode-bidi |
+| `images` | Checks PNG and JPEG files and prepares them for a PDF | png, zune-jpeg, flate2 |
 | `layout` | Flex layout, positions, page breaks, draw commands | taffy |
 | `pdf` | Fonts, images, transparency, tags and metadata as PDF bytes | pdf-writer, xmp-writer, subsetter, flate2 |
 | `facade` | The public API, named `unnamed-pdf` for now, that users depend on | the crates above |
@@ -40,7 +41,7 @@ Tests, benchmarks, stress tests, fuzz targets and examples live beside the crate
 3. The result is painted on as many pages as it needs.
 4. The number of pages is now known, so headers, footers and the watermark are laid out for each page.
 
-Tables will repeat their header row on each page. Images and icons will never split.
+Table cells are laid out one by one and not by Taffy. See D-031.
 
 ## Stacking order
 
@@ -48,7 +49,7 @@ From bottom to top: page background, watermark, header and footer, layers by the
 
 ## Accessibility
 
-Each draw command carries the tag of the component it came from. Headings, paragraphs, tables, lists and figures are tagged in reading order. Headers, footers, watermarks and page numbers are marked as decoration so screen readers skip them.
+The layout builds a tree of tags, such as a table with its rows and cells, and each draw command refers to one of them. Headings, paragraphs, tables, lists and figures are tagged in reading order. Headers, footers, watermarks and page numbers are marked as decoration so screen readers skip them.
 
 Rendering returns the PDF and a list of warnings. A warning means that information needed for accessibility is missing, such as the document title, the language, or alternative text for an image. See D-011 and D-012.
 

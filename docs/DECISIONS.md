@@ -276,3 +276,17 @@ As in CSS, a container, table, row or cell can set the style and alignment of th
 Limit, 2026-12-27 19:08
 
 A first measurement: 1,000 rows with 4 columns take 84 ms and 35 MB, 10,000 rows take 1 s and 304 MB. The time is in step with the size, but the memory is too high for small servers. Reducing it is a task on the checklist.
+
+## D-034: Prepare images when they are loaded
+
+Decision, 2026-12-27 19:14
+
+`Image::new` checks the file and brings it into the form that a PDF stores. Rendering cannot fail because of an image, and an image that is used in many documents is prepared once. Files from customers can be damaged, so a server should handle the error of `Image::new`, for example by leaving the image out.
+
+JPEG files and simple PNG files are stored as they are. Other PNG files and JPEG files with CMYK colors are converted, because PDF or PDF/A does not allow them. Images over 100 million pixels are rejected.
+
+## D-035: Images without a description give a warning
+
+Decision, 2026-12-27 19:14
+
+This follows D-011. Images that add nothing to the content can be marked as decorative.
