@@ -13,6 +13,9 @@ pub enum LayoutError {
     #[error("the document has more than {limit} pages")]
     TooManyPages { limit: usize },
 
+    #[error("components are nested more than {limit} levels deep")]
+    NestedTooDeep { limit: usize },
+
     #[error("page margin and padding leave no room for content")]
     NoRoomForContent,
 

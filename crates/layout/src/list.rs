@@ -116,6 +116,7 @@ impl<'a> Preparer<'a, '_, '_> {
                 },
                 tag: self.add_tag(TagKind::ListBody, item_tag),
                 list_depth: depth + 1,
+                depth: around.depth,
             };
             let inside = self.link(&item.content.style, inside);
             self.prepare_container(&item.content, inside, leaves)?;

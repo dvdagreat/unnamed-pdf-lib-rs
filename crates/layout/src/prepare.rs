@@ -22,6 +22,9 @@ pub(crate) enum Leaf<'a> {
     List(PreparedList),
 }
 
+/// Deeper documents could need more stack than a thread has.
+const DEPTH_LIMIT: usize = 64;
+
 /// What components take over from the ones around them.
 #[derive(Clone, Copy)]
 pub(crate) struct Around<'a, 's> {
@@ -31,6 +34,8 @@ pub(crate) struct Around<'a, 's> {
     pub(crate) tag: Option<TagId>,
     /// How many lists are around the component.
     pub(crate) list_depth: usize,
+    /// How many components of any kind are around it.
+    pub(crate) depth: usize,
 }
 
 impl<'a> Around<'a, 'a> {
@@ -44,6 +49,7 @@ impl<'a> Around<'a, 'a> {
             },
             tag: None,
             list_depth: 0,
+            depth: 0,
         }
     }
 }
@@ -61,8 +67,12 @@ impl<'a> Preparer<'a, '_, '_> {
         around: Around<'a, '_>,
         leaves: &mut Vec<Leaf<'a>>,
     ) -> Result<(), LayoutError> {
+        if around.depth > DEPTH_LIMIT {
+            return Err(LayoutError::NestedTooDeep { limit: DEPTH_LIMIT });
+        }
         for component in components {
             let around = Around {
+                depth: around.depth + 1,
                 element: component.box_style().id.as_deref().or(around.element),
                 ..around
             };

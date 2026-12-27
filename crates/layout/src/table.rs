@@ -445,6 +445,7 @@ fn prepare_cells<'a>(
                 },
                 tag: preparer.add_tag(cell_tag(&place, is_header), row_tag),
                 list_depth: 0,
+                depth: around.depth,
             };
             let mut leaves = Vec::new();
             let inside = preparer.link(&content.style, inside);
