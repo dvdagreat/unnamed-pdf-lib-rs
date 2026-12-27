@@ -267,3 +267,36 @@ fn numbers_that_json_cannot_hold_are_errors() {
     let document = with(Container::new().width(pt(f32::NAN)));
     assert_eq!(json::write(&document), Err(json::WriteError::InvalidNumber));
 }
+
+#[test]
+fn every_side_is_kept() {
+    for side in 0..4 {
+        let sides: [f32; 4] = std::array::from_fn(|index| if index == side { 1.0 } else { 0.0 });
+        let [top, right, bottom, left] = sides.map(pt);
+        let edges = Edges::new(top, right, bottom, left);
+        assert_kept(&with(Container::new().padding(edges)));
+    }
+}
+
+#[test]
+fn every_heading_level_is_kept() {
+    for level in [
+        HeadingLevel::One,
+        HeadingLevel::Two,
+        HeadingLevel::Three,
+        HeadingLevel::Four,
+        HeadingLevel::Five,
+        HeadingLevel::Six,
+    ] {
+        assert_kept(&with(Heading::new("Title").level(level)));
+    }
+}
+
+#[test]
+fn a_row_can_have_only_a_background_or_only_a_text_style() {
+    let row = || Row::from(["a"]);
+    let table = Table::new()
+        .row(row().background(BLUE))
+        .row(row().text_style(text_style()));
+    assert_kept(&with(table));
+}

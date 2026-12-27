@@ -119,6 +119,11 @@ fn errors_before_the_type_say_where_they_are() {
         "",
         "`style.margin.left`: `wide` is not a length",
     );
+    assert_error(
+        r#"{"children": [{"type": "video"}], "type": "container"}"#,
+        "",
+        "`children[0]`: unknown variant `video`",
+    );
 }
 
 #[test]
@@ -171,6 +176,21 @@ fn wrong_kinds_of_values_are_errors() {
             r#"{"type": "container", "style": {"padding": [1, 2]}}"#,
             ".style.padding",
             "expected one value for all sides or an object",
+        ),
+        (
+            r#"{"type": "container", "style": {"width": true}}"#,
+            ".style.width",
+            "expected a length such as `20mm`, a percentage",
+        ),
+        (
+            r#"{"type": "container", "style": {"background": 5}}"#,
+            ".style.background",
+            "expected a color",
+        ),
+        (
+            r#"{"type": "table", "rows": [5]}"#,
+            ".rows[0]",
+            "expected a list of cells or an object",
         ),
         (
             r#"{"type": "container", "style": {"width": 1e300}}"#,
