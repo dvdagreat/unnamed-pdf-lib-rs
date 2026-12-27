@@ -17,7 +17,7 @@ Times are IST. Unit and integration tests are part of each feature and not liste
 | T-004 | Units and colors | Done | 2026-12-27 17:06 | 2026-12-27 17:30 | 2026-12-27 17:30 |
 | T-005 | Page sizes, page margins and page padding | Done | 2026-12-27 17:06 | 2026-12-27 17:30 | 2026-12-27 17:30 |
 | T-006 | Write an empty page | Done | 2026-12-27 17:06 | 2026-12-27 17:31 | 2026-12-27 17:31 |
-| T-007 | Boxes with background, border and rounded corners | To do | 2026-12-27 17:06 |  |  |
+| T-007 | Boxes with background, border and rounded corners | Done | 2026-12-27 17:06 | 2026-12-27 17:35 | 2026-12-27 17:35 |
 | T-008 | Alpha and transparency | To do | 2026-12-27 17:06 |  |  |
 | T-009 | Document metadata and tags | Done | 2026-12-27 17:06 | 2026-12-27 17:33 | 2026-12-27 17:33 |
 | T-010 | PDF standards check in GitHub Actions | To do | 2026-12-27 17:06 |  |  |
