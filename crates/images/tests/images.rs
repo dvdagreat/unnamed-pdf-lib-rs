@@ -1,5 +1,8 @@
 #![allow(clippy::unwrap_used)]
 
+use std::io::Read;
+
+use flate2::read::ZlibDecoder;
 use images::{Colors, Encoding, Image, ImageData, ImageError, Orientation, Pixels};
 
 fn file(name: &str) -> Vec<u8> {
@@ -16,6 +19,54 @@ fn pixels(name: &str) -> Pixels {
         ImageData::Pixels(pixels) => pixels.clone(),
         ImageData::Drawing(_) => unreachable!(),
     }
+}
+
+fn inflate(data: &[u8]) -> Vec<u8> {
+    let mut inflated = Vec::new();
+    ZlibDecoder::new(data).read_to_end(&mut inflated).unwrap();
+    inflated
+}
+
+/// Reads rows that store the difference to the row above.
+fn decode(data: &[u8], row_length: usize) -> Vec<Vec<u8>> {
+    let mut rows = vec![vec![0; row_length]];
+    for row in inflate(data).chunks(row_length + 1) {
+        assert_eq!((row.len(), row[0]), (row_length + 1, 2));
+        let above = &rows[rows.len() - 1];
+        let add = |(difference, above): (&u8, &u8)| difference.wrapping_add(*above);
+        rows.push(row[1..].iter().zip(above).map(add).collect());
+    }
+    rows.split_off(1)
+}
+
+/// The colors of five places, as Pillow reads them from the same files.
+#[test]
+fn converted_images_keep_their_pixels() {
+    const PLACES: [(usize, usize); 5] = [(0, 0), (59, 0), (30, 20), (0, 39), (59, 39)];
+    const COLORS: [[u8; 3]; 5] = [
+        [255, 0, 0],
+        [255, 0, 120],
+        [129, 130, 120],
+        [0, 255, 120],
+        [0, 0, 255],
+    ];
+    const LOSS: u8 = 1;
+
+    for name in ["alpha.png", "interlaced.png", "cmyk.jpg"] {
+        let image = pixels(name);
+        let rows = decode(&image.data, 60 * 3);
+        assert_eq!(rows.len(), 40, "{name}");
+        for ((x, y), expected) in PLACES.into_iter().zip(COLORS) {
+            let found = &rows[y][x * 3..x * 3 + 3];
+            let is_close = |(left, right): (&u8, &u8)| left.abs_diff(*right) <= LOSS;
+            let is_same = found.iter().zip(&expected).all(is_close);
+            assert!(is_same, "{name} at {x} {y}: {found:?} is not {expected:?}");
+        }
+    }
+
+    let alpha = decode(&pixels("alpha.png").alpha.unwrap(), 60);
+    let found = PLACES.map(|(x, y)| alpha[y][x]);
+    assert_eq!(found, [0, 255, 129, 0, 255]);
 }
 
 #[test]
@@ -53,6 +104,7 @@ fn files_are_stored_as_they_are_when_a_pdf_can_hold_them() {
         png.windows(stored.len())
             .any(|part| part == stored.as_slice())
     );
+    assert_eq!(inflate(stored).len(), 40 * (1 + 60 * 3));
 }
 
 #[test]
@@ -80,6 +132,25 @@ fn transparency_is_stored_apart() {
 }
 
 #[test]
+fn an_opaque_image_has_no_transparency() {
+    let encode = |pixels: &[u8]| {
+        let mut file = Vec::new();
+        let mut encoder = png::Encoder::new(&mut file, 2, 1);
+        encoder.set_color(png::ColorType::GrayscaleAlpha);
+        let mut writer = encoder.write_header().unwrap();
+        writer.write_image_data(pixels).unwrap();
+        writer.finish().unwrap();
+        Image::new(&file).unwrap()
+    };
+    let has_alpha = |image: Image| match image.data() {
+        ImageData::Pixels(pixels) => pixels.alpha.is_some(),
+        ImageData::Drawing(_) => unreachable!(),
+    };
+    assert!(!has_alpha(encode(&[10, 255, 20, 255])));
+    assert!(has_alpha(encode(&[10, 255, 20, 254])));
+}
+
+#[test]
 fn photos_remember_how_the_camera_was_held() {
     let orientation = |name| pixels(name).orientation;
     let turned = |is_mirrored, quarter_turns| Orientation {
@@ -90,6 +161,44 @@ fn photos_remember_how_the_camera_was_held() {
     assert_eq!(orientation("turned-3.jpg"), turned(false, 2));
     assert_eq!(orientation("turned-5.jpg"), turned(true, 3));
     assert_eq!(orientation("turned-6.jpg"), turned(false, 1));
+
+    // The entry has a number for the orientation, a type, a count and the value.
+    let photo = file("turned-6.jpg");
+    let is_entry = |bytes: &[u8]| {
+        [&[1, 0x12, 0, 3], &[0x12, 1, 3, 0]].contains(&&bytes[..4].try_into().unwrap())
+    };
+    let entry = photo.windows(4).position(is_entry).unwrap();
+    let value = entry + 8 + usize::from(photo[entry + 8] == 0);
+    assert_eq!(photo[value], 6);
+    let expected = [
+        (1, turned(false, 0)),
+        (2, turned(true, 0)),
+        (4, turned(true, 2)),
+        (7, turned(true, 1)),
+        (8, turned(false, 3)),
+        (9, turned(false, 0)),
+    ];
+    for (number, expected) in expected {
+        let mut photo = photo.clone();
+        photo[value] = number;
+        let image = Image::new(&photo).unwrap();
+        let ImageData::Pixels(pixels) = image.data() else {
+            unreachable!()
+        };
+        assert_eq!(pixels.orientation, expected, "{number}");
+    }
+}
+
+#[test]
+fn an_image_without_pixels_is_damaged() {
+    const WIDTH: usize = 16;
+    for side in [WIDTH, WIDTH + 4] {
+        let mut png = file("rgb.png");
+        png[side..side + 4].fill(0);
+        let checksum = crc(&png[12..29]);
+        png[29..33].copy_from_slice(&checksum.to_be_bytes());
+        assert!(matches!(Image::new(&png), Err(ImageError::Damaged(_))));
+    }
 }
 
 #[test]
