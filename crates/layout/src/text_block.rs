@@ -5,7 +5,8 @@ use std::ops::Range;
 
 use document::{Color, HeadingLevel, Length, SpanContent, TextAlign, TextBlock, TextStyle, pt};
 use text::{
-    Decoration, FontStyle, Fonts, Line, LineRun, ShapedText, TextError, TextOptions, TextSpan,
+    Decoration, FontStyle, Fonts, Line, LineRun, ShapedText, TextError, TextOptions, TextProblem,
+    TextSpan,
 };
 
 use crate::geometry::require_valid;
@@ -146,6 +147,10 @@ impl<'a> PreparedText<'a> {
             },
             measured: None,
         })
+    }
+
+    pub(crate) fn problems(&self) -> &[TextProblem] {
+        self.shaped.problems()
     }
 
     pub(crate) fn measure(&mut self, limit: WidthLimit) -> Result<TextSize, TextError> {

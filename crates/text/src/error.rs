@@ -10,6 +10,15 @@ pub enum FontError {
     Incomplete,
 }
 
+/// Text that is shown differently than asked, because the fonts lack something.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum TextProblem {
+    /// No font has the character, so a replacement is shown.
+    MissingCharacter(String),
+    /// Only this family has the character, but not in the style that was asked for.
+    MissingStyle { family: String, style: FontStyle },
+}
+
 #[derive(Clone, Debug, PartialEq, thiserror::Error)]
 #[non_exhaustive]
 pub enum TextError {
@@ -22,7 +31,7 @@ pub enum TextError {
     #[error("the font family `{family}` has no {style} font")]
     MissingStyle { family: String, style: FontStyle },
 
-    #[error("no font has a glyph for `{0}`")]
+    #[error("no font has a glyph for `{0}` or for a replacement")]
     MissingCharacter(String),
 
     #[error("the font could not be used for shaping: {0}")]

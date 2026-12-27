@@ -4,6 +4,7 @@ use document::{Align, Component, Container, Justify, SpanContent, TextBlock, Wat
 
 use crate::canvas::{Canvas, TextIds};
 use crate::page::{PageFrame, SectionPages};
+use crate::problem::Problems;
 use crate::text_block::{PageNumbers, TextContext};
 use crate::tree::{Room, measure};
 use crate::{LayoutError, PaintItem, Rect, RotatedItems};
@@ -18,6 +19,7 @@ pub(crate) fn repeated_height(
     component: &Component,
     width: f32,
     context: TextContext<'_>,
+    problems: &mut Problems,
 ) -> Result<f32, LayoutError> {
     let room = Room {
         width,
@@ -27,7 +29,7 @@ pub(crate) fn repeated_height(
         repeated: Some(PLACEHOLDER),
         ..context
     };
-    Ok(measure(std::slice::from_ref(component), room, context)?.height)
+    Ok(measure(std::slice::from_ref(component), room, context, problems)?.height)
 }
 
 /// The repeated components of one section, from bottom to top.
@@ -82,6 +84,7 @@ impl<'a> RepeatedItems<'a> {
         &mut self,
         numbers: PageNumbers,
         text_ids: &mut TextIds,
+        problems: &mut Problems,
     ) -> Result<Vec<PaintItem>, LayoutError> {
         let context = TextContext {
             repeated: Some(numbers),
@@ -93,7 +96,7 @@ impl<'a> RepeatedItems<'a> {
                 items.extend(drawn.iter().cloned());
                 continue;
             }
-            let drawn = part.content.draw(context, text_ids)?;
+            let drawn = part.content.draw(context, text_ids, problems)?;
             if part.is_constant {
                 part.drawn = Some(drawn.clone());
             }
@@ -137,6 +140,7 @@ impl RepeatedContent<'_> {
         &self,
         context: TextContext<'_>,
         text_ids: &mut TextIds,
+        problems: &mut Problems,
     ) -> Result<Vec<PaintItem>, LayoutError> {
         match self {
             Self::Watermark {
@@ -148,7 +152,8 @@ impl RepeatedContent<'_> {
                     width: area.width,
                     height: Some(area.height),
                 };
-                let blocks = measure(std::slice::from_ref(page.as_ref()), room, context)?.blocks;
+                let blocks =
+                    measure(std::slice::from_ref(page.as_ref()), room, context, problems)?.blocks;
                 let mut canvas = Canvas::single(*area, text_ids);
                 canvas.paint(blocks)?;
                 Ok(vec![PaintItem::Rotated(RotatedItems {
@@ -163,7 +168,7 @@ impl RepeatedContent<'_> {
                     width: area.width,
                     height: None,
                 };
-                let measured = measure(std::slice::from_ref(*component), room, context)?;
+                let measured = measure(std::slice::from_ref(*component), room, context, problems)?;
                 let origin = Rect {
                     y: area.y + (area.height - measured.height) / 2.0,
                     ..*area

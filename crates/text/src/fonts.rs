@@ -66,6 +66,10 @@ impl Fonts {
         }
     }
 
+    pub(crate) fn family_name(&self, id: FontId) -> Option<&str> {
+        self.families.get(id.family).map(FontFamily::name)
+    }
+
     pub(crate) fn faces_with_style(
         &self,
         style: FontStyle,

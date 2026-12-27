@@ -11,7 +11,7 @@ mod paragraph;
 mod shape;
 mod unicode;
 
-pub use error::{FontError, TextError};
+pub use error::{FontError, TextError, TextProblem};
 pub use face::{Decoration, FontFace, FontMetrics};
 pub use family::{FontFamily, FontStyle};
 pub use fonts::{FontId, Fonts};

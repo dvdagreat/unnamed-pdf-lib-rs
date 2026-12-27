@@ -8,7 +8,7 @@ use unicode_bidi::Level;
 use crate::itemize::{Item, StyledRange, itemize};
 use crate::line::Extent;
 use crate::shape::Shaper;
-use crate::{Fonts, Glyph, TextError};
+use crate::{Fonts, Glyph, TextError, TextProblem};
 
 /// Differences below this are rounding noise when comparing widths.
 const TOLERANCE: f64 = 0.01;
@@ -59,9 +59,10 @@ impl ShapedParagraph {
         fonts: &Fonts,
         shaper: &mut Shaper,
         segmenter: LineSegmenterBorrowed<'_>,
+        problems: &mut Vec<TextProblem>,
     ) -> Result<Self, TextError> {
         let ParagraphInput { text, range, .. } = input;
-        let items = itemize(text, &input.styles, input.levels, fonts)?
+        let items = itemize(text, &input.styles, input.levels, fonts, problems)?
             .into_iter()
             .map(|item| {
                 let glyphs = shaper.shape(text, item.range.clone(), &item, fonts)?;

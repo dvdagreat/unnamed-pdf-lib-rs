@@ -3,8 +3,10 @@ use crate::{Align, Color, Corners, Dimension, Edges, Length};
 /// The box around a component. All values work as in CSS.
 ///
 /// Width and height include padding and border.
-#[derive(Clone, Copy, Debug, PartialEq)]
+#[derive(Clone, Debug, PartialEq)]
 pub struct BoxStyle {
+    /// Names the component in the problems that rendering reports.
+    pub id: Option<String>,
     pub width: Dimension,
     pub height: Dimension,
     pub min_width: Dimension,
@@ -26,6 +28,7 @@ pub struct BoxStyle {
 impl Default for BoxStyle {
     fn default() -> Self {
         Self {
+            id: None,
             width: Dimension::Auto,
             height: Dimension::Auto,
             min_width: Dimension::Auto,
@@ -97,6 +100,12 @@ pub struct BreakStyle {
 /// Adds the methods that set box styles. `$style` is the path to the [`BoxStyle`].
 macro_rules! box_style_methods {
     ($($style:ident).+) => {
+        /// Names the component in the problems that rendering reports.
+        pub fn id(mut self, id: impl Into<String>) -> Self {
+            self.$($style).+.id = Some(id.into());
+            self
+        }
+
         /// Without a width, the component fills the space it is in.
         pub fn width(mut self, width: impl Into<$crate::Dimension>) -> Self {
             self.$($style).+.width = width.into();

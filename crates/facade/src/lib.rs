@@ -33,7 +33,7 @@ pub use document::{
     ParseColorError, Position, Section, Span, SpanContent, TextAlign, TextBlock, TextStyle,
     Watermark, cm, inch, mm, percent, pt, px,
 };
-pub use layout::LayoutError;
+pub use layout::{ContentProblem, LayoutError, ProblemKind};
 pub use pdf::WriteError;
 pub use text::{FontError, FontFamily, FontStyle, Fonts, TextError};
 
@@ -45,19 +45,34 @@ pub enum RenderError {
 
     #[error(transparent)]
     Write(#[from] WriteError),
+
+    /// Only [`render_strict`] returns this.
+    #[error("the content does not fit the design: {}", join(.0))]
+    Content(Vec<ContentProblem>),
 }
 
-#[derive(Clone, Debug, PartialEq, Eq)]
+fn join(problems: &[ContentProblem]) -> String {
+    let texts: Vec<String> = problems.iter().map(ToString::to_string).collect();
+    texts.join("; ")
+}
+
+#[derive(Clone, Debug, PartialEq)]
 pub struct Output {
     pub bytes: Vec<u8>,
     /// Details that are missing for accessibility. The PDF is usable but does
     /// not claim PDF/UA-1 while this list has entries.
     pub warnings: Vec<AccessibilityWarning>,
+    /// Content that does not fit or cannot be shown as the document asks.
+    pub problems: Vec<ContentProblem>,
 }
 
 /// Turns a document into a PDF file.
+///
+/// Content that does not fit still gives a PDF. It grows past its box, and
+/// [`Output::problems`] says where. Use this with data that is not known in
+/// advance.
 pub fn render(document: &Document, fonts: &Fonts) -> Result<Output, RenderError> {
-    let pages = layout::layout(document, fonts)?;
+    let layout = layout::layout(document, fonts)?;
     let warnings = document.accessibility_warnings();
     let accessibility = if warnings.is_empty() {
         Accessibility::Complete
@@ -65,7 +80,20 @@ pub fn render(document: &Document, fonts: &Fonts) -> Result<Output, RenderError>
         Accessibility::Incomplete
     };
     Ok(Output {
-        bytes: pdf::write(&pages, fonts, &document.metadata, accessibility)?,
+        bytes: pdf::write(&layout.pages, fonts, &document.metadata, accessibility)?,
         warnings,
+        problems: layout.problems,
     })
+}
+
+/// Turns a document into a PDF file, or returns an error if any content does not fit.
+///
+/// Use this to check a design while it is being made.
+pub fn render_strict(document: &Document, fonts: &Fonts) -> Result<Output, RenderError> {
+    let output = render(document, fonts)?;
+    if output.problems.is_empty() {
+        Ok(output)
+    } else {
+        Err(RenderError::Content(output.problems))
+    }
 }

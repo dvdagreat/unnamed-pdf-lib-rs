@@ -8,12 +8,15 @@ use taffy::{
 use text::{Line, TextError};
 
 use crate::LayoutError;
+use crate::problem::{ProblemKind, Problems};
 use crate::style::{box_style, container_style};
 use crate::text_block::{PreparedText, TextContext, WidthLimit};
 
 /// A component with its place on an endless page. Positions are in points from
 /// the top left corner of the content.
 pub(crate) struct Block<'a> {
+    /// The id of the component or of the nearest one around it.
+    pub(crate) element: Option<&'a str>,
     pub(crate) style: &'a BoxStyle,
     pub(crate) x: f32,
     pub(crate) y: f32,
@@ -44,9 +47,44 @@ impl Block<'_> {
         self.y + self.height
     }
 
+    pub(crate) fn right(&self) -> f32 {
+        self.x + self.width
+    }
+
     pub(crate) fn is_out_of_flow(&self) -> bool {
         self.style.position == Position::Absolute
     }
+}
+
+impl BlockContent<'_> {
+    /// Where the content ends, without components that are placed separately.
+    pub(crate) fn bottom(&self) -> f32 {
+        match self {
+            Self::Children(children) => furthest(children, Block::bottom),
+            Self::Text(text) => match (text.tops.last(), text.lines.last()) {
+                (Some(top), Some(line)) => top + line.height(),
+                _ => f32::NEG_INFINITY,
+            },
+        }
+    }
+
+    fn right(&self) -> f32 {
+        match self {
+            Self::Children(children) => furthest(children, Block::right),
+            Self::Text(text) => {
+                let widest = text.lines.iter().map(|line| line.width);
+                text.x + widest.fold(0.0, f32::max)
+            }
+        }
+    }
+}
+
+fn furthest<'a>(blocks: &[Block<'a>], edge: impl Fn(&Block<'a>) -> f32) -> f32 {
+    blocks
+        .iter()
+        .filter(|block| !block.is_out_of_flow())
+        .map(edge)
+        .fold(f32::NEG_INFINITY, f32::max)
 }
 
 /// The space that components are laid out in. The height is what percentages and
@@ -67,18 +105,28 @@ pub(crate) fn measure<'a>(
     components: &'a [Component],
     room: Room,
     context: TextContext<'a>,
+    problems: &mut Problems,
 ) -> Result<Measured<'a>, LayoutError> {
     let mut builder = TreeBuilder {
         tree: TaffyTree::with_capacity(components.len() + 1),
         context,
+        problems,
     };
-    let nodes = builder.add_all(components)?;
+    let nodes = builder.add_all(components, None)?;
     let root = builder.add_root(room, &nodes)?;
     builder.compute(root, room)?;
-    Ok(Measured {
-        height: builder.tree.layout(root)?.size.height,
-        blocks: builder.collect(components, root, Origin::default(), Origin::default())?,
-    })
+    let height = builder.tree.layout(root)?.size.height;
+    let surroundings = Surroundings {
+        node: root,
+        element: None,
+        origin: Origin::default(),
+        positioned: Origin::default(),
+    };
+    let blocks = builder.collect(components, surroundings)?;
+    for block in blocks.iter().filter(|block| !block.is_out_of_flow()) {
+        builder.report_excess(block.element, block.right(), room.width, Side::Right);
+    }
+    Ok(Measured { blocks, height })
 }
 
 #[derive(Clone, Copy, Default)]
@@ -87,12 +135,29 @@ struct Origin {
     y: f32,
 }
 
-struct TreeBuilder<'a> {
-    tree: TaffyTree<Option<PreparedText<'a>>>,
-    context: TextContext<'a>,
+/// What surrounds the components that are being read.
+#[derive(Clone, Copy)]
+struct Surroundings<'a> {
+    node: NodeId,
+    element: Option<&'a str>,
+    origin: Origin,
+    /// The nearest component that is not static. Absolute ones are placed relative to it.
+    positioned: Origin,
 }
 
-impl<'a> TreeBuilder<'a> {
+#[derive(Clone, Copy)]
+enum Side {
+    Right,
+    Bottom,
+}
+
+struct TreeBuilder<'a, 'p> {
+    tree: TaffyTree<Option<PreparedText<'a>>>,
+    context: TextContext<'a>,
+    problems: &'p mut Problems,
+}
+
+impl<'a> TreeBuilder<'a, '_> {
     fn add_root(&mut self, room: Room, children: &[NodeId]) -> Result<NodeId, LayoutError> {
         let style = Style {
             display: Display::Block,
@@ -107,27 +172,39 @@ impl<'a> TreeBuilder<'a> {
         Ok(self.tree.new_with_children(style, children)?)
     }
 
-    fn add_all(&mut self, components: &'a [Component]) -> Result<Vec<NodeId>, LayoutError> {
+    /// `around` is the id of the nearest component around these.
+    fn add_all(
+        &mut self,
+        components: &'a [Component],
+        around: Option<&'a str>,
+    ) -> Result<Vec<NodeId>, LayoutError> {
         components
             .iter()
-            .map(|component| match component {
-                Component::Container(container) => self.add_container(container),
-                Component::Heading(heading) => {
-                    let text =
-                        PreparedText::heading(&heading.content, heading.level, self.context)?;
-                    self.add_text(&heading.content.box_style, text)
-                }
-                Component::Paragraph(paragraph) => {
-                    let text = PreparedText::paragraph(&paragraph.content, self.context)?;
-                    self.add_text(&paragraph.content.box_style, text)
+            .map(|component| {
+                let element = component.box_style().id.as_deref().or(around);
+                match component {
+                    Component::Container(container) => self.add_container(container, element),
+                    Component::Heading(heading) => {
+                        let text =
+                            PreparedText::heading(&heading.content, heading.level, self.context)?;
+                        self.add_text(&heading.content.box_style, text, element)
+                    }
+                    Component::Paragraph(paragraph) => {
+                        let text = PreparedText::paragraph(&paragraph.content, self.context)?;
+                        self.add_text(&paragraph.content.box_style, text, element)
+                    }
                 }
             })
             .collect()
     }
 
-    fn add_container(&mut self, container: &'a Container) -> Result<NodeId, LayoutError> {
+    fn add_container(
+        &mut self,
+        container: &'a Container,
+        element: Option<&'a str>,
+    ) -> Result<NodeId, LayoutError> {
         let style = container_style(container)?;
-        let children = self.add_all(&container.children)?;
+        let children = self.add_all(&container.children, element)?;
         Ok(self.tree.new_with_children(style, &children)?)
     }
 
@@ -135,7 +212,11 @@ impl<'a> TreeBuilder<'a> {
         &mut self,
         style: &BoxStyle,
         text: PreparedText<'a>,
+        element: Option<&str>,
     ) -> Result<NodeId, LayoutError> {
+        for problem in text.problems() {
+            self.problems.add(element, problem.clone().into());
+        }
         Ok(self
             .tree
             .new_leaf_with_context(box_style(style)?, Some(text))?)
@@ -155,56 +236,90 @@ impl<'a> TreeBuilder<'a> {
         failure.map_or(Ok(()), |error| Err(error.into()))
     }
 
-    /// Reads the results. Absolute components are placed relative to `positioned`,
-    /// the nearest surrounding component that is not static.
+    /// Reads where the layout engine placed the components.
     fn collect(
         &mut self,
         components: &'a [Component],
-        parent: NodeId,
-        parent_origin: Origin,
-        positioned: Origin,
+        around: Surroundings<'a>,
     ) -> Result<Vec<Block<'a>>, LayoutError> {
         components
             .iter()
             .enumerate()
             .map(|(index, component)| {
-                let node = self.tree.child_at_index(parent, index)?;
-                let style = component.box_style();
-                let base = match style.position {
-                    Position::Absolute => positioned,
-                    Position::Static | Position::Relative => parent_origin,
-                };
-                let layout = *self.tree.layout(node)?;
-                let origin = Origin {
-                    x: base.x + layout.location.x,
-                    y: base.y + layout.location.y,
-                };
-                let content = match component {
-                    Component::Container(container) => {
-                        let positioned = match style.position {
-                            Position::Static => positioned,
-                            Position::Relative | Position::Absolute => origin,
-                        };
-                        let children =
-                            self.collect(&container.children, node, origin, positioned)?;
-                        BlockContent::Children(children)
-                    }
-                    Component::Heading(_) | Component::Paragraph(_) => {
-                        self.collect_text(node, &layout, origin)?
-                    }
-                };
-                Ok(Block {
-                    style,
-                    x: origin.x,
-                    y: origin.y,
-                    width: layout.size.width,
-                    height: layout.size.height,
-                    old_y: origin.y,
-                    old_bottom: origin.y + layout.size.height,
-                    content,
-                })
+                let node = self.tree.child_at_index(around.node, index)?;
+                self.collect_block(component, node, around)
             })
             .collect()
+    }
+
+    fn collect_block(
+        &mut self,
+        component: &'a Component,
+        node: NodeId,
+        around: Surroundings<'a>,
+    ) -> Result<Block<'a>, LayoutError> {
+        let style = component.box_style();
+        let element = style.id.as_deref().or(around.element);
+        let base = match style.position {
+            Position::Absolute => around.positioned,
+            Position::Static | Position::Relative => around.origin,
+        };
+        let layout = *self.tree.layout(node)?;
+        let origin = Origin {
+            x: base.x + layout.location.x,
+            y: base.y + layout.location.y,
+        };
+        let content = match component {
+            Component::Container(container) => {
+                let inside = Surroundings {
+                    node,
+                    element,
+                    origin,
+                    positioned: match style.position {
+                        Position::Static => around.positioned,
+                        Position::Relative | Position::Absolute => origin,
+                    },
+                };
+                BlockContent::Children(self.collect(&container.children, inside)?)
+            }
+            Component::Heading(_) | Component::Paragraph(_) => {
+                self.collect_text(node, &layout, origin)?
+            }
+        };
+        let block = Block {
+            element,
+            style,
+            x: origin.x,
+            y: origin.y,
+            width: layout.size.width,
+            height: layout.size.height,
+            old_y: origin.y,
+            old_bottom: origin.y + layout.size.height,
+            content,
+        };
+        self.report_content_outside(&block, &layout);
+        Ok(block)
+    }
+
+    /// Reports content that reaches past the inner edge of the border.
+    fn report_content_outside(&mut self, block: &Block<'_>, layout: &taffy::Layout) {
+        let right = block.right() - layout.border.right;
+        let bottom = block.bottom() - layout.border.bottom;
+        self.report_excess(block.element, block.content.right(), right, Side::Right);
+        self.report_excess(block.element, block.content.bottom(), bottom, Side::Bottom);
+    }
+
+    fn report_excess(&mut self, element: Option<&str>, reached: f32, limit: f32, side: Side) {
+        const TOLERANCE: f32 = 0.05;
+
+        let excess = reached - limit;
+        if excess > TOLERANCE {
+            let kind = match side {
+                Side::Right => ProblemKind::TooWide { excess },
+                Side::Bottom => ProblemKind::TooTall { excess },
+            };
+            self.problems.add(element, kind);
+        }
     }
 
     fn collect_text(

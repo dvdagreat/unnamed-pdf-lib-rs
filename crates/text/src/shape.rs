@@ -5,7 +5,7 @@ use harfrust::{
 };
 
 use crate::itemize::Item;
-use crate::{Fonts, TextError};
+use crate::{FontFace, Fonts, TextError};
 
 /// A glyph with its measurements in points.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -54,6 +54,7 @@ impl Shaper {
             .zip(self.buffer.glyph_positions())
             .map(|(info, position)| {
                 to_glyph(info, position, scale)
+                    .or_else(|| question_mark(info, face, item.size))
                     .ok_or_else(|| missing_character(text, range.clone(), info))
             })
             .collect()
@@ -64,9 +65,14 @@ impl Shaper {
         self.buffer
             .set_flags(BufferFlags::REMOVE_DEFAULT_IGNORABLES);
         self.buffer.set_pre_context(&text[..range.start]);
-        for (offset, character) in text[range.clone()].char_indices() {
+        if let Some(replacement) = item.replacement {
             self.buffer
-                .push(u32::from(character), as_cluster(range.start + offset));
+                .push(u32::from(replacement), as_cluster(range.start));
+        } else {
+            for (offset, character) in text[range.clone()].char_indices() {
+                self.buffer
+                    .push(u32::from(character), as_cluster(range.start + offset));
+            }
         }
         self.buffer.set_post_context(&text[range.end..]);
         self.buffer.set_script(Some(item.script));
@@ -93,6 +99,20 @@ fn to_glyph(info: &GlyphInfo, position: &GlyphPosition, scale: f32) -> Option<Gl
         x_offset: position.x_offset as f32 * scale,
         y_offset: position.y_offset as f32 * scale,
         depends_on_previous: info.unsafe_to_break(),
+    })
+}
+
+/// Stands for text that the font has but cannot shape.
+fn question_mark(info: &GlyphInfo, face: &FontFace, size: f32) -> Option<Glyph> {
+    let id = face.charmap().map_unicode('?')?;
+    let id = u16::try_from(id.to_u32()).ok()?;
+    Some(Glyph {
+        id,
+        cluster: info.cluster as usize,
+        advance: face.advance(id) * size,
+        x_offset: 0.0,
+        y_offset: 0.0,
+        depends_on_previous: false,
     })
 }
 

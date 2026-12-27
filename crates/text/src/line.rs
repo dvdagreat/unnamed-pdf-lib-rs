@@ -8,7 +8,7 @@ use crate::itemize::{Item, StyledRange};
 use crate::paragraph::{Cut, ParagraphInput, ShapedItem, ShapedParagraph};
 use crate::shape::Shaper;
 use crate::unicode::{is_word_space, normalize};
-use crate::{FontId, FontStyle, Fonts, Glyph, TextError};
+use crate::{FontId, FontStyle, Fonts, Glyph, TextError, TextProblem};
 
 /// A piece of text with one style.
 #[derive(Clone, Copy, Debug)]
@@ -35,6 +35,7 @@ pub struct ShapedText<'a> {
     text: String,
     span_fonts: Vec<FontId>,
     paragraphs: Vec<ShapedParagraph>,
+    problems: Vec<TextProblem>,
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -112,6 +113,7 @@ impl<'a> ShapedText<'a> {
         let bidi = BidiInfo::new(&text, None);
         let segmenter = LineSegmenter::new_auto(LineBreakOptions::default());
         let mut shaper = Shaper::new(options.language);
+        let mut problems = Vec::new();
 
         let paragraphs = bidi
             .paragraphs
@@ -126,7 +128,7 @@ impl<'a> ShapedText<'a> {
                     empty_extent: extent_at(&styles, range.start, fonts, options.line_height),
                     range,
                 };
-                ShapedParagraph::new(input, fonts, &mut shaper, segmenter)
+                ShapedParagraph::new(input, fonts, &mut shaper, segmenter, &mut problems)
             })
             .collect::<Result<_, _>>()?;
 
@@ -138,6 +140,7 @@ impl<'a> ShapedText<'a> {
                 .map(|span| fonts.select(span.family, span.style))
                 .collect::<Result<_, _>>()?,
             paragraphs,
+            problems,
             text,
         })
     }
@@ -145,6 +148,10 @@ impl<'a> ShapedText<'a> {
     /// The text of all spans with line breaks and control characters cleaned up.
     pub fn text(&self) -> &str {
         &self.text
+    }
+
+    pub fn problems(&self) -> &[TextProblem] {
+        &self.problems
     }
 
     /// The font that was asked for, which can differ from the one used for a character.

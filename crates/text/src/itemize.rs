@@ -8,7 +8,7 @@ use icu_segmenter::GraphemeClusterSegmenter;
 use unicode_bidi::Level;
 
 use crate::unicode::is_invisible;
-use crate::{FontFace, FontFamily, FontId, FontStyle, Fonts, TextError};
+use crate::{FontId, FontStyle, Fonts, TextError, TextProblem};
 
 /// Text with the same style, as byte offsets into the whole text.
 #[derive(Clone, Debug)]
@@ -27,6 +27,8 @@ pub(crate) struct Item {
     pub(crate) size: f32,
     pub(crate) level: Level,
     pub(crate) script: Script,
+    /// Shown instead of the text when no font has it.
+    pub(crate) replacement: Option<char>,
 }
 
 /// `levels` has one entry for each byte of `text`.
@@ -35,6 +37,7 @@ pub(crate) fn itemize(
     styles: &[StyledRange],
     levels: &[Level],
     fonts: &Fonts,
+    problems: &mut Vec<TextProblem>,
 ) -> Result<Vec<Item>, TextError> {
     let scripts = resolve_scripts(text);
     let mut items: Vec<Item> = Vec::new();
@@ -42,8 +45,13 @@ pub(crate) fn itemize(
     for style in styles {
         let mut chooser = FontChooser::new(fonts, style.font);
         for cluster in graphemes(&text[style.range.clone()], style.range.start) {
+            let choice = chooser.choose(&text[cluster.clone()])?;
+            if let Some(problem) = choice.problem.filter(|found| !problems.contains(found)) {
+                problems.push(problem);
+            }
             let item = Item {
-                font: chooser.choose(&text[cluster.clone()])?,
+                font: choice.font,
+                replacement: choice.replacement,
                 level: levels[cluster.start],
                 script: scripts[cluster.start],
                 span: style.span,
@@ -60,7 +68,9 @@ pub(crate) fn itemize(
 }
 
 fn can_join(left: &Item, right: &Item) -> bool {
-    left.span == right.span
+    left.replacement.is_none()
+        && right.replacement.is_none()
+        && left.span == right.span
         && left.font == right.font
         && left.level == right.level
         && left.script == right.script
@@ -101,6 +111,9 @@ fn resolve_scripts(text: &str) -> Vec<Script> {
     scripts
 }
 
+/// Characters that can stand for a missing one, best first.
+const REPLACEMENTS: [char; 3] = ['\u{FFFD}', '\u{25A1}', '?'];
+
 /// Picks the first font that has every character of a cluster.
 struct FontChooser<'a> {
     fonts: &'a Fonts,
@@ -112,6 +125,22 @@ struct FontChooser<'a> {
 struct Candidate<'a> {
     id: FontId,
     charmap: Charmap<'a>,
+}
+
+struct Choice {
+    font: FontId,
+    replacement: Option<char>,
+    problem: Option<TextProblem>,
+}
+
+impl From<FontId> for Choice {
+    fn from(font: FontId) -> Self {
+        Self {
+            font,
+            replacement: None,
+            problem: None,
+        }
+    }
 }
 
 impl<'a> FontChooser<'a> {
@@ -132,35 +161,54 @@ impl<'a> FontChooser<'a> {
         }
     }
 
-    fn choose(&mut self, cluster: &str) -> Result<FontId, TextError> {
+    fn choose(&mut self, cluster: &str) -> Result<Choice, TextError> {
         let covers = |candidate: &Candidate| covers(candidate.charmap, cluster);
         let stays = cluster.chars().all(char::is_whitespace)
             && self.candidates.get(self.last_used).is_some_and(covers);
-        if !stays {
-            self.last_used = self
-                .candidates
-                .iter()
-                .position(covers)
-                .ok_or_else(|| self.explain_missing(cluster))?;
+        if stays {
+            return Ok(self.candidates[self.last_used].id.into());
         }
-        Ok(self.candidates[self.last_used].id)
+        if let Some(index) = self.candidates.iter().position(covers) {
+            self.last_used = index;
+            return Ok(self.candidates[index].id.into());
+        }
+        self.in_other_style(cluster)
+            .or_else(|| self.replaced(cluster))
+            .ok_or_else(|| TextError::MissingCharacter(cluster.to_owned()))
     }
 
-    /// Tells apart a missing character and a missing bold or italic font.
-    fn explain_missing(&self, cluster: &str) -> TextError {
-        let has_cluster = |family: &&FontFamily| {
-            FontStyle::ALL
-                .iter()
-                .filter_map(|&style| family.face(style))
-                .any(|face: &FontFace| covers(face.charmap(), cluster))
-        };
-        match self.fonts.families().iter().find(has_cluster) {
-            Some(family) => TextError::MissingStyle {
-                family: family.name().to_owned(),
+    fn in_other_style(&self, cluster: &str) -> Option<Choice> {
+        let styles = [
+            FontStyle::new(self.style.bold, false),
+            FontStyle::new(false, self.style.italic),
+            FontStyle::REGULAR,
+        ];
+        let (font, _) = styles
+            .into_iter()
+            .flat_map(|style| self.fonts.faces_with_style(style))
+            .find(|(_, face)| covers(face.charmap(), cluster))?;
+        Some(Choice {
+            font,
+            replacement: None,
+            problem: Some(TextProblem::MissingStyle {
+                family: self.fonts.family_name(font)?.to_owned(),
                 style: self.style,
-            },
-            None => TextError::MissingCharacter(cluster.to_owned()),
-        }
+            }),
+        })
+    }
+
+    fn replaced(&self, cluster: &str) -> Option<Choice> {
+        let (font, replacement) = REPLACEMENTS.into_iter().find_map(|replacement| {
+            let has_replacement =
+                |candidate: &&Candidate| candidate.charmap.map_unicode(replacement).is_some();
+            let candidate = self.candidates.iter().find(has_replacement)?;
+            Some((candidate.id, replacement))
+        })?;
+        Some(Choice {
+            font,
+            replacement: Some(replacement),
+            problem: Some(TextProblem::MissingCharacter(cluster.to_owned())),
+        })
     }
 }
 
