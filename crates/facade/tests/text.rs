@@ -61,14 +61,8 @@ fn text_is_tagged_with_its_meaning_in_reading_order() {
     let tags: BTreeMap<i64, String> = dictionaries(&file, b"StructElem")
         .into_iter()
         .filter_map(|tag| {
-            let marker = tag
-                .get(b"K")
-                .ok()?
-                .as_array()
-                .ok()?
-                .first()?
-                .as_i64()
-                .ok()?;
+            let part = tag.get(b"K").ok()?.as_array().ok()?.first()?;
+            let marker = part.as_dict().ok()?.get(b"MCID").ok()?.as_i64().ok()?;
             let role = tag.get(b"S").ok()?.as_name().ok()?;
             Some((marker, String::from_utf8_lossy(role).into_owned()))
         })

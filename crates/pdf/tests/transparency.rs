@@ -14,6 +14,7 @@ fn page(colors: &[Color]) -> Page {
     let paint = |&color: &Color| {
         PaintItem::Box(PaintedBox {
             rect: Rect::covering(SIZE),
+            visible: None,
             radii: Radii::default(),
             background: Some(color),
             border: None,
