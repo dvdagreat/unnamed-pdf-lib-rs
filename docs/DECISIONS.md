@@ -345,3 +345,19 @@ Decision, 2026-12-27 20:40
 usvg opens local files that an SVG names. A file from a customer could then show content of the server, so this is turned off.
 
 Content that would be left out gives an error when the file is loaded. This keeps D-034: an image that has loaded cannot fail later.
+
+## D-040: Color emoji are text
+
+Decision, 2026-12-27 20:49
+
+The feature `emoji` adds Noto Color Emoji, a font with shapes instead of pixels. It is off by default because it adds 5 MB to a program. Any other font with color shapes works too: `Fonts::emoji` says which font to use.
+
+In the PDF an emoji is a character of a Type 3 font. It can be copied, searched and read aloud, which an image could not. Poppler, PDFium, MuPDF and pdf.js read families, flags and skin tones correctly.
+
+Unicode decides what is an emoji. A heart is text unless an invisible character after it asks for an emoji. Digits and the copyright sign stay in the text font. The emoji font is used for other characters only if no other font has them.
+
+## L-007: Emoji in transparent text
+
+Limit, 2026-12-27 20:49
+
+Parts of an emoji that have their own transparency ignore the transparency of the text. Emoji in a transparent watermark can look too strong.

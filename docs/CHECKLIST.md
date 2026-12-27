@@ -33,7 +33,7 @@ Times are IST. Unit and integration tests are part of each feature and not liste
 | T-014 | Right to left text | Done | 2026-12-27 17:06 | 2026-12-27 17:59 | 2026-12-27 17:59 |
 | T-015 | Paragraphs and mixed styles | Done | 2026-12-27 17:06 | 2026-12-27 18:09 | 2026-12-27 18:09 |
 | T-016 | Headings | Done | 2026-12-27 17:06 | 2026-12-27 18:09 | 2026-12-27 18:09 |
-| T-017 | Emoji | To do | 2026-12-27 17:06 |  |  |
+| T-017 | Emoji | Done | 2026-12-27 17:06 | 2026-12-27 20:53 | 2026-12-27 20:53 |
 | T-047 | Font sizes | Done | 2026-12-27 17:27 | 2026-12-27 18:09 | 2026-12-27 18:09 |
 | T-048 | Bold and italic | Done | 2026-12-27 17:27 | 2026-12-27 18:09 | 2026-12-27 18:09 |
 | T-049 | Underline and strikethrough | Done | 2026-12-27 17:27 | 2026-12-27 18:09 | 2026-12-27 18:09 |

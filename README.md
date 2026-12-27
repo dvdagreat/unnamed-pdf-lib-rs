@@ -29,6 +29,8 @@ More examples are in [crates/facade/examples](crates/facade/examples). Run one w
 
 The library uses only the fonts it is given. Inter and Noto Sans can be compiled in with the features `inter` and `noto-sans`. Bold and italic need their own font files.
 
+The feature `emoji` adds a font with color emoji: `Fonts::new().family(bundled::inter()?).emoji(bundled::emoji()?)`. It makes a program 5 MB larger.
+
 ## Images and icons
 
 `Image::new` reads PNG and JPEG files, and SVG files with the feature `svg`. Icons are SVG images: `Picture::icon(image, pt(16.0)).color(color)`. The color applies to the parts that use `currentColor`. Text, filters, patterns and other images inside an SVG file are not supported and give an error when the file is loaded.
@@ -60,4 +62,4 @@ let name = Paragraph::new(customer_name).height(mm(10.0)).id("customer-name");
 
 ## License
 
-The code is licensed under either of [MIT](LICENSE-MIT) or [Apache-2.0](LICENSE-APACHE), at your option. The bundled fonts are licensed under the [SIL Open Font License](crates/fonts/assets/inter/OFL.txt).
+The code is licensed under either of [MIT](LICENSE-MIT) or [Apache-2.0](LICENSE-APACHE), at your option. The bundled fonts are licensed under the SIL Open Font License, which is next to the files in [crates/fonts/assets](crates/fonts/assets).

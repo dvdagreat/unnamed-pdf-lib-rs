@@ -29,7 +29,7 @@ Each stage takes the output of the one before it and knows nothing about the lat
 | `layout` | Flex layout, positions, page breaks, draw commands | taffy |
 | `pdf` | Fonts, images, transparency, tags and metadata as PDF bytes | pdf-writer, xmp-writer, subsetter, flate2 |
 | `facade` | The public API, named `unnamed-pdf` for now, that users depend on | the crates above |
-| `fonts` | Optional font files: Inter and Noto Sans | none |
+| `fonts` | Optional font files: Inter, Noto Sans and Noto Color Emoji | none |
 
 These are working names. Final crate names depend on the library name.
 
