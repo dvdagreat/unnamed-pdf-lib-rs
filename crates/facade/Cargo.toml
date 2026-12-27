@@ -27,6 +27,7 @@ text.workspace = true
 thiserror.workspace = true
 
 [dev-dependencies]
+dhat.workspace = true
 lopdf.workspace = true
 unnamed-pdf = { path = ".", features = ["inter", "noto-sans"] }
 

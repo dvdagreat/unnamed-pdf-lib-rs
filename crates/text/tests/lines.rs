@@ -192,3 +192,27 @@ fn the_largest_span_sets_the_line_height() {
     let mixed = height(&[span("small ", 10.0), span("large", 30.0)]);
     assert!((large - mixed).abs() < 0.01);
 }
+
+#[test]
+fn measuring_agrees_with_the_lines() {
+    let fonts = test_fonts();
+    for text in [
+        TEXT,
+        "",
+        "Two\n\nparagraphs",
+        "שלום world, שלום",
+        "日本語の文章です。",
+    ] {
+        let spans = [span(text, 10.0), span(" and a larger end", 17.0)];
+        let shaped = ShapedText::new(&spans, &fonts, TextOptions::default()).unwrap();
+        for width in [1.0, 25.0, 60.0, 150.0, WIDE] {
+            let lines = shaped.lines(width).unwrap();
+            let size = shaped.measure(width);
+            let widest = lines.iter().map(|line| line.width).fold(0.0, f32::max);
+            let height: f32 = lines.iter().map(Line::height).sum();
+            assert!((size.width - widest).abs() < 0.01, "{text} at {width}");
+            assert!((size.height - height).abs() < 0.01, "{text} at {width}");
+            assert_eq!(size.first_baseline, Some(lines[0].above));
+        }
+    }
+}
