@@ -3,7 +3,7 @@
 use std::error::Error;
 use std::fs;
 
-use unnamed_pdf::{Color, Container, Document, PageSize, Section, mm, pt, render};
+use unnamed_pdf::{Color, Container, Document, Fonts, PageSize, Section, mm, pt, render};
 
 const BLUE: Color = Color::rgb(0, 82, 204);
 
@@ -37,7 +37,7 @@ fn main() -> Result<(), Box<dyn Error>> {
     fs::create_dir_all("target/examples-output")?;
     fs::write(
         "target/examples-output/transparency.pdf",
-        render(&document)?.bytes,
+        render(&document, &Fonts::new())?.bytes,
     )?;
     Ok(())
 }

@@ -3,7 +3,7 @@
 use std::error::Error;
 use std::fs;
 
-use unnamed_pdf::{Color, Document, PageSize, Section, mm, render};
+use unnamed_pdf::{Color, Document, Fonts, PageSize, Section, mm, render};
 
 fn main() -> Result<(), Box<dyn Error>> {
     let document = Document::new()
@@ -19,7 +19,7 @@ fn main() -> Result<(), Box<dyn Error>> {
                 .background(Color::rgb(250, 244, 230)),
         );
 
-    let output = render(&document)?;
+    let output = render(&document, &Fonts::new())?;
     for warning in &output.warnings {
         eprintln!("warning: {warning}");
     }

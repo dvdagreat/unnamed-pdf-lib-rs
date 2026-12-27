@@ -3,7 +3,7 @@
 use std::error::Error;
 use std::fs;
 
-use unnamed_pdf::{Color, Container, Corners, Document, PageSize, Section, mm, pt, render};
+use unnamed_pdf::{Color, Container, Corners, Document, Fonts, PageSize, Section, mm, pt, render};
 
 const NAVY: Color = Color::rgb(27, 54, 93);
 const SAND: Color = Color::rgb(238, 226, 205);
@@ -45,6 +45,9 @@ fn main() -> Result<(), Box<dyn Error>> {
         .section(section);
 
     fs::create_dir_all("target/examples-output")?;
-    fs::write("target/examples-output/boxes.pdf", render(&document)?.bytes)?;
+    fs::write(
+        "target/examples-output/boxes.pdf",
+        render(&document, &Fonts::new())?.bytes,
+    )?;
     Ok(())
 }
