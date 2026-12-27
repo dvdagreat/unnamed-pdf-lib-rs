@@ -37,7 +37,7 @@ fn all_texts(items: &[PaintItem]) -> Vec<&PaintedText> {
         .flat_map(|item| match item {
             PaintItem::Text(text) => vec![text],
             PaintItem::Rotated(rotated) => all_texts(&rotated.items),
-            PaintItem::Box(_) => Vec::new(),
+            PaintItem::Box(_) | PaintItem::Image(_) => Vec::new(),
         })
         .collect()
 }
@@ -54,7 +54,7 @@ fn box_tops(page: &Page) -> Vec<f32> {
         .iter()
         .filter_map(|item| match item {
             PaintItem::Box(painted) => Some(painted.rect.y),
-            PaintItem::Text(_) | PaintItem::Rotated(_) => None,
+            PaintItem::Text(_) | PaintItem::Image(_) | PaintItem::Rotated(_) => None,
         })
         .collect()
 }

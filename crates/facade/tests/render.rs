@@ -1,6 +1,6 @@
 use unnamed_pdf::{
-    AccessibilityWarning, Color, Container, Document, Fonts, LayoutError, PageSize, Section, pt,
-    render, render_strict,
+    AccessibilityWarning, Color, Container, Document, Fonts, Image, LayoutError, PageSize, Picture,
+    Section, pt, render, render_strict,
 };
 
 const PDF_UA_CLAIM: &[u8] = b"<pdfuaid:part>1</pdfuaid:part>";
@@ -92,4 +92,47 @@ fn strict_rendering_turns_problems_into_an_error() {
         "the content does not fit the design: `badge`: the content is 5.0 pt taller than its box"
     );
     assert!(render_strict(&two_pages(), &Fonts::new()).is_ok());
+}
+
+#[test]
+fn an_image_without_a_description_gives_a_warning() {
+    let bytes = include_bytes!("../../../tests/images/rgb.jpg");
+    let logo = Picture::new(Image::new(bytes).unwrap()).id("logo");
+    let with = |picture: Picture| {
+        let document = Document::new()
+            .title("Logo")
+            .language("en")
+            .section(Section::new(PageSize::A6).child(picture));
+        render(&document, &Fonts::new()).unwrap()
+    };
+
+    let output = with(logo.clone());
+    assert_eq!(
+        output.warnings,
+        [AccessibilityWarning::MissingDescription {
+            id: Some("logo".to_owned())
+        }]
+    );
+    assert_eq!(
+        output.warnings[0].to_string(),
+        "the image `logo` has no description"
+    );
+    assert_eq!(with(logo.clone().description("Example logo")).warnings, []);
+    assert_eq!(with(logo.decorative()).warnings, []);
+}
+
+#[test]
+fn an_image_is_stored_once() {
+    let bytes = include_bytes!("../../../tests/images/rgb.jpg");
+    let with = |count| {
+        let section = (0..count).fold(Section::new(PageSize::A4), |section, _| {
+            section.child(Picture::new(Image::new(bytes).unwrap()).decorative())
+        });
+        let document = Document::new()
+            .title("Logos")
+            .language("en")
+            .section(section);
+        render(&document, &Fonts::new()).unwrap().bytes.len()
+    };
+    assert!(with(20) < with(1) + bytes.len());
 }
