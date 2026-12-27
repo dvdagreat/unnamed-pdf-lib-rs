@@ -182,6 +182,18 @@ fn cells_can_span_columns_and_rows() {
 }
 
 #[test]
+fn a_cell_cannot_span_more_columns_than_the_table_has() {
+    let table_with = |span| {
+        Table::new()
+            .row(Row::new([block(5.0, 5.0).column_span(span)]))
+            .row(Row::new([block(20.0, 5.0)]).cell(block(30.0, 5.0)))
+    };
+    let expected = arrange(table_with(2));
+    assert_eq!(arrange(table_with(60_000)), expected);
+    assert_eq!(arrange(table_with(usize::MAX)), expected);
+}
+
+#[test]
 fn a_wide_cell_widens_the_columns_it_spans() {
     let table = Table::new()
         .column(Column::auto())
@@ -246,6 +258,37 @@ fn rows_joined_by_a_cell_stay_together() {
     let pages = arrange(table).pages;
     assert_eq!(boxes(&pages[0]).len(), 1);
     assert_eq!(boxes(&pages[1]).len(), 2);
+}
+
+#[test]
+fn a_header_larger_than_a_page_continues_on_the_next() {
+    let lines = (0..15).fold(Container::new(), |lines, _| lines.child(text("line")));
+    let table = Table::new().header([lines]).row([text("body")]);
+    let layout = arrange(table);
+    let counts: Vec<usize> = layout.pages.iter().map(|page| words(page).len()).collect();
+    assert_eq!(counts, [10, 6]);
+}
+
+#[test]
+fn a_table_without_room_has_no_width() {
+    let inner = Table::new().column(Column::share(1.0)).padding(pt(5.0));
+    let table = Table::new()
+        .column(Column::fixed(pt(0.0)))
+        .row([Cell::from(Container::new().child(inner))]);
+    assert_eq!(arrange(table).pages.len(), 1);
+}
+
+#[test]
+fn joined_rows_taller_than_a_page_keep_their_places() {
+    let joined = Row::new([block(5.0, 250.0).row_span(2)]).cell(block(5.0, 30.0));
+    let table = Table::new()
+        .row(joined)
+        .row(Row::default().background(Color::BLACK))
+        .row(Row::new([block(5.0, 20.0)]).background(Color::BLACK));
+    let layout = arrange(table);
+    let last = boxes(layout.pages.last().unwrap());
+    assert_eq!(layout.pages.len(), 3);
+    assert_close(&last[last.len() - 1], &[0.0, 50.0, 5.0, 20.0]);
 }
 
 #[test]

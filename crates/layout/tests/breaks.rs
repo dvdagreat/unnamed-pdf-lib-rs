@@ -195,6 +195,15 @@ fn a_block_can_start_a_new_page() {
 }
 
 #[test]
+fn the_first_component_does_not_leave_an_empty_page() {
+    let first = Container::new()
+        .margin(pt(5.0))
+        .padding(pt(5.0))
+        .child(lines(1).break_before(true));
+    assert_eq!(lines_per_page(&pages(page().child(first))), [1]);
+}
+
+#[test]
 fn columns_of_a_row_break_independently() {
     let row = Container::row()
         .align(Align::Start)

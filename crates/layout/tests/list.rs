@@ -211,6 +211,29 @@ fn an_item_without_text_has_its_marker_at_the_top() {
 }
 
 #[test]
+fn items_without_text_have_room_for_their_marker() {
+    let list = List::new([ListItem::default(), ListItem::default()]).gap(pt(0.0));
+    let layout = arrange(section().child(list));
+    let bullets = boxes(&layout.pages[0]);
+    let distance = bullets[1].rect.y - bullets[0].rect.y;
+    assert!((distance - LINE).abs() < 5.0, "{distance}");
+}
+
+#[test]
+fn a_large_marker_is_on_the_page_of_its_line() {
+    let large = TextStyle {
+        size: Some(pt(3.0 * LINE)),
+        ..TextStyle::default()
+    };
+    let list = List::new([ListItem::new(Paragraph::new("text"))])
+        .marker(ListMarker::Number)
+        .marker_style(large);
+    let second = Container::new().break_before(true).child(list);
+    let layout = arrange(section().child(Paragraph::new("first")).child(second));
+    assert_eq!(words(&layout.pages[1]), ["1.", "text"]);
+}
+
+#[test]
 fn screen_readers_get_each_item_with_its_label() {
     let layout = arrange(section().child(List::numbered(["a", "b"])));
     let item = [
