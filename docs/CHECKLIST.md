@@ -7,8 +7,8 @@ Times are IST. Unit and integration tests are part of each feature and not liste
 | ID | Task | Status | Added | Updated | Completed |
 | --- | --- | --- | --- | --- | --- |
 | T-001 | Design documents and licenses | Done | 2026-12-27 17:06 | 2026-12-27 17:06 | 2026-12-27 17:06 |
-| T-002 | Workspace, formatting and lint rules | To do | 2026-12-27 17:06 |  |  |
-| T-003 | GitHub Actions: build, test, lint | To do | 2026-12-27 17:06 |  |  |
+| T-002 | Workspace, formatting and lint rules | Done | 2026-12-27 17:06 | 2026-12-27 17:27 | 2026-12-27 17:27 |
+| T-003 | GitHub Actions: build, test, lint | Done | 2026-12-27 17:06 | 2026-12-27 17:27 | 2026-12-27 17:27 |
 
 ## First PDF
 
@@ -82,7 +82,7 @@ Times are IST. Unit and integration tests are part of each feature and not liste
 | T-039 | Mutation tests | To do | 2026-12-27 17:06 |  |  |
 | T-040 | Benchmarks for speed and memory | To do | 2026-12-27 17:06 |  |  |
 | T-041 | Stress and load tests | To do | 2026-12-27 17:06 |  |  |
-| T-042 | WebAssembly build check | To do | 2026-12-27 17:06 |  |  |
+| T-042 | WebAssembly build check | Done | 2026-12-27 17:06 | 2026-12-27 17:27 | 2026-12-27 17:27 |
 
 ## Release
 

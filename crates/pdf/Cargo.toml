@@ -1,0 +1,18 @@
+[package]
+name = "unnamed-pdf-writer"
+description = "Writes laid out pages as PDF"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lib]
+name = "pdf"
+
+[dependencies]
+layout.workspace = true
+
+[lints]
+workspace = true

@@ -1,0 +1,20 @@
+[package]
+name = "unnamed-pdf"
+description = "Build PDFs from components"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lib]
+name = "unnamed_pdf"
+
+[dependencies]
+document.workspace = true
+layout.workspace = true
+pdf.workspace = true
+
+[lints]
+workspace = true

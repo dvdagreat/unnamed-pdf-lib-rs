@@ -1,0 +1,32 @@
+[workspace]
+resolver = "3"
+members = ["crates/*"]
+
+[workspace.package]
+version = "0.0.0"
+edition = "2024"
+rust-version = "1.88"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/dvdagreat/unnamed-pdf-lib-rs"
+publish = false
+
+[workspace.dependencies]
+document = { package = "unnamed-pdf-document", path = "crates/document" }
+layout = { package = "unnamed-pdf-layout", path = "crates/layout" }
+pdf = { package = "unnamed-pdf-writer", path = "crates/pdf" }
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+[workspace.lints.clippy]
+pedantic = { level = "warn", priority = -1 }
+must_use_candidate = "allow"
+missing_errors_doc = "allow"
+module_name_repetitions = "allow"
+unwrap_used = "warn"
+expect_used = "warn"
+panic = "warn"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1

@@ -2,7 +2,7 @@
 
 A Rust library for building PDFs from components such as paragraphs, tables, images and flex layouts. It does not need a browser.
 
-Status: design stage. There is no code to use yet.
+Status: in development. The API is not ready for use.
 
 ## Goals
 

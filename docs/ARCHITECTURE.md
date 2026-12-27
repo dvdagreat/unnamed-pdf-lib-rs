@@ -26,7 +26,7 @@ Each stage takes the output of the one before it and knows nothing about the lat
 | `text` | Font loading, fallback, shaping, bidi, line breaks | harfrust, skrifa, icu_segmenter, unicode-bidi |
 | `layout` | Flex layout, positions, page breaks, draw commands | taffy |
 | `pdf` | Fonts, images, transparency, tags and metadata as PDF bytes | pdf-writer, xmp-writer, subsetter, flate2 |
-| `facade` | The public API that users depend on | the crates above |
+| `facade` | The public API, named `unnamed-pdf` for now, that users depend on | the crates above |
 | `default-font` | Optional Latin font | none |
 
 These are working names. Final crate names depend on the library name.
