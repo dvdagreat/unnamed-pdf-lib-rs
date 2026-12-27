@@ -522,3 +522,16 @@ Decision, 2026-12-28 02:36
 A header or footer that grows takes room from the content, see D-025. With a very tall one, only a sliver was left, and a short document needed more than 100,000 pages, which is an error. Now they have to leave a quarter of the designed height. A taller one covers the content and is reported, as it already was when no room was left at all.
 
 The weekly run found this with random documents, along with a crash for components placed further down than 100,000 pages.
+
+## D-056: Golden tests record where everything is
+
+Decision, 2026-12-28 02:56
+
+`crates/layout/tests/golden` has eight designs in JSON. Each has a text file with the place of every box, line of text and picture on every page. A change in the layout shows up as a difference in these files, which can be read and reviewed.
+
+Drawing the designs for the first time showed four mistakes, which are fixed:
+
+- The background of a row covered the text of a cell that reaches into the row from above. As in CSS, a background now lies only behind the cells that start in its row.
+- A thin line of the border showed at the page end if a box continues on the next page.
+- `break_before` on the first component in a box left an empty part of the box behind. Now the box moves along.
+- An absolute component with a top and a bottom kept its height when page breaks made its parent taller.
