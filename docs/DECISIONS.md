@@ -514,3 +514,11 @@ Decision, 2026-12-28 02:03
 `crates/benchmarks` holds benchmarks with criterion and two tools: `stress` renders larger and larger documents, and `load` renders on many threads. Results are in BENCHMARKS.md.
 
 They do not run on every push, because shared machines are too uneven to compare times. The test `memory.rs` runs on every push and fails if a table row or a paragraph needs much more memory than now.
+
+## D-055: Headers and footers leave a quarter of the content area
+
+Decision, 2026-12-28 02:36
+
+A header or footer that grows takes room from the content, see D-025. With a very tall one, only a sliver was left, and a short document needed more than 100,000 pages, which is an error. Now they have to leave a quarter of the designed height. A taller one covers the content and is reported, as it already was when no room was left at all.
+
+The weekly run found this with random documents, along with a crash for components placed further down than 100,000 pages.
