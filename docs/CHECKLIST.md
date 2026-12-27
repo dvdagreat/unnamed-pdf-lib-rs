@@ -38,7 +38,7 @@ Times are IST. Unit and integration tests are part of each feature and not liste
 | T-048 | Bold and italic | Done | 2026-12-27 17:27 | 2026-12-27 18:09 | 2026-12-27 18:09 |
 | T-049 | Underline and strikethrough | Done | 2026-12-27 17:27 | 2026-12-27 18:09 | 2026-12-27 18:09 |
 | T-050 | Text alignment: left, right, center, justify | Done | 2026-12-27 17:27 | 2026-12-27 18:09 | 2026-12-27 18:09 |
-| T-054 | Show a hyphen at soft hyphens | To do | 2026-12-27 17:59 |  |  |
+| T-054 | Show a hyphen at soft hyphens | Done | 2026-12-27 17:59 | 2026-12-28 05:21 | 2026-12-28 05:21 |
 
 ## Layout
 

@@ -170,6 +170,8 @@ Limit, 2026-12-27 17:59
 
 Lines can break at a soft hyphen, but no hyphen is drawn there.
 
+Resolved, 2026-12-28 05:21. A line that ends at a soft hyphen shows a hyphen, and the width of the hyphen counts. The text in the PDF keeps the soft hyphen, so copying gives back the original text.
+
 ## D-022: Draw accents and vowel signs as shapes
 
 Decision, 2026-12-27 18:09
