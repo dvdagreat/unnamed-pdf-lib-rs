@@ -19,9 +19,9 @@ Times are IST. Unit and integration tests are part of each feature and not liste
 | T-006 | Write an empty page | Done | 2026-12-27 17:06 | 2026-12-27 17:31 | 2026-12-27 17:31 |
 | T-007 | Boxes with background, border and rounded corners | To do | 2026-12-27 17:06 |  |  |
 | T-008 | Alpha and transparency | To do | 2026-12-27 17:06 |  |  |
-| T-009 | Document metadata and tags | To do | 2026-12-27 17:06 |  |  |
+| T-009 | Document metadata and tags | Done | 2026-12-27 17:06 | 2026-12-27 17:33 | 2026-12-27 17:33 |
 | T-010 | PDF standards check in GitHub Actions | To do | 2026-12-27 17:06 |  |  |
-| T-051 | Warnings for missing accessibility details | To do | 2026-12-27 17:27 |  |  |
+| T-051 | Warnings for missing accessibility details | Done | 2026-12-27 17:27 | 2026-12-27 17:33 | 2026-12-27 17:33 |
 
 ## Text
 

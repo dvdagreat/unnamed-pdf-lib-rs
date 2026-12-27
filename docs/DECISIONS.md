@@ -68,7 +68,7 @@ Icons are SVG files read with usvg. usvg brings in about half of all dependencie
 
 Hurdle, 2026-12-27 17:06
 
-veraPDF cannot be downloaded there. It will run in GitHub Actions instead. qpdf and Poppler are available locally and catch structural errors before each push.
+Replaced by H-004. veraPDF cannot be downloaded there. It will run in GitHub Actions instead. qpdf and Poppler are available locally and catch structural errors before each push.
 
 ## H-002: Only stable Rust is available in the development machine
 
@@ -105,3 +105,27 @@ The development machine signs commits with its own key. GitHub shows them as unv
 Decision, 2026-12-27 17:31
 
 All layers are always visible. Showing and hiding layers in the viewer is recorded as F-001 in [Future Scope](FUTURE_SCOPE.md).
+
+## D-015: The page background covers the margins
+
+Decision, 2026-12-27 17:34
+
+From the outside in, a page has a background, a margin, padding and content. The background covers the whole sheet, as in CSS. Headers and footers go in the margin.
+
+## D-016: Generate the sRGB color profile in code
+
+Decision, 2026-12-27 17:34
+
+PDF/A needs an embedded color profile. Ours is 584 bytes and built from the published sRGB values, so there is no third party file to license. It was compared with the Little CMS sRGB profile and differs by at most 1 of 256 steps.
+
+## H-003: GitHub Actions does not run
+
+Hurdle, 2026-12-27 17:34
+
+GitHub reports that the account is locked because of a billing issue. The workflow is in place and starts when this is resolved.
+
+## H-004: veraPDF runs locally after all
+
+Change, 2026-12-27 17:34
+
+Replaces H-001. A WebAssembly build of veraPDF, @typfolio/verapdf-wasm 0.1.0, is available from npm. It is used on the development machine and is not part of this repository.
