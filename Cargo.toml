@@ -17,6 +17,7 @@ images = { package = "unnamed-pdf-images", path = "crates/images" }
 json = { package = "unnamed-pdf-json", path = "crates/json" }
 layout = { package = "unnamed-pdf-layout", path = "crates/layout" }
 pdf = { package = "unnamed-pdf-writer", path = "crates/pdf" }
+testing = { package = "unnamed-pdf-testing", path = "crates/testing" }
 text = { package = "unnamed-pdf-text", path = "crates/text" }
 fonts = { package = "unnamed-pdf-fonts", path = "crates/fonts", default-features = false }
 dhat = "0.3.3"
@@ -28,6 +29,7 @@ lopdf = { version = "0.48.0", default-features = false }
 pdf-writer = "0.16.0"
 png = "0.18.1"
 rqrr = { version = "0.11", default-features = false }
+proptest = { version = "1.12.0", default-features = false, features = ["std", "bit-set"] }
 qrcode = { version = "0.15.0", default-features = false }
 schemars = "1.2.3"
 serde = { version = "1.0.230", features = ["derive"] }

@@ -34,6 +34,9 @@ text.workspace = true
 thiserror.workspace = true
 
 [dev-dependencies]
+proptest.workspace = true
+testing.workspace = true
+layout.workspace = true
 dhat.workspace = true
 lopdf.workspace = true
 unnamed-pdf = { path = ".", features = ["inter", "noto-sans", "svg", "emoji"] }
