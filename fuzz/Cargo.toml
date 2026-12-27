@@ -1,0 +1,36 @@
+[package]
+name = "unnamed-pdf-fuzz"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "0.4"
+unnamed-pdf = { path = "../crates/facade", features = ["inter", "svg"] }
+
+[[bin]]
+name = "design"
+path = "fuzz_targets/design.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "font"
+path = "fuzz_targets/font.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "image"
+path = "fuzz_targets/image.rs"
+test = false
+doc = false
+bench = false
+
+# The rest of the repository does not depend on the fuzz targets.
+[workspace]
