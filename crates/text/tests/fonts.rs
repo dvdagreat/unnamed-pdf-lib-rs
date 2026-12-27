@@ -1,6 +1,7 @@
 #![allow(clippy::unwrap_used)]
 
-use text::{FontError, FontFamily, FontStyle, Fonts, TextError};
+use drawing::Step;
+use text::{Decoration, FontError, FontFace, FontFamily, FontMetrics, FontStyle, Fonts, TextError};
 
 fn regular_only() -> FontFamily {
     FontFamily::new("Inter", fonts::INTER.regular).unwrap()
@@ -111,5 +112,77 @@ fn a_font_with_a_name_outside_of_the_file_is_an_error() {
     assert_eq!(
         FontFamily::new("Damaged", bytes).unwrap_err(),
         FontError::Incomplete
+    );
+}
+
+/// The values are the ones that fontTools reads from the same files.
+#[test]
+fn measurements_are_relative_to_the_font_size() {
+    const IN_INTER: u16 = 197;
+    const IN_CFF: u16 = 9;
+    const UNITS: f32 = 2048.0;
+
+    let cff = include_bytes!("../../../tests/fonts/Inter-CFF-Subset.otf");
+    let faces = [
+        (
+            FontFace::new(fonts::INTER.regular).unwrap(),
+            IN_INTER,
+            false,
+        ),
+        (FontFace::new(cff.as_slice()).unwrap(), IN_CFF, true),
+    ];
+    for (face, capital_i, has_cff) in faces {
+        assert_eq!(face.has_cff_outlines(), has_cff);
+        assert!((face.advance(capital_i) - 550.0 / UNITS).abs() < 1e-6);
+        let expected = FontMetrics {
+            units_per_em: UNITS,
+            ascent: 0.96875,
+            descent: 494.0 / UNITS,
+            line_gap: 0.0,
+            cap_height: 1490.0 / UNITS,
+            italic_angle: 0.0,
+            underline: Decoration {
+                offset: -348.0 / UNITS,
+                thickness: 140.0 / UNITS,
+            },
+            strikethrough: Decoration {
+                offset: 671.0 / UNITS,
+                thickness: 140.0 / UNITS,
+            },
+            bounds: [-1513.0, -660.0, 5290.0, 2269.0].map(|units| units / UNITS),
+        };
+        assert_eq!(*face.metrics(), expected);
+        assert!(face.bytes().len() > 100);
+
+        let outline = face.outline(capital_i);
+        let steps = outline.steps();
+        assert_eq!(steps.len(), 5);
+        for step in &steps[..4] {
+            let (Step::MoveTo([x, y]) | Step::LineTo([x, y])) = *step else {
+                unreachable!("{step:?}")
+            };
+            let is_one_of = |value: f32, units: [f32; 2]| {
+                units.iter().any(|unit| (value - unit / UNITS).abs() < 1e-6)
+            };
+            assert!(is_one_of(x, [180.0, 370.0]) && is_one_of(y, [0.0, 1490.0]));
+        }
+        assert_eq!(steps[4], Step::Close);
+    }
+}
+
+#[test]
+fn round_letters_have_curves() {
+    let curves = |face: &FontFace, letter: u16| {
+        let outline = face.outline(letter);
+        let steps = outline.steps().iter();
+        steps
+            .filter(|step| matches!(step, Step::CurveTo(..)))
+            .count()
+    };
+    let cff = include_bytes!("../../../tests/fonts/Inter-CFF-Subset.otf");
+    assert_eq!(curves(&FontFace::new(cff.as_slice()).unwrap(), 41), 8);
+    assert_eq!(
+        curves(&FontFace::new(fonts::INTER.regular).unwrap(), 790),
+        24
     );
 }
