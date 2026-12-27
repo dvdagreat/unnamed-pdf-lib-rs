@@ -34,6 +34,7 @@ pub use dimension::{Dimension, percent};
 pub use divider::{Divider, LinePattern};
 pub use document::{Bookmarks, Document};
 pub use edges::Edges;
+pub use images::ErrorCorrection;
 pub use layer::Layer;
 pub use length::{Length, cm, inch, mm, pt, px};
 pub use link::Link;

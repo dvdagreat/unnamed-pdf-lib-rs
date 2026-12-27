@@ -5,6 +5,7 @@
 mod jpeg;
 mod png;
 mod profile;
+mod qr_code;
 #[cfg(feature = "svg")]
 mod svg;
 
@@ -16,6 +17,8 @@ use drawing::Drawing;
 use flate2::Compression;
 use flate2::write::ZlibEncoder;
 use xxhash_rust::xxh3::xxh3_128;
+
+pub use qr_code::ErrorCorrection;
 
 pub use profile::ColorProfile;
 
@@ -30,6 +33,9 @@ pub enum ImageError {
 
     #[error("the image is an SVG file, which needs the feature `svg`")]
     SvgNotEnabled,
+
+    #[error("the text is too long for a QR code")]
+    QrCodeTextTooLong,
 
     #[error("the SVG file uses {0}, which cannot be shown")]
     UnsupportedSvg(&'static str),
@@ -110,6 +116,18 @@ impl Image {
         Ok(Self(Arc::new(Content {
             id: xxh3_128(bytes),
             data,
+        })))
+    }
+
+    /// Draws a QR code in the color of the surrounding text.
+    ///
+    /// It has the empty border that scanners need. If the text is too long, it
+    /// uses less error correction.
+    pub fn qr_code(text: &str, correction: ErrorCorrection) -> Result<Self, ImageError> {
+        let name = format!("{correction:?} {text}");
+        Ok(Self(Arc::new(Content {
+            id: xxh3_128(name.as_bytes()),
+            data: ImageData::Drawing(qr_code::draw(text, correction)?),
         })))
     }
 

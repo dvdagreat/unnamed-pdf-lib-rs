@@ -1,4 +1,4 @@
-use images::Image;
+use images::{ErrorCorrection, Image};
 
 use crate::box_style::box_style_methods;
 use crate::{BoxStyle, Color, Length, percent};
@@ -26,6 +26,10 @@ pub enum ImageSource {
     /// The name of an image that is added with [`Document::image`](crate::Document::image).
     /// So one design can show other images each time.
     Named(String),
+    QrCode {
+        text: String,
+        correction: ErrorCorrection,
+    },
 }
 
 impl From<Image> for ImageSource {
@@ -87,6 +91,28 @@ impl Picture {
     /// A decorative image in a square with sides of `size`.
     pub fn icon(image: impl Into<ImageSource>, size: Length) -> Self {
         Self::new(image).width(size).height(size).decorative()
+    }
+
+    /// A QR code that phones can read, usually a web address.
+    ///
+    /// It is black unless it has a [`color`](Self::color), and it needs a light
+    /// background. Long texts need a larger code.
+    pub fn qr_code(text: impl Into<String>) -> Self {
+        let text = text.into();
+        let description = format!("QR code: {text}");
+        Self::new(ImageSource::QrCode {
+            text,
+            correction: ErrorCorrection::default(),
+        })
+        .description(description)
+    }
+
+    /// Sets how much of a QR code can be dirty or covered. Other images stay as they are.
+    pub fn correction(mut self, level: ErrorCorrection) -> Self {
+        if let ImageSource::QrCode { correction, .. } = &mut self.image {
+            *correction = level;
+        }
+        self
     }
 
     /// Describes the image for people who cannot see it.

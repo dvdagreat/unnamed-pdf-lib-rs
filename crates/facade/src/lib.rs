@@ -35,7 +35,7 @@ pub use document::{
     TableLines, TextAlign, TextBlock, TextStyle, VerticalAlign, Watermark, cm, inch, mm, percent,
     pt, px,
 };
-pub use images::{Image, ImageError};
+pub use images::{ErrorCorrection, Image, ImageError};
 #[cfg(feature = "json")]
 pub use json;
 pub use layout::{ContentProblem, LayoutError, ProblemKind};

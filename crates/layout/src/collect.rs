@@ -255,10 +255,10 @@ fn place_picture(
     edge: f32,
 ) -> PlacedPicture<'_> {
     PlacedPicture {
-        prepared,
-        area,
         radii: Radii::of(prepared.picture.style.radius)
             .fitted_to(outer)
             .inside_border(edge),
+        prepared,
+        area,
     }
 }

@@ -11,18 +11,18 @@ use crate::text_block::WidthLimit;
 /// One pixel is 1/96 inch, as in CSS.
 const POINTS_PER_PIXEL: f32 = 0.75;
 
-#[derive(Clone, Copy)]
+#[derive(Clone)]
 pub(crate) struct PreparedPicture<'a> {
     pub(crate) picture: &'a Picture,
     /// Nothing when the document has no image with the name.
-    pub(crate) image: Option<&'a Image>,
+    pub(crate) image: Option<Image>,
     pub(crate) tag: Option<TagId>,
     /// The color of the surrounding text, unless the picture has its own.
     pub(crate) color: Color,
 }
 
 /// A picture with the place that is left for it inside padding and border.
-#[derive(Clone, Copy)]
+#[derive(Clone)]
 pub(crate) struct PlacedPicture<'a> {
     pub(crate) prepared: PreparedPicture<'a>,
     pub(crate) area: Rect,
@@ -54,7 +54,7 @@ pub(crate) fn keep_proportions(style: &mut Style, prepared: &PreparedPicture<'_>
 impl PreparedPicture<'_> {
     /// The size in points without any style, scaled down to fixed limits.
     fn natural_size(&self) -> Option<(f32, f32)> {
-        let image = self.image?;
+        let image = self.image.as_ref()?;
         let style = &self.picture.style;
         let width = image.width() * POINTS_PER_PIXEL;
         let height = image.height() * POINTS_PER_PIXEL;
@@ -89,7 +89,7 @@ impl PlacedPicture<'_> {
         let picture = self.prepared.picture;
         let is_cut = picture.fit == Fit::Cover || !self.radii.is_square();
         Some(PaintedImage {
-            image: self.prepared.image?.clone(),
+            image: self.prepared.image.clone()?,
             rect: self.image_rect()?,
             shape: is_cut.then_some((self.area, self.radii)),
             visible: None,

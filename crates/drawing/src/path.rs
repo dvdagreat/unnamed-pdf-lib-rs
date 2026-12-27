@@ -24,12 +24,16 @@ impl Path {
 
     pub fn rect(min: [f32; 2], max: [f32; 2]) -> Self {
         let mut path = Self::new();
-        path.move_to(min);
-        path.line_to([max[0], min[1]]);
-        path.line_to(max);
-        path.line_to([min[0], max[1]]);
-        path.close();
+        path.add_rect(min, max);
         path
+    }
+
+    pub fn add_rect(&mut self, min: [f32; 2], max: [f32; 2]) {
+        self.move_to(min);
+        self.line_to([max[0], min[1]]);
+        self.line_to(max);
+        self.line_to([min[0], max[1]]);
+        self.close();
     }
 
     pub fn steps(&self) -> &[Step] {

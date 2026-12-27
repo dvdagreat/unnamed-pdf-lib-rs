@@ -31,6 +31,9 @@ pub enum ProblemKind {
     #[error("the document has no image with the name `{name}`")]
     MissingImage { name: String },
 
+    #[error("the text is too long for a QR code, so it is left out")]
+    QrCodeTextTooLong,
+
     #[error("the link leads to `#{id}`, but no component has this id")]
     UnknownLinkTarget { id: String },
 

@@ -27,6 +27,8 @@ icu_segmenter = "2.4.0"
 lopdf = { version = "0.48.0", default-features = false }
 pdf-writer = "0.16.0"
 png = "0.18.1"
+rqrr = { version = "0.11", default-features = false }
+qrcode = { version = "0.15.0", default-features = false }
 schemars = "1.2.3"
 serde = { version = "1.0.230", features = ["derive"] }
 serde_json = "1.0.157"

@@ -19,10 +19,14 @@ svg = ["dep:usvg"]
 drawing.workspace = true
 flate2.workspace = true
 png.workspace = true
+qrcode.workspace = true
 thiserror.workspace = true
 usvg = { workspace = true, optional = true }
 xxhash-rust.workspace = true
 zune-jpeg.workspace = true
+
+[dev-dependencies]
+rqrr.workspace = true
 
 [lints]
 workspace = true

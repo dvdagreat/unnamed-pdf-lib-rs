@@ -1,7 +1,7 @@
 use std::marker::PhantomData;
 
 use document as model;
-use document::{BoxStyle, SpanContent, TextBlock};
+use document::{BoxStyle, ErrorCorrection, SpanContent, TextBlock};
 use serde::de::Error;
 use serde::{Deserialize, Deserializer, Serialize};
 
@@ -24,6 +24,7 @@ pub(crate) enum Component {
     Heading(Heading),
     Paragraph(Paragraph),
     Image(Image),
+    QrCode(QrCode),
     List(List),
     Table(Box<Table>),
 }
@@ -42,6 +43,7 @@ impl<'de> Tagged<'de> for Component {
             "heading",
             "paragraph",
             "image",
+            "qrCode",
             "list",
             "table",
         ];
@@ -52,6 +54,7 @@ impl<'de> Tagged<'de> for Component {
             "heading" => Self::Heading(Heading::deserialize(fields)?),
             "paragraph" => Self::Paragraph(Paragraph::deserialize(fields)?),
             "image" => Self::Image(Image::deserialize(fields)?),
+            "qrCode" => Self::QrCode(QrCode::deserialize(fields)?),
             "list" => Self::List(List::deserialize(fields)?),
             "table" => Self::Table(Box::new(Table::deserialize(fields)?)),
             _ => return Err(D::Error::unknown_variant(kind, KINDS)),
@@ -235,6 +238,40 @@ pub(crate) struct Divider {
     link: Option<Link>,
     #[serde(skip_serializing_if = "StyleOf::is_empty")]
     style: StyleOf<DividerOwner>,
+}
+
+/// A code that phones can read. It needs a light background.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
+#[serde(deny_unknown_fields)]
+pub(crate) struct QrCode {
+    /// What the code contains, usually a web address.
+    text: String,
+    /// How much of the code can be dirty or covered. `medium` unless it is set.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    correction: Option<Correction>,
+    /// What screen readers say. Without it, they say the text.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    description: Option<String>,
+    /// The code adds nothing to the content, so screen readers skip it.
+    #[serde(default, skip_serializing_if = "is_false")]
+    decorative: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    id: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    link: Option<Link>,
+    #[serde(default, skip_serializing_if = "StyleOf::is_empty")]
+    style: StyleOf<ImageOwner>,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
+#[serde(rename_all = "camelCase")]
+enum Correction {
+    Low,
+    Medium,
+    Quartile,
+    High,
 }
 
 mirror!(LinePattern {
@@ -522,6 +559,22 @@ impl From<Component> for model::Component {
                 set_identity(&mut model.style, image.id, image.link);
                 model.into()
             }
+            Component::QrCode(code) => {
+                let mut model = model::Picture::qr_code(code.text);
+                if let Some(correction) = code.correction {
+                    model = model.correction(correction.into());
+                }
+                if let Some(description) = code.description {
+                    model = model.description(description);
+                }
+                if code.decorative {
+                    model = model.decorative();
+                }
+                model.color = code.style.color();
+                code.style.apply_to(&mut model.style);
+                set_identity(&mut model.style, code.id, code.link);
+                model.into()
+            }
             Component::List(list) => model::List::from(list).into(),
             Component::Table(table) => model::Table::from(*table).into(),
         }
@@ -762,7 +815,12 @@ impl TryFrom<&model::Component> for Component {
                 link: link_of(&paragraph.content.box_style),
                 style: StyleOf::from_text(&paragraph.content, &BoxStyle::default()),
             }),
-            model::Component::Picture(picture) => Self::Image(Image::try_from(picture)?),
+            model::Component::Picture(picture) => match &picture.image {
+                model::ImageSource::QrCode { text, correction } => {
+                    Self::QrCode(QrCode::new(picture, text, *correction))
+                }
+                _ => Self::Image(Image::try_from(picture)?),
+            },
             model::Component::List(list) => Self::List(List::try_from(&**list)?),
             model::Component::Table(table) => Self::Table(Box::new(Table::try_from(&**table)?)),
         })
@@ -801,6 +859,48 @@ impl From<&model::Span> for Span {
                 ..
             } if style.is_empty() => Self::Short(text),
             details => Self::Long(details),
+        }
+    }
+}
+
+impl QrCode {
+    fn new(picture: &model::Picture, text: &str, correction: ErrorCorrection) -> Self {
+        let usual = model::Picture::qr_code(text);
+        Self {
+            text: text.to_owned(),
+            correction: changed(correction, ErrorCorrection::default()).map(Into::into),
+            description: match &picture.description {
+                model::Description::Text(text) if picture.description != usual.description => {
+                    Some(text.clone())
+                }
+                _ => None,
+            },
+            decorative: picture.description == model::Description::Decorative,
+            id: picture.style.id.clone(),
+            link: link_of(&picture.style),
+            style: StyleOf::from_image(&picture.style, &usual.style, picture.color),
+        }
+    }
+}
+
+impl From<ErrorCorrection> for Correction {
+    fn from(correction: ErrorCorrection) -> Self {
+        match correction {
+            ErrorCorrection::Low => Self::Low,
+            ErrorCorrection::Medium => Self::Medium,
+            ErrorCorrection::Quartile => Self::Quartile,
+            ErrorCorrection::High => Self::High,
+        }
+    }
+}
+
+impl From<Correction> for ErrorCorrection {
+    fn from(correction: Correction) -> Self {
+        match correction {
+            Correction::Low => Self::Low,
+            Correction::Medium => Self::Medium,
+            Correction::Quartile => Self::Quartile,
+            Correction::High => Self::High,
         }
     }
 }

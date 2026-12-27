@@ -1,6 +1,6 @@
 //! Turns the text, tables and pictures of a document into leaves that can be measured.
 
-use document::{BoxStyle, Color, Component, Container, ImageSource, TextAlign, TextStyle};
+use document::{BoxStyle, Color, Component, Container, ImageSource, Picture, TextAlign, TextStyle};
 
 use images::Image;
 
@@ -109,10 +109,7 @@ impl<'a> Preparer<'a, '_, '_> {
                         picture,
                         image: self.find_image(&picture.image, around.element),
                         tag,
-                        color: picture
-                            .color
-                            .or(around.text.style.color)
-                            .unwrap_or(Color::BLACK),
+                        color: color_of(picture, around.text.style),
                     })
                 }
                 Component::Table(table) => {
@@ -150,18 +147,23 @@ impl<'a> Preparer<'a, '_, '_> {
         self.prepare(&container.children, inside, leaves)
     }
 
-    fn find_image(&mut self, source: &'a ImageSource, element: Option<&str>) -> Option<&'a Image> {
-        match source {
-            ImageSource::Loaded(image) => Some(image),
-            ImageSource::Named(name) => {
-                let image = self.context.images.get(name);
-                if image.is_none() {
-                    let problem = ProblemKind::MissingImage { name: name.clone() };
-                    self.findings.problems.add(element, problem);
-                }
-                image
-            }
+    /// Reports a problem if there is nothing to show.
+    fn find_image(&mut self, source: &ImageSource, element: Option<&str>) -> Option<Image> {
+        let (image, problem) = match source {
+            ImageSource::Loaded(image) => return Some(image.clone()),
+            ImageSource::Named(name) => (
+                self.context.images.get(name).cloned(),
+                ProblemKind::MissingImage { name: name.clone() },
+            ),
+            ImageSource::QrCode { text, correction } => (
+                Image::qr_code(text, *correction).ok(),
+                ProblemKind::QrCodeTextTooLong,
+            ),
+        };
+        if image.is_none() {
+            self.findings.problems.add(element, problem);
         }
+        image
     }
 
     /// Puts everything inside a linked component into the tag of the link.
@@ -193,4 +195,13 @@ impl<'a> Preparer<'a, '_, '_> {
         }
         Leaf::Text(Box::new(text))
     }
+}
+
+fn color_of(picture: &Picture, surrounding: &TextStyle) -> Color {
+    let inherited = match picture.image {
+        // Scanners need a dark code, whatever color the text has.
+        ImageSource::QrCode { .. } => None,
+        _ => surrounding.color,
+    };
+    picture.color.or(inherited).unwrap_or(Color::BLACK)
 }
