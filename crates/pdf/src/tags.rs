@@ -22,12 +22,12 @@ pub(crate) struct Tags {
 pub(crate) struct TextTag {
     /// The same for all parts of a text.
     pub(crate) text: usize,
-    pub(crate) role: TextRole,
+    pub(crate) role: StructRole,
 }
 
 struct TextElement {
     id: Ref,
-    role: TextRole,
+    role: StructRole,
     parts: Vec<TextPart>,
 }
 
@@ -95,7 +95,7 @@ impl Tags {
 
         for element in &self.elements {
             let mut tag = pdf.struct_element(element.id);
-            tag.kind(struct_role(element.role)).parent(document);
+            tag.kind(element.role).parent(document);
             let mut parts = tag.children();
             for part in &element.parts {
                 parts
@@ -107,8 +107,9 @@ impl Tags {
     }
 }
 
-pub(crate) const fn struct_role(role: TextRole) -> StructRole {
-    match role {
+/// Returns nothing for text that screen readers skip.
+pub(crate) const fn struct_role(role: TextRole) -> Option<StructRole> {
+    Some(match role {
         TextRole::Paragraph => StructRole::P,
         TextRole::Heading(HeadingLevel::One) => StructRole::H1,
         TextRole::Heading(HeadingLevel::Two) => StructRole::H2,
@@ -116,7 +117,8 @@ pub(crate) const fn struct_role(role: TextRole) -> StructRole {
         TextRole::Heading(HeadingLevel::Four) => StructRole::H4,
         TextRole::Heading(HeadingLevel::Five) => StructRole::H5,
         TextRole::Heading(HeadingLevel::Six) => StructRole::H6,
-    }
+        TextRole::Decoration => return None,
+    })
 }
 
 fn as_number(count: usize) -> i32 {

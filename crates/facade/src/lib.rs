@@ -29,8 +29,9 @@ use pdf::Accessibility;
 pub use document::{
     AccessibilityWarning, Align, Border, BoxStyle, BreakStyle, Color, Component, Container,
     Corners, Dimension, Document, Edges, FlexDirection, FlexItemStyle, FlexStyle, Heading,
-    HeadingLevel, Justify, Length, Metadata, PageSize, PageStyle, Paragraph, ParseColorError,
-    Position, Section, Span, TextAlign, TextBlock, TextStyle, cm, inch, mm, percent, pt, px,
+    HeadingLevel, Justify, Layer, Length, Metadata, PageSize, PageStyle, Paragraph,
+    ParseColorError, Position, Section, Span, SpanContent, TextAlign, TextBlock, TextStyle,
+    Watermark, cm, inch, mm, percent, pt, px,
 };
 pub use layout::LayoutError;
 pub use pdf::WriteError;

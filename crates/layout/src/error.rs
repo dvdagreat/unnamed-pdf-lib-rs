@@ -16,6 +16,9 @@ pub enum LayoutError {
     #[error("page margin and padding leave no room for content")]
     NoRoomForContent,
 
+    #[error("page numbers work only in headers, footers and watermarks")]
+    PageNumberInContent,
+
     #[error(transparent)]
     Text(#[from] text::TextError),
 

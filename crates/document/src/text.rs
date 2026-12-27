@@ -6,19 +6,50 @@ use crate::{BoxStyle, TextStyle};
 #[derive(Clone, Debug, Default, PartialEq)]
 #[must_use]
 pub struct Span {
-    pub text: String,
+    pub content: SpanContent,
     pub style: TextStyle,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum SpanContent {
+    Text(String),
+    /// The number of the current page. Works in headers, footers and watermarks.
+    PageNumber,
+    /// The number of pages in the document. Works in headers, footers and watermarks.
+    PageCount,
+}
+
+impl Default for SpanContent {
+    fn default() -> Self {
+        Self::Text(String::new())
+    }
 }
 
 impl Span {
     pub fn new(text: impl Into<String>) -> Self {
-        Self {
-            text: text.into(),
-            style: TextStyle::default(),
-        }
+        SpanContent::Text(text.into()).into()
+    }
+
+    /// The number of the current page. Works in headers, footers and watermarks.
+    pub fn page_number() -> Self {
+        SpanContent::PageNumber.into()
+    }
+
+    /// The number of pages in the document. Works in headers, footers and watermarks.
+    pub fn page_count() -> Self {
+        SpanContent::PageCount.into()
     }
 
     text_style_methods!(style);
+}
+
+impl From<SpanContent> for Span {
+    fn from(content: SpanContent) -> Self {
+        Self {
+            content,
+            style: TextStyle::default(),
+        }
+    }
 }
 
 impl From<&str> for Span {

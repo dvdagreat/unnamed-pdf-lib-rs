@@ -57,12 +57,17 @@ pub(crate) struct Room {
     pub(crate) height: Option<f32>,
 }
 
+pub(crate) struct Measured<'a> {
+    pub(crate) blocks: Vec<Block<'a>>,
+    pub(crate) height: f32,
+}
+
 /// Places components below each other.
 pub(crate) fn measure<'a>(
     components: &'a [Component],
     room: Room,
     context: TextContext<'a>,
-) -> Result<Vec<Block<'a>>, LayoutError> {
+) -> Result<Measured<'a>, LayoutError> {
     let mut builder = TreeBuilder {
         tree: TaffyTree::with_capacity(components.len() + 1),
         context,
@@ -70,7 +75,10 @@ pub(crate) fn measure<'a>(
     let nodes = builder.add_all(components)?;
     let root = builder.add_root(room, &nodes)?;
     builder.compute(root, room)?;
-    builder.collect(components, root, Origin::default(), Origin::default())
+    Ok(Measured {
+        height: builder.tree.layout(root)?.size.height,
+        blocks: builder.collect(components, root, Origin::default(), Origin::default())?,
+    })
 }
 
 #[derive(Clone, Copy, Default)]

@@ -55,6 +55,9 @@ fn check_heading_levels(document: &Document) -> Vec<AccessibilityWarning> {
     let mut levels = Vec::new();
     for section in &document.sections {
         collect_heading_levels(&section.children, &mut levels);
+        for layer in &section.layers {
+            collect_heading_levels(&layer.children, &mut levels);
+        }
     }
 
     let previous = std::iter::once(None).chain(levels.iter().copied().map(Some));

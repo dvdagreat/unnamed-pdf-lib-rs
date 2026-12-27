@@ -1,4 +1,4 @@
-use crate::{Metadata, Section, TextStyle};
+use crate::{Metadata, Section, TextStyle, Watermark};
 
 #[derive(Clone, Debug, Default, PartialEq)]
 #[must_use]
@@ -6,6 +6,7 @@ pub struct Document {
     pub metadata: Metadata,
     /// The text style that components start from.
     pub text_style: TextStyle,
+    pub watermark: Option<Watermark>,
     pub sections: Vec<Section>,
 }
 
@@ -43,6 +44,12 @@ impl Document {
     /// Sets the style of all text that does not set its own.
     pub fn text_style(mut self, style: TextStyle) -> Self {
         self.text_style = style;
+        self
+    }
+
+    /// Shows components in the background of every page.
+    pub fn watermark(mut self, watermark: Watermark) -> Self {
+        self.watermark = Some(watermark);
         self
     }
 

@@ -42,6 +42,18 @@ impl<'a> Canvas<'a> {
         }
     }
 
+    /// A canvas for components that do not continue on other pages.
+    pub(crate) fn single(origin: Rect, text_ids: &'a mut TextIds) -> Self {
+        Self {
+            pages: Pages { height: f32::MAX },
+            ..Self::new(origin, text_ids)
+        }
+    }
+
+    pub(crate) fn into_items(self) -> Vec<PaintItem> {
+        self.items.into_iter().flatten().collect()
+    }
+
     pub(crate) fn into_pages(self) -> Vec<Vec<PaintItem>> {
         self.items
     }

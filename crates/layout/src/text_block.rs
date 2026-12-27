@@ -1,8 +1,9 @@
 //! Prepares text components for measuring and painting.
 
+use std::borrow::Cow;
 use std::ops::Range;
 
-use document::{Color, HeadingLevel, Length, Span, TextAlign, TextBlock, TextStyle, pt};
+use document::{Color, HeadingLevel, Length, SpanContent, TextAlign, TextBlock, TextStyle, pt};
 use text::{
     Decoration, FontStyle, Fonts, Line, LineRun, ShapedText, TextError, TextOptions, TextSpan,
 };
@@ -20,6 +21,14 @@ pub(crate) struct TextContext<'a> {
     pub(crate) fonts: &'a Fonts,
     pub(crate) style: &'a TextStyle,
     pub(crate) language: Option<&'a str>,
+    /// Set for components that repeat on every page. Screen readers skip them.
+    pub(crate) repeated: Option<PageNumbers>,
+}
+
+#[derive(Clone, Copy)]
+pub(crate) struct PageNumbers {
+    pub(crate) current: usize,
+    pub(crate) count: usize,
 }
 
 pub(crate) struct PreparedText<'a> {
@@ -111,11 +120,15 @@ impl<'a> PreparedText<'a> {
             require_valid("font size", size_of(style))?;
         }
 
-        let spans: Vec<TextSpan> = block
+        let texts = block
             .spans
             .iter()
+            .map(|span| resolve_text(&span.content, context.repeated))
+            .collect::<Result<Vec<_>, _>>()?;
+        let spans: Vec<TextSpan> = texts
+            .iter()
             .zip(&styles)
-            .map(|(span, style)| text_span(span, style))
+            .map(|(text, style)| text_span(text, style))
             .collect();
         let options = TextOptions {
             language: context.language,
@@ -126,7 +139,11 @@ impl<'a> PreparedText<'a> {
             shaped: ShapedText::new(&spans, context.fonts, options)?,
             spans: styles.iter().map(span_paint).collect(),
             align: block.align,
-            role,
+            role: if context.repeated.is_some() {
+                TextRole::Decoration
+            } else {
+                role
+            },
             measured: None,
         })
     }
@@ -305,9 +322,21 @@ fn size_of(style: &TextStyle) -> Length {
     style.size.unwrap_or(DEFAULT_SIZE)
 }
 
-fn text_span<'a>(span: &'a Span, style: &'a TextStyle) -> TextSpan<'a> {
+fn resolve_text(
+    content: &SpanContent,
+    numbers: Option<PageNumbers>,
+) -> Result<Cow<'_, str>, LayoutError> {
+    let numbers = || numbers.ok_or(LayoutError::PageNumberInContent);
+    Ok(match content {
+        SpanContent::Text(text) => Cow::Borrowed(text),
+        SpanContent::PageNumber => Cow::Owned(numbers()?.current.to_string()),
+        SpanContent::PageCount => Cow::Owned(numbers()?.count.to_string()),
+    })
+}
+
+fn text_span<'a>(text: &'a str, style: &'a TextStyle) -> TextSpan<'a> {
     TextSpan {
-        text: &span.text,
+        text,
         family: style.family.as_deref(),
         style: FontStyle::new(style.bold.unwrap_or(false), style.italic.unwrap_or(false)),
         size: size_of(style).points(),

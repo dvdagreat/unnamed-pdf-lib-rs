@@ -1,7 +1,10 @@
 use std::collections::BTreeSet;
 
 use document::{Color, Edges, pt};
-use layout::{Page, PaintItem, PaintedBorder, PaintedBox, PaintedRun, PaintedText, Radii, Rect};
+use layout::{
+    Page, PaintItem, PaintedBorder, PaintedBox, PaintedRun, PaintedText, Radii, Rect, RotatedItems,
+};
+use pdf_writer::types::ArtifactType;
 use pdf_writer::{Content, Name, Ref};
 
 use crate::file::SharedObjects;
@@ -43,10 +46,7 @@ pub(crate) fn draw_page(
         painter.draw_background(Rect::covering(page.size), color);
     }
     for item in &page.items {
-        match item {
-            PaintItem::Box(painted) => painter.draw_box(painted),
-            PaintItem::Text(painted) => painter.draw_text(painted, shared)?,
-        }
+        painter.draw_item(item, shared)?;
     }
     Ok(PageContent {
         instructions: painter.content.finish().to_vec(),
@@ -88,7 +88,64 @@ struct Painter {
     texts: Vec<TextTag>,
 }
 
+/// What the viewer goes back to after a temporary change.
+struct SavedState {
+    fill: Option<Color>,
+    alpha: u8,
+}
+
 impl Painter {
+    fn draw_item(
+        &mut self,
+        item: &PaintItem,
+        shared: &mut SharedObjects<'_>,
+    ) -> Result<(), WriteError> {
+        match item {
+            PaintItem::Box(painted) => self.draw_box(painted),
+            PaintItem::Text(painted) => self.draw_text(painted, shared)?,
+            PaintItem::Rotated(rotated) => self.draw_rotated(rotated, shared)?,
+        }
+        Ok(())
+    }
+
+    fn draw_rotated(
+        &mut self,
+        rotated: &RotatedItems,
+        shared: &mut SharedObjects<'_>,
+    ) -> Result<(), WriteError> {
+        let state = self.save_state();
+        let (x, y) = (rotated.center_x, self.page_height - rotated.center_y);
+        // PDF turns counterclockwise.
+        let (sin, cos) = (-rotated.degrees).to_radians().sin_cos();
+        self.content.transform([
+            cos,
+            sin,
+            -sin,
+            cos,
+            x - x * cos + y * sin,
+            y - x * sin - y * cos,
+        ]);
+        for item in &rotated.items {
+            self.draw_item(item, shared)?;
+        }
+        self.restore_state(&state);
+        Ok(())
+    }
+
+    fn save_state(&mut self) -> SavedState {
+        self.content.save_state();
+        SavedState {
+            fill: self.fill,
+            alpha: self.alpha,
+        }
+    }
+
+    fn restore_state(&mut self, state: &SavedState) {
+        self.content.restore_state();
+        self.fill = state.fill;
+        self.alpha = state.alpha;
+    }
+
     fn draw_background(&mut self, rect: Rect, color: Color) {
         self.content.begin_marked_content(ARTIFACT);
         self.fill_rect(rect, Radii::default(), color);
@@ -97,8 +154,8 @@ impl Painter {
 
     fn draw_box(&mut self, painted: &PaintedBox) {
         self.content.begin_marked_content(ARTIFACT);
-        if let Some(visible) = painted.visible {
-            self.content.save_state();
+        let state = painted.visible.map(|visible| {
+            let state = self.save_state();
             add_rect(
                 &mut self.content,
                 visible,
@@ -106,8 +163,8 @@ impl Painter {
                 self.page_height,
             );
             self.content.clip_nonzero().end_path();
-        }
-        let state = (self.fill, self.alpha);
+            state
+        });
         if let Some(color) = painted.background {
             let (rect, radii) = background_shape(painted);
             self.fill_rect(rect, radii, color);
@@ -115,9 +172,8 @@ impl Painter {
         if let Some(border) = painted.border {
             self.fill_border(painted.rect, painted.radii, border);
         }
-        if painted.visible.is_some() {
-            self.content.restore_state();
-            (self.fill, self.alpha) = state;
+        if let Some(state) = state {
+            self.restore_state(&state);
         }
         self.content.end_marked_content();
     }
@@ -184,14 +240,22 @@ impl Painter {
     }
 
     fn begin_tagged(&mut self, painted: &PaintedText) {
+        let Some(role) = struct_role(painted.role) else {
+            self.content
+                .begin_marked_content_with_properties(ARTIFACT)
+                .properties()
+                .artifact()
+                .kind(ArtifactType::Pagination);
+            return;
+        };
         let marker = i32::try_from(self.texts.len()).unwrap_or(i32::MAX);
         self.content
-            .begin_marked_content_with_properties(struct_role(painted.role).to_name())
+            .begin_marked_content_with_properties(role.to_name())
             .properties()
             .identify(marker);
         self.texts.push(TextTag {
             text: painted.id,
-            role: painted.role,
+            role,
         });
     }
 

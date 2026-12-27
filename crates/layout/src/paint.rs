@@ -11,6 +11,17 @@ use crate::Rect;
 pub enum PaintItem {
     Box(PaintedBox),
     Text(PaintedText),
+    Rotated(RotatedItems),
+}
+
+/// Items that turn together around a point.
+#[derive(Clone, Debug, PartialEq)]
+pub struct RotatedItems {
+    /// Clockwise.
+    pub degrees: f32,
+    pub center_x: f32,
+    pub center_y: f32,
+    pub items: Vec<PaintItem>,
 }
 
 /// What a text means, for screen readers.
@@ -18,6 +29,8 @@ pub enum PaintItem {
 pub enum TextRole {
     Paragraph,
     Heading(HeadingLevel),
+    /// Text that repeats on every page, such as a page number.
+    Decoration,
 }
 
 #[derive(Clone, Debug, PartialEq)]
