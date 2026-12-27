@@ -5,7 +5,7 @@ use icu_segmenter::options::LineBreakOptions;
 use unicode_bidi::{BidiInfo, Level};
 
 use crate::itemize::{Item, StyledRange};
-use crate::paragraph::{Cut, ParagraphInput, ShapedItem, ShapedParagraph};
+use crate::paragraph::{Cut, ParagraphInput, ShapedItem, ShapedParagraph, Source};
 use crate::shape::Shaper;
 use crate::unicode::{is_word_space, normalize};
 use crate::{FontId, FontStyle, Fonts, Glyph, TextError, TextProblem};
@@ -171,12 +171,19 @@ impl<'a> ShapedText<'a> {
         self.span_fonts.get(span).copied()
     }
 
+    fn source(&self) -> Source<'_> {
+        Source {
+            text: &self.text,
+            fonts: self.fonts,
+        }
+    }
+
     /// The narrowest width that keeps every word whole.
     #[allow(clippy::cast_possible_truncation)]
     pub fn min_width(&self) -> f32 {
         self.paragraphs
             .iter()
-            .map(ShapedParagraph::min_width)
+            .map(|paragraph| paragraph.min_width(self.source()))
             .fold(0.0, f64::max) as f32
     }
 
@@ -185,9 +192,11 @@ impl<'a> ShapedText<'a> {
     pub fn measure(&self, max_width: f32) -> TextSize {
         let mut size = TextSize::default();
         for paragraph in &self.paragraphs {
-            for cut in paragraph.cut_lines(&self.text, f64::from(max_width)) {
+            for cut in paragraph.cut_lines(self.source(), f64::from(max_width)) {
                 let extent = self.extent_of(paragraph, cut);
-                size.width = size.width.max(paragraph.width_of(cut) as f32);
+                size.width = size
+                    .width
+                    .max(paragraph.width_of(cut, self.source()) as f32);
                 size.height += extent.above + extent.below;
                 size.first_baseline = size.first_baseline.or(Some(extent.above));
             }
@@ -200,7 +209,7 @@ impl<'a> ShapedText<'a> {
         let mut shaper = Shaper::new(self.options.language);
         let mut lines = Vec::new();
         for paragraph in &self.paragraphs {
-            let cuts = paragraph.cut_lines(&self.text, f64::from(max_width));
+            let cuts = paragraph.cut_lines(self.source(), f64::from(max_width));
             lines.reserve_exact(cuts.len());
             for cut in cuts {
                 lines.push(self.build_line(paragraph, cut, &mut shaper)?);
@@ -228,12 +237,18 @@ impl<'a> ShapedText<'a> {
     ) -> Result<Line, TextError> {
         let mut runs = Vec::new();
         let mut levels = Vec::new();
+        let hyphen = paragraph.hyphen_at(cut.visible_end, self.source());
         for shaped in &paragraph.items {
             let Some(range) = overlap(&shaped.item.range, cut.start, cut.end) else {
                 continue;
             };
-            let glyphs = self.glyphs_for(shaped, range.clone(), shaper)?;
+            let mut glyphs = self.glyphs_for(shaped, range.clone(), shaper)?;
             let item = &shaped.item;
+            if let Some(hyphen) = hyphen.filter(|hyphen| range.contains(&hyphen.text_start())) {
+                // Glyphs are ordered from left to right in both directions.
+                let end = if item.level.is_rtl() { 0 } else { glyphs.len() };
+                glyphs.insert(end, hyphen);
+            }
             let (visible, trailing) = split_trailing(range, glyphs, cut.visible_end);
             for (part, level, is_trailing_space) in [
                 (visible, item.level, false),

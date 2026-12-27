@@ -21,6 +21,18 @@ pub struct Glyph {
 }
 
 impl Glyph {
+    /// A glyph that is not moved and does not depend on others.
+    pub(crate) fn plain(id: u16, text_start: usize, advance: f32) -> Self {
+        Self {
+            id,
+            cluster: as_cluster(text_start),
+            advance,
+            x_offset: 0.0,
+            y_offset: 0.0,
+            depends_on_previous: false,
+        }
+    }
+
     /// Byte offset of the text this glyph stands for.
     pub fn text_start(&self) -> usize {
         self.cluster as usize
@@ -112,14 +124,8 @@ fn to_glyph(info: &GlyphInfo, position: &GlyphPosition, scale: f32) -> Option<Gl
 fn question_mark(info: &GlyphInfo, face: &FontFace, size: f32) -> Option<Glyph> {
     let id = face.charmap().map_unicode('?')?;
     let id = u16::try_from(id.to_u32()).ok()?;
-    Some(Glyph {
-        id,
-        cluster: info.cluster,
-        advance: face.advance(id) * size,
-        x_offset: 0.0,
-        y_offset: 0.0,
-        depends_on_previous: false,
-    })
+    let advance = face.advance(id) * size;
+    Some(Glyph::plain(id, info.cluster as usize, advance))
 }
 
 fn missing_character(text: &str, range: Range<usize>, info: &GlyphInfo) -> TextError {

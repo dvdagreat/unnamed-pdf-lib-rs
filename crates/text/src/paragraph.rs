@@ -13,6 +13,10 @@ use crate::{Fonts, Glyph, TextError, TextProblem};
 /// Differences below this are rounding noise when comparing widths.
 const TOLERANCE: f64 = 0.01;
 
+/// Shows where a word can be divided. It is invisible in the middle of a line.
+const SOFT_HYPHEN: char = '\u{AD}';
+const HYPHENS: [char; 2] = ['\u{2010}', '-'];
+
 pub(crate) struct ShapedParagraph {
     pub(crate) range: Range<usize>,
     pub(crate) items: Vec<ShapedItem>,
@@ -42,6 +46,13 @@ pub(crate) struct Cut {
     pub(crate) start: usize,
     pub(crate) visible_end: usize,
     pub(crate) end: usize,
+}
+
+/// The text with the fonts that it was shaped with.
+#[derive(Clone, Copy)]
+pub(crate) struct Source<'a> {
+    pub(crate) text: &'a str,
+    pub(crate) fonts: &'a Fonts,
 }
 
 pub(crate) struct ParagraphInput<'a> {
@@ -81,33 +92,76 @@ impl ShapedParagraph {
         })
     }
 
-    pub(crate) fn width_of(&self, cut: Cut) -> f64 {
-        self.widths.between(cut.start, cut.visible_end)
+    pub(crate) fn width_of(&self, cut: Cut, source: Source<'_>) -> f64 {
+        self.widths.between(cut.start, cut.visible_end) + self.hyphen_width(cut.visible_end, source)
+    }
+
+    /// The hyphen that a line shows if it ends at `offset`.
+    pub(crate) fn hyphen_at(&self, offset: usize, source: Source<'_>) -> Option<Glyph> {
+        let text = &source.text[self.range.start..offset];
+        if offset == self.range.end || !text.ends_with(SOFT_HYPHEN) {
+            return None;
+        }
+        let before = offset - SOFT_HYPHEN.len_utf8();
+        let item = self
+            .items
+            .iter()
+            .map(|shaped| &shaped.item)
+            .find(|item| item.range.contains(&before))?;
+        let face = source.fonts.face(item.font)?;
+        let charmap = face.charmap();
+        let id = HYPHENS
+            .iter()
+            .find_map(|&hyphen| charmap.map_unicode(hyphen))?;
+        let id = u16::try_from(id.to_u32()).ok()?;
+        Some(Glyph::plain(id, before, face.advance(id) * item.size))
+    }
+
+    fn hyphen_width(&self, offset: usize, source: Source<'_>) -> f64 {
+        let hyphen = self.hyphen_at(offset, source);
+        hyphen.map_or(0.0, |glyph| f64::from(glyph.advance))
     }
 
     /// The narrowest width that keeps every word whole.
-    pub(crate) fn min_width(&self) -> f64 {
+    pub(crate) fn min_width(&self, source: Source<'_>) -> f64 {
         let mut start = self.range.start;
         let mut widest = 0.0_f64;
         for line_break in &self.breaks {
-            widest = widest.max(self.widths.between(start, line_break.visible_end));
+            let cut = Cut {
+                start,
+                visible_end: line_break.visible_end,
+                end: line_break.end,
+            };
+            widest = widest.max(self.width_of(cut, source));
             start = line_break.end;
         }
         widest
     }
 
+    /// How many of the breaks from `next` can be on a line that starts at `start`.
+    fn count_fitting(&self, next: usize, start: usize, limit: f64, source: Source<'_>) -> usize {
+        let width = |end: usize| self.widths.between(start, end);
+        self.breaks[next..]
+            .iter()
+            .take_while(|candidate| width(candidate.visible_end) <= limit)
+            .enumerate()
+            .filter(|(_, candidate)| {
+                let end = candidate.visible_end;
+                width(end) + self.hyphen_width(end, source) <= limit
+            })
+            .last()
+            .map_or(0, |(position, _)| position + 1)
+    }
+
     /// Fills each line with as many words as fit.
-    pub(crate) fn cut_lines(&self, text: &str, max_width: f64) -> Vec<Cut> {
+    pub(crate) fn cut_lines(&self, source: Source<'_>, max_width: f64) -> Vec<Cut> {
         let limit = max_width + TOLERANCE;
         let mut cuts = Vec::new();
         let mut start = self.range.start;
         let mut next_break = 0;
 
         while start < self.range.end {
-            let fitting = self.breaks[next_break..]
-                .iter()
-                .take_while(|candidate| self.widths.between(start, candidate.visible_end) <= limit)
-                .count();
+            let fitting = self.count_fitting(next_break, start, limit, source);
             let cut = if fitting > 0 {
                 next_break += fitting;
                 let chosen = self.breaks[next_break - 1];
@@ -117,7 +171,7 @@ impl ShapedParagraph {
                     end: chosen.end,
                 }
             } else {
-                let end = self.split_word(text, start, limit);
+                let end = self.split_word(source, start, limit);
                 if self
                     .breaks
                     .get(next_break)
@@ -146,7 +200,7 @@ impl ShapedParagraph {
     }
 
     /// Ends a line inside a word that is wider than the line. Takes at least one character.
-    fn split_word(&self, text: &str, start: usize, limit: f64) -> usize {
+    fn split_word(&self, source: Source<'_>, start: usize, limit: f64) -> usize {
         let word_end = self
             .breaks
             .iter()
@@ -154,14 +208,16 @@ impl ShapedParagraph {
             .find(|&end| end > start)
             .unwrap_or(self.range.end);
         let boundaries: Vec<usize> = GraphemeClusterSegmenter::new()
-            .segment_str(&text[start..word_end])
+            .segment_str(&source.text[start..word_end])
             .skip(1)
             .map(|offset| start + offset)
             .filter(|&offset| self.widths.is_cluster_start(offset))
             .collect();
         let fitting = boundaries
             .iter()
-            .take_while(|&&end| self.widths.between(start, end) <= limit)
+            .take_while(|&&end| {
+                self.widths.between(start, end) + self.hyphen_width(end, source) <= limit
+            })
             .count();
         boundaries
             .get(fitting.saturating_sub(1))
