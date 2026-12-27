@@ -1,5 +1,6 @@
-use crate::TextStyle;
+use crate::box_style::box_style_methods;
 use crate::text_style::text_style_methods;
+use crate::{BoxStyle, TextStyle};
 
 /// A piece of text with its own style.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -54,14 +55,11 @@ pub struct TextBlock {
     pub align: TextAlign,
     /// A multiple of the font size. Without it, the font decides.
     pub line_height: Option<f32>,
+    pub box_style: BoxStyle,
 }
 
 macro_rules! text_block_methods {
     () => {
-        pub fn new(text: impl Into<Span>) -> Self {
-            Self::default().span(text)
-        }
-
         /// Adds text that can have its own style.
         pub fn span(mut self, span: impl Into<Span>) -> Self {
             self.content.spans.push(span.into());
@@ -80,6 +78,7 @@ macro_rules! text_block_methods {
         }
 
         text_style_methods!(content.style);
+        box_style_methods!(content.box_style);
     };
 }
 
@@ -90,6 +89,10 @@ pub struct Paragraph {
 }
 
 impl Paragraph {
+    pub fn new(text: impl Into<Span>) -> Self {
+        Self::default().span(text)
+    }
+
     text_block_methods!();
 }
 
@@ -106,14 +109,30 @@ pub enum HeadingLevel {
 }
 
 /// A title in bold. Its size depends on the level unless it is set.
-#[derive(Clone, Debug, Default, PartialEq)]
+///
+/// It stays on the same page as the start of the next component.
+#[derive(Clone, Debug, PartialEq)]
 #[must_use]
 pub struct Heading {
     pub level: HeadingLevel,
     pub content: TextBlock,
 }
 
+impl Default for Heading {
+    fn default() -> Self {
+        Self {
+            level: HeadingLevel::default(),
+            content: TextBlock::default(),
+        }
+        .keep_with_next(true)
+    }
+}
+
 impl Heading {
+    pub fn new(text: impl Into<Span>) -> Self {
+        Self::default().span(text)
+    }
+
     text_block_methods!();
 
     /// Level one is the default.

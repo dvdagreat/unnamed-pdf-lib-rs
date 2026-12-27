@@ -7,8 +7,11 @@ pub enum LayoutError {
     #[error("page size {width} x {height} pt is outside the range 3 to 14400 pt")]
     PageSizeOutOfRange { width: f32, height: f32 },
 
-    #[error("{property} is {points} pt, expected zero or more")]
+    #[error("{property} is {points}, which is not a usable value")]
     InvalidLength { property: &'static str, points: f32 },
+
+    #[error("the document has more than {limit} pages")]
+    TooManyPages { limit: usize },
 
     #[error("page margin and padding leave no room for content")]
     NoRoomForContent,

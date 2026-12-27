@@ -1,4 +1,4 @@
-use crate::{Container, Heading, Paragraph};
+use crate::{BoxStyle, Container, Heading, Paragraph};
 
 /// Anything that can be placed on a page.
 #[derive(Clone, Debug, PartialEq)]
@@ -6,6 +6,16 @@ pub enum Component {
     Container(Container),
     Heading(Heading),
     Paragraph(Paragraph),
+}
+
+impl Component {
+    pub fn box_style(&self) -> &BoxStyle {
+        match self {
+            Self::Container(container) => &container.style,
+            Self::Heading(heading) => &heading.content.box_style,
+            Self::Paragraph(paragraph) => &paragraph.content.box_style,
+        }
+    }
 }
 
 impl From<Container> for Component {

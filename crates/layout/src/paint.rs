@@ -1,4 +1,5 @@
 use std::ops::Range;
+use std::sync::Arc;
 
 use document::{Color, HeadingLevel};
 use text::{FontId, Glyph};
@@ -21,8 +22,11 @@ pub enum TextRole {
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct PaintedText {
+    /// The same for all parts of a text that continues on another page.
+    pub id: usize,
     pub role: TextRole,
-    pub text: String,
+    /// The complete text, even if only a part is on this page.
+    pub text: Arc<str>,
     /// Ordered as in the text.
     pub runs: Vec<PaintedRun>,
     /// Underlines and strikethroughs, drawn over the text.
@@ -53,6 +57,8 @@ pub struct PaintedLine {
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct PaintedBox {
     pub rect: Rect,
+    /// The part of the box on this page, if it continues on another.
+    pub visible: Option<Rect>,
     pub radii: Radii,
     pub background: Option<Color>,
     pub border: Option<PaintedBorder>,
@@ -76,6 +82,13 @@ pub struct Radii {
 impl Radii {
     pub fn is_square(self) -> bool {
         self == Self::default()
+    }
+
+    pub(crate) fn largest(self) -> f32 {
+        self.top_left
+            .max(self.top_right)
+            .max(self.bottom_right)
+            .max(self.bottom_left)
     }
 
     /// Shrinks all radii by the same factor when two on one side would overlap, as CSS does.

@@ -1,18 +1,20 @@
-use crate::Length;
+use crate::{Dimension, Length};
 
-/// One length for each side of a rectangle, in CSS order.
+/// One value for each side of a rectangle, in CSS order.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
-pub struct Edges {
-    pub top: Length,
-    pub right: Length,
-    pub bottom: Length,
-    pub left: Length,
+pub struct Edges<T = Length> {
+    pub top: T,
+    pub right: T,
+    pub bottom: T,
+    pub left: T,
 }
 
 impl Edges {
     pub const ZERO: Self = Self::all(Length::ZERO);
+}
 
-    pub const fn new(top: Length, right: Length, bottom: Length, left: Length) -> Self {
+impl<T: Copy> Edges<T> {
+    pub const fn new(top: T, right: T, bottom: T, left: T) -> Self {
         Self {
             top,
             right,
@@ -21,11 +23,11 @@ impl Edges {
         }
     }
 
-    pub const fn all(length: Length) -> Self {
-        Self::new(length, length, length, length)
+    pub const fn all(value: T) -> Self {
+        Self::new(value, value, value, value)
     }
 
-    pub const fn symmetric(vertical: Length, horizontal: Length) -> Self {
+    pub const fn symmetric(vertical: T, horizontal: T) -> Self {
         Self::new(vertical, horizontal, vertical, horizontal)
     }
 }
@@ -33,5 +35,28 @@ impl Edges {
 impl From<Length> for Edges {
     fn from(length: Length) -> Self {
         Self::all(length)
+    }
+}
+
+impl From<Length> for Edges<Dimension> {
+    fn from(length: Length) -> Self {
+        Self::all(length.into())
+    }
+}
+
+impl From<Dimension> for Edges<Dimension> {
+    fn from(dimension: Dimension) -> Self {
+        Self::all(dimension)
+    }
+}
+
+impl From<Edges> for Edges<Dimension> {
+    fn from(edges: Edges) -> Self {
+        Self::new(
+            edges.top.into(),
+            edges.right.into(),
+            edges.bottom.into(),
+            edges.left.into(),
+        )
     }
 }

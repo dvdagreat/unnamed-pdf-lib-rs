@@ -37,6 +37,13 @@ struct Measured {
     lines: Vec<Line>,
 }
 
+/// A line with its position on the page.
+pub(crate) struct PlacedLine {
+    pub(crate) line: Line,
+    pub(crate) x: f32,
+    pub(crate) top: f32,
+}
+
 /// The parts of a style that matter only when painting.
 #[derive(Clone, Copy)]
 struct SpanPaint {
@@ -44,6 +51,12 @@ struct SpanPaint {
     size: f32,
     underline: bool,
     strikethrough: bool,
+}
+
+pub(crate) struct TextSize {
+    pub(crate) width: f32,
+    pub(crate) height: f32,
+    pub(crate) first_baseline: Option<f32>,
 }
 
 /// How wide a text may become.
@@ -118,16 +131,18 @@ impl<'a> PreparedText<'a> {
         })
     }
 
-    pub(crate) fn measure(&mut self, limit: WidthLimit) -> Result<(f32, f32), TextError> {
+    pub(crate) fn measure(&mut self, limit: WidthLimit) -> Result<TextSize, TextError> {
         let max_width = match limit {
             WidthLimit::Exact(width) => width,
             WidthLimit::Narrowest => self.shaped.min_width(),
             WidthLimit::Unlimited => f32::INFINITY,
         };
         let lines = self.lines(max_width)?;
-        let width = lines.iter().map(|line| line.width).fold(0.0, f32::max);
-        let height = lines.iter().map(Line::height).sum();
-        Ok((width, height))
+        Ok(TextSize {
+            width: lines.iter().map(|line| line.width).fold(0.0, f32::max),
+            height: lines.iter().map(Line::height).sum(),
+            first_baseline: lines.first().map(|line| line.above),
+        })
     }
 
     #[allow(clippy::float_cmp)]
@@ -148,18 +163,21 @@ impl<'a> PreparedText<'a> {
             .map_or(&[], |measured| &measured.lines))
     }
 
-    /// Returns nothing when there is no text.
-    pub(crate) fn paint(&mut self, area: Rect) -> Result<Option<PaintedText>, TextError> {
-        self.lines(area.width)?;
-        let lines = self.measured.take().map_or(Vec::new(), |found| found.lines);
+    pub(crate) fn take_lines(&mut self, width: f32) -> Result<Vec<Line>, TextError> {
+        self.lines(width)?;
+        Ok(self
+            .measured
+            .take()
+            .map_or(Vec::new(), |measured| measured.lines))
+    }
+
+    /// Paints lines that belong to the same page.
+    pub(crate) fn paint(&self, id: usize, lines: Vec<PlacedLine>, width: f32) -> PaintedText {
         let mut runs = Vec::new();
         let mut decorations = Vec::new();
-        let mut top = area.y;
-
-        for mut line in lines {
-            let x = area.x + self.align_line(&mut line, area.width);
+        for PlacedLine { mut line, x, top } in lines {
+            let x = x + self.align_line(&mut line, width);
             let baseline = top + line.above;
-            top += line.height();
             decorations.extend(self.decorations(&line, x, baseline));
             runs.extend(
                 line.runs
@@ -167,13 +185,13 @@ impl<'a> PreparedText<'a> {
                     .map(|run| self.painted_run(run, x, baseline)),
             );
         }
-        let text = self.shaped.text().to_owned();
-        Ok((!runs.is_empty()).then_some(PaintedText {
+        PaintedText {
+            id,
             role: self.role,
-            text,
+            text: self.shaped.text().into(),
             runs,
             decorations,
-        }))
+        }
     }
 
     /// Returns the distance from the left edge of the area to the line.

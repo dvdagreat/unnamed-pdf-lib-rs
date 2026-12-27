@@ -1,9 +1,7 @@
 use std::collections::BTreeSet;
 
 use document::{Color, Edges, pt};
-use layout::{
-    Page, PaintItem, PaintedBorder, PaintedBox, PaintedRun, PaintedText, Radii, Rect, TextRole,
-};
+use layout::{Page, PaintItem, PaintedBorder, PaintedBox, PaintedRun, PaintedText, Radii, Rect};
 use pdf_writer::{Content, Name, Ref};
 
 use crate::file::SharedObjects;
@@ -11,7 +9,7 @@ use crate::font::UNITS_PER_SIZE;
 use crate::glyphs::show_run;
 use crate::marks::{self, PlacedMark};
 use crate::path::add_rect;
-use crate::tags::struct_role;
+use crate::tags::{TextTag, struct_role};
 use crate::{WriteError, opacity};
 
 /// Decoration is marked as an artifact so that screen readers skip it.
@@ -23,8 +21,8 @@ pub(crate) struct PageContent {
     pub(crate) alphas: BTreeSet<u8>,
     pub(crate) fonts: BTreeSet<Ref>,
     pub(crate) marks: BTreeSet<Ref>,
-    /// The meaning of each text, by its number on the page.
-    pub(crate) roles: Vec<TextRole>,
+    /// The texts in the order they are drawn, which is how the page numbers them.
+    pub(crate) texts: Vec<TextTag>,
 }
 
 pub(crate) fn draw_page(
@@ -39,7 +37,7 @@ pub(crate) fn draw_page(
         alphas: BTreeSet::new(),
         fonts: BTreeSet::new(),
         marks: BTreeSet::new(),
-        roles: Vec::new(),
+        texts: Vec::new(),
     };
     if let Some(color) = page.background {
         painter.draw_background(Rect::covering(page.size), color);
@@ -55,7 +53,7 @@ pub(crate) fn draw_page(
         alphas: painter.alphas,
         fonts: painter.fonts,
         marks: painter.marks,
-        roles: painter.roles,
+        texts: painter.texts,
     })
 }
 
@@ -87,7 +85,7 @@ struct Painter {
     alphas: BTreeSet<u8>,
     fonts: BTreeSet<Ref>,
     marks: BTreeSet<Ref>,
-    roles: Vec<TextRole>,
+    texts: Vec<TextTag>,
 }
 
 impl Painter {
@@ -99,12 +97,27 @@ impl Painter {
 
     fn draw_box(&mut self, painted: &PaintedBox) {
         self.content.begin_marked_content(ARTIFACT);
+        if let Some(visible) = painted.visible {
+            self.content.save_state();
+            add_rect(
+                &mut self.content,
+                visible,
+                Radii::default(),
+                self.page_height,
+            );
+            self.content.clip_nonzero().end_path();
+        }
+        let state = (self.fill, self.alpha);
         if let Some(color) = painted.background {
             let (rect, radii) = background_shape(painted);
             self.fill_rect(rect, radii, color);
         }
         if let Some(border) = painted.border {
             self.fill_border(painted.rect, painted.radii, border);
+        }
+        if painted.visible.is_some() {
+            self.content.restore_state();
+            (self.fill, self.alpha) = state;
         }
         self.content.end_marked_content();
     }
@@ -114,7 +127,7 @@ impl Painter {
         painted: &PaintedText,
         shared: &mut SharedObjects<'_>,
     ) -> Result<(), WriteError> {
-        self.begin_tagged(painted.role);
+        self.begin_tagged(painted);
         let mut marks = Vec::new();
         self.content.begin_text();
         for run in &painted.runs {
@@ -170,13 +183,16 @@ impl Painter {
         }
     }
 
-    fn begin_tagged(&mut self, role: TextRole) {
-        let marker = i32::try_from(self.roles.len()).unwrap_or(i32::MAX);
+    fn begin_tagged(&mut self, painted: &PaintedText) {
+        let marker = i32::try_from(self.texts.len()).unwrap_or(i32::MAX);
         self.content
-            .begin_marked_content_with_properties(struct_role(role).to_name())
+            .begin_marked_content_with_properties(struct_role(painted.role).to_name())
             .properties()
             .identify(marker);
-        self.roles.push(role);
+        self.texts.push(TextTag {
+            text: painted.id,
+            role: painted.role,
+        });
     }
 
     fn fill_rect(&mut self, rect: Rect, radii: Radii, color: Color) {

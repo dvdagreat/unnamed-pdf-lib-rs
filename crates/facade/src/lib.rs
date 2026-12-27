@@ -27,9 +27,10 @@ pub mod bundled;
 use pdf::Accessibility;
 
 pub use document::{
-    AccessibilityWarning, Border, BoxStyle, Color, Component, Container, Corners, Document, Edges,
-    Heading, HeadingLevel, Length, Metadata, PageSize, PageStyle, Paragraph, ParseColorError,
-    Section, Span, TextAlign, TextBlock, TextStyle, cm, inch, mm, pt, px,
+    AccessibilityWarning, Align, Border, BoxStyle, BreakStyle, Color, Component, Container,
+    Corners, Dimension, Document, Edges, FlexDirection, FlexItemStyle, FlexStyle, Heading,
+    HeadingLevel, Justify, Length, Metadata, PageSize, PageStyle, Paragraph, ParseColorError,
+    Position, Section, Span, TextAlign, TextBlock, TextStyle, cm, inch, mm, percent, pt, px,
 };
 pub use layout::LayoutError;
 pub use pdf::WriteError;

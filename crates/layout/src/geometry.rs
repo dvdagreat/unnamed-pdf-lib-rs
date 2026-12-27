@@ -27,6 +27,10 @@ impl Rect {
         }
     }
 
+    pub(crate) const fn bottom(self) -> f32 {
+        self.y + self.height
+    }
+
     /// The part that is left inside the edges. Width and height can become negative.
     #[must_use]
     pub fn inset(self, edges: Edges) -> Self {
@@ -36,6 +40,14 @@ impl Rect {
             width: self.width - (edges.left + edges.right).points(),
             height: self.height - (edges.top + edges.bottom).points(),
         }
+    }
+}
+
+pub(crate) fn require_finite(property: &'static str, points: f32) -> Result<(), LayoutError> {
+    if points.is_finite() {
+        Ok(())
+    } else {
+        Err(LayoutError::InvalidLength { property, points })
     }
 }
 

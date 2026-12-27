@@ -1,15 +1,19 @@
 //! Places the components of a document on pages.
 
+mod canvas;
 mod error;
-mod flow;
+mod fragment;
 mod geometry;
 mod page;
 mod paint;
+mod style;
 mod text_block;
+mod tree;
 
 use document::Document;
 use text::Fonts;
 
+use canvas::TextIds;
 use text_block::TextContext;
 
 pub use error::LayoutError;
@@ -29,9 +33,10 @@ pub fn layout(document: &Document, fonts: &Fonts) -> Result<Vec<Page>, LayoutErr
         style: &document.text_style,
         language: document.metadata.language.as_deref(),
     };
-    document
-        .sections
-        .iter()
-        .map(|section| page::layout_section(section, context))
-        .collect()
+    let mut text_ids = TextIds::default();
+    let mut pages = Vec::new();
+    for section in &document.sections {
+        pages.extend(page::layout_section(section, context, &mut text_ids)?);
+    }
+    Ok(pages)
 }

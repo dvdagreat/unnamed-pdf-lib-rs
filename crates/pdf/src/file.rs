@@ -85,8 +85,8 @@ fn write_page(
 
     let content = draw_page(page, shared)?;
     compressed_stream(pdf, content_id, &compress(&content.instructions));
-    let tag_list = (!content.roles.is_empty())
-        .then(|| tags.add_page(page_id, &content.roles, &mut shared.next));
+    let tag_list = (!content.texts.is_empty())
+        .then(|| tags.add_page(page_id, &content.texts, &mut shared.next));
 
     let mut dictionary = pdf.page(page_id);
     dictionary

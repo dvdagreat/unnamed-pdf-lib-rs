@@ -10,6 +10,7 @@ impl PageSize {
     pub const A3: Self = Self::new(mm(297.0), mm(420.0));
     pub const A4: Self = Self::new(mm(210.0), mm(297.0));
     pub const A5: Self = Self::new(mm(148.0), mm(210.0));
+    pub const A6: Self = Self::new(mm(105.0), mm(148.0));
     pub const LETTER: Self = Self::new(inch(8.5), inch(11.0));
     pub const LEGAL: Self = Self::new(inch(8.5), inch(14.0));
 

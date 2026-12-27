@@ -1,5 +1,7 @@
 //! Writes the tag tree, which tells screen readers what each text is.
 
+use std::collections::HashMap;
+
 use document::HeadingLevel;
 use layout::TextRole;
 use pdf_writer::types::StructRole;
@@ -10,32 +12,49 @@ use pdf_writer::{Finish, Pdf, Ref};
 #[derive(Default)]
 pub(crate) struct Tags {
     elements: Vec<TextElement>,
+    /// The position in `elements` of each text.
+    known: HashMap<usize, usize>,
     pages: Vec<Vec<Ref>>,
+}
+
+/// A text or a part of one that is drawn on a page.
+#[derive(Clone, Copy)]
+pub(crate) struct TextTag {
+    /// The same for all parts of a text.
+    pub(crate) text: usize,
+    pub(crate) role: TextRole,
 }
 
 struct TextElement {
     id: Ref,
     role: TextRole,
+    parts: Vec<TextPart>,
+}
+
+struct TextPart {
     page: Ref,
-    /// Number of the text on its page.
+    /// Number of the part on its page.
     marker: i32,
 }
 
 impl Tags {
-    /// Adds the tags of one page and returns the number that the page refers to them by.
-    pub(crate) fn add_page(&mut self, page: Ref, roles: &[TextRole], next: &mut Ref) -> i32 {
-        let ids = roles
+    /// Adds the texts of one page and returns the number that the page refers to them by.
+    pub(crate) fn add_page(&mut self, page: Ref, texts: &[TextTag], next: &mut Ref) -> i32 {
+        let ids = texts
             .iter()
             .zip(0..)
-            .map(|(&role, marker)| {
-                let id = next.bump();
-                self.elements.push(TextElement {
-                    id,
-                    role,
-                    page,
-                    marker,
-                });
-                id
+            .map(|(tag, marker)| {
+                let index = *self.known.entry(tag.text).or_insert(self.elements.len());
+                if index == self.elements.len() {
+                    self.elements.push(TextElement {
+                        id: next.bump(),
+                        role: tag.role,
+                        parts: Vec::new(),
+                    });
+                }
+                let element = &mut self.elements[index];
+                element.parts.push(TextPart { page, marker });
+                element.id
             })
             .collect();
         self.pages.push(ids);
@@ -75,12 +94,15 @@ impl Tags {
         element.finish();
 
         for element in &self.elements {
-            pdf.struct_element(element.id)
-                .kind(struct_role(element.role))
-                .parent(document)
-                .page(element.page)
-                .children()
-                .marked_content_id(element.marker);
+            let mut tag = pdf.struct_element(element.id);
+            tag.kind(struct_role(element.role)).parent(document);
+            let mut parts = tag.children();
+            for part in &element.parts {
+                parts
+                    .marked_content_ref()
+                    .page(part.page)
+                    .marked_content_id(part.marker);
+            }
         }
     }
 }
