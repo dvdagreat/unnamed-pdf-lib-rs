@@ -1,10 +1,11 @@
 #![allow(clippy::unwrap_used)]
 
 use document::{
-    Align, Border, Cell, Color, Column, Container, Corners, Description, Document, Edges, Fit,
-    FlexDirection, Heading, HeadingLevel, ImageSource, Justify, Layer, List, ListItem, ListMarker,
-    PageSize, Paragraph, Picture, Position, Row, Section, Span, Table, TableLines, TextAlign,
-    TextStyle, VerticalAlign, Watermark, cm, inch, mm, percent, pt, px,
+    Align, Bookmarks, Border, Cell, Color, Column, Container, Corners, Description, Divider,
+    Document, Edges, Fit, FlexDirection, Heading, HeadingLevel, ImageSource, Justify, Layer,
+    LinePattern, List, ListItem, ListMarker, PageSize, Paragraph, Picture, Position, Row, Section,
+    Span, Table, TableLines, TextAlign, TextStyle, VerticalAlign, Watermark, cm, inch, mm, percent,
+    pt, px,
 };
 
 const BLUE: Color = Color::rgb(29, 78, 216);
@@ -210,6 +211,28 @@ fn tables_are_kept() {
         .id("table");
     let text = assert_kept(&with(table));
     assert!(text.contains("\"1.5fr\"") && text.contains("\"12.5%\""));
+}
+
+#[test]
+fn dividers_are_kept() {
+    for pattern in [LinePattern::Solid, LinePattern::Dashed, LinePattern::Dotted] {
+        assert_kept(&with(Divider::new().pattern(pattern)));
+    }
+    let divider = Divider::vertical()
+        .thickness(mm(1.0))
+        .color(BLUE)
+        .margin(pt(4.0))
+        .link("#a")
+        .id("a");
+    assert_kept(&with(divider));
+}
+
+#[test]
+fn the_choice_of_bookmarks_is_kept() {
+    let document = with(Heading::new("a"));
+    assert!(!assert_kept(&document).contains("bookmarks"));
+    let text = assert_kept(&document.bookmarks(Bookmarks::None));
+    assert!(text.contains("\"bookmarks\": false"));
 }
 
 #[test]
