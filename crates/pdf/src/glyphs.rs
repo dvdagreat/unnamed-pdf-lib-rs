@@ -186,7 +186,7 @@ impl RunWriter<'_> {
 }
 
 fn clusters<'a>(run: &'a PaintedRun, text: &'a str) -> impl Iterator<Item = Cluster<'a>> {
-    let mut starts: Vec<usize> = run.glyphs.iter().map(|glyph| glyph.cluster).collect();
+    let mut starts: Vec<usize> = run.glyphs.iter().map(Glyph::text_start).collect();
     let is_reversed = starts.first() > starts.last();
     starts.sort_unstable();
     starts.dedup();
@@ -194,7 +194,7 @@ fn clusters<'a>(run: &'a PaintedRun, text: &'a str) -> impl Iterator<Item = Clus
     run.glyphs
         .chunk_by(|left, right| left.cluster == right.cluster)
         .map(move |glyphs| Cluster {
-            text: &text[cluster_range(&starts, glyphs[0].cluster, run.range.end)],
+            text: &text[cluster_range(&starts, glyphs[0].text_start(), run.range.end)],
             glyphs,
             is_reversed,
         })

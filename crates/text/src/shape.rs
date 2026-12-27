@@ -11,13 +11,20 @@ use crate::{FontFace, Fonts, TextError};
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Glyph {
     pub id: u16,
-    /// Byte offset of the text this glyph stands for.
-    pub cluster: usize,
+    /// Byte offset of the text this glyph stands for. See [`Glyph::text_start`].
+    pub cluster: u32,
     pub advance: f32,
     pub x_offset: f32,
     pub y_offset: f32,
     /// Whether the text before `cluster` changes how this glyph looks.
     pub(crate) depends_on_previous: bool,
+}
+
+impl Glyph {
+    /// Byte offset of the text this glyph stands for.
+    pub fn text_start(&self) -> usize {
+        self.cluster as usize
+    }
 }
 
 /// Shapes text and reuses its buffer between calls.
@@ -48,16 +55,15 @@ impl Shaper {
         harfrust::shape(&font, &mut self.buffer, ShapeOptions::new())?;
 
         let scale = item.size / face.metrics().units_per_em;
-        self.buffer
-            .glyph_infos()
-            .iter()
-            .zip(self.buffer.glyph_positions())
-            .map(|(info, position)| {
-                to_glyph(info, position, scale)
-                    .or_else(|| question_mark(info, face, item.size))
-                    .ok_or_else(|| missing_character(text, range.clone(), info))
-            })
-            .collect()
+        let infos = self.buffer.glyph_infos();
+        let mut glyphs = Vec::with_capacity(infos.len());
+        for (info, position) in infos.iter().zip(self.buffer.glyph_positions()) {
+            let glyph = to_glyph(info, position, scale)
+                .or_else(|| question_mark(info, face, item.size))
+                .ok_or_else(|| missing_character(text, range.clone(), info))?;
+            glyphs.push(glyph);
+        }
+        Ok(glyphs)
     }
 
     fn fill_buffer(&mut self, text: &str, range: Range<usize>, item: &Item) {
@@ -94,7 +100,7 @@ fn to_glyph(info: &GlyphInfo, position: &GlyphPosition, scale: f32) -> Option<Gl
     let id = u16::try_from(info.glyph_id).ok().filter(|&id| id != 0)?;
     Some(Glyph {
         id,
-        cluster: info.cluster as usize,
+        cluster: info.cluster,
         advance: position.x_advance as f32 * scale,
         x_offset: position.x_offset as f32 * scale,
         y_offset: position.y_offset as f32 * scale,
@@ -108,7 +114,7 @@ fn question_mark(info: &GlyphInfo, face: &FontFace, size: f32) -> Option<Glyph> 
     let id = u16::try_from(id.to_u32()).ok()?;
     Some(Glyph {
         id,
-        cluster: info.cluster as usize,
+        cluster: info.cluster,
         advance: face.advance(id) * size,
         x_offset: 0.0,
         y_offset: 0.0,

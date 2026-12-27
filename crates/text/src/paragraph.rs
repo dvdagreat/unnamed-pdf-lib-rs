@@ -80,6 +80,10 @@ impl ShapedParagraph {
         })
     }
 
+    pub(crate) fn width_of(&self, cut: Cut) -> f64 {
+        self.widths.between(cut.start, cut.visible_end)
+    }
+
     /// The narrowest width that keeps every word whole.
     pub(crate) fn min_width(&self) -> f64 {
         let mut start = self.range.start;
@@ -185,34 +189,40 @@ fn find_breaks(
 
 /// Running totals of advances, so that the width of any piece of text is a subtraction.
 struct Widths {
-    starts: Vec<usize>,
-    totals: Vec<f64>,
+    /// The start of each cluster and the width of the text before it.
+    clusters: Vec<(u32, f64)>,
+    total: f64,
     end: usize,
 }
 
 impl Widths {
     fn new(items: &[ShapedItem], end: usize) -> Self {
-        let mut clusters: Vec<(usize, f64)> = items
-            .iter()
-            .flat_map(|shaped| &shaped.glyphs)
-            .map(|glyph| (glyph.cluster, f64::from(glyph.advance)))
-            .collect();
+        let count = items.iter().map(|shaped| shaped.glyphs.len()).sum();
+        let mut clusters: Vec<(u32, f64)> = Vec::with_capacity(count);
+        clusters.extend(
+            items
+                .iter()
+                .flat_map(|shaped| &shaped.glyphs)
+                .map(|glyph| (glyph.cluster, f64::from(glyph.advance))),
+        );
         clusters.sort_by_key(|&(start, _)| start);
-
-        let mut starts = Vec::with_capacity(clusters.len());
-        let mut totals = Vec::with_capacity(clusters.len() + 1);
-        let mut total = 0.0;
-        for (start, advance) in clusters {
-            if starts.last() != Some(&start) {
-                starts.push(start);
-                totals.push(total);
+        clusters.dedup_by(|next, first| {
+            let is_same_cluster = next.0 == first.0;
+            if is_same_cluster {
+                first.1 += next.1;
             }
-            total += advance;
+            is_same_cluster
+        });
+
+        let mut total = 0.0;
+        for (_, width) in &mut clusters {
+            let before = total;
+            total += *width;
+            *width = before;
         }
-        totals.push(total);
         Self {
-            starts,
-            totals,
+            clusters,
+            total,
             end,
         }
     }
@@ -222,10 +232,19 @@ impl Widths {
     }
 
     fn before(&self, offset: usize) -> f64 {
-        self.totals[self.starts.partition_point(|&start| start < offset)]
+        let index = self
+            .clusters
+            .partition_point(|&(start, _)| (start as usize) < offset);
+        self.clusters
+            .get(index)
+            .map_or(self.total, |&(_, before)| before)
     }
 
     fn is_cluster_start(&self, offset: usize) -> bool {
-        offset == self.end || self.starts.binary_search(&offset).is_ok()
+        offset == self.end
+            || self
+                .clusters
+                .binary_search_by_key(&offset, |&(start, _)| start as usize)
+                .is_ok()
     }
 }

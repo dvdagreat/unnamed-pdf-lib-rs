@@ -28,6 +28,15 @@ pub struct TextOptions<'a> {
     pub line_height: Option<f32>,
 }
 
+/// The space that text needs.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct TextSize {
+    pub width: f32,
+    pub height: f32,
+    /// Distance from the top down to the baseline of the first line.
+    pub first_baseline: Option<f32>,
+}
+
 /// Text that is shaped once and can then be cut into lines of any width.
 pub struct ShapedText<'a> {
     fonts: &'a Fonts,
@@ -168,16 +177,44 @@ impl<'a> ShapedText<'a> {
             .fold(0.0, f64::max) as f32
     }
 
+    /// Finds out how much space the text needs without building its lines.
+    #[allow(clippy::cast_possible_truncation)]
+    pub fn measure(&self, max_width: f32) -> TextSize {
+        let mut size = TextSize::default();
+        for paragraph in &self.paragraphs {
+            for cut in paragraph.cut_lines(&self.text, f64::from(max_width)) {
+                let extent = self.extent_of(paragraph, cut);
+                size.width = size.width.max(paragraph.width_of(cut) as f32);
+                size.height += extent.above + extent.below;
+                size.first_baseline = size.first_baseline.or(Some(extent.above));
+            }
+        }
+        size
+    }
+
     /// Cuts the text into lines. Words that are wider than a line are split.
     pub fn lines(&self, max_width: f32) -> Result<Vec<Line>, TextError> {
         let mut shaper = Shaper::new(self.options.language);
         let mut lines = Vec::new();
         for paragraph in &self.paragraphs {
-            for cut in paragraph.cut_lines(&self.text, f64::from(max_width)) {
+            let cuts = paragraph.cut_lines(&self.text, f64::from(max_width));
+            lines.reserve_exact(cuts.len());
+            for cut in cuts {
                 lines.push(self.build_line(paragraph, cut, &mut shaper)?);
             }
         }
         Ok(lines)
+    }
+
+    fn extent_of(&self, paragraph: &ShapedParagraph, cut: Cut) -> Extent {
+        paragraph
+            .items
+            .iter()
+            .map(|shaped| &shaped.item)
+            .filter(|item| overlap(&item.range, cut.start, cut.end).is_some())
+            .map(|item| Extent::new(self.fonts, item.font, item.size, self.options.line_height))
+            .reduce(Extent::union)
+            .unwrap_or(paragraph.empty_extent)
     }
 
     fn build_line(
@@ -188,18 +225,12 @@ impl<'a> ShapedText<'a> {
     ) -> Result<Line, TextError> {
         let mut runs = Vec::new();
         let mut levels = Vec::new();
-        let mut extent = None::<Extent>;
-
         for shaped in &paragraph.items {
             let Some(range) = overlap(&shaped.item.range, cut.start, cut.end) else {
                 continue;
             };
             let glyphs = self.glyphs_for(shaped, range.clone(), shaper)?;
             let item = &shaped.item;
-            let item_extent =
-                Extent::new(self.fonts, item.font, item.size, self.options.line_height);
-            extent = Some(extent.map_or(item_extent, |known| known.union(item_extent)));
-
             let (visible, trailing) = split_trailing(range, glyphs, cut.visible_end);
             for (part, level, is_trailing_space) in [
                 (visible, item.level, false),
@@ -211,9 +242,10 @@ impl<'a> ShapedText<'a> {
                 }
             }
         }
+        runs.shrink_to_fit();
 
         let width = position_runs(&mut runs, &levels);
-        let extent = extent.unwrap_or(paragraph.empty_extent);
+        let extent = self.extent_of(paragraph, cut);
         Ok(Line {
             runs,
             width,
@@ -234,17 +266,18 @@ impl<'a> ShapedText<'a> {
         let is_whole = range == source.item.range;
         let cut_changes_shape = source.glyphs.iter().any(|glyph| {
             glyph.depends_on_previous
-                && (glyph.cluster == range.start || glyph.cluster == range.end)
+                && (glyph.text_start() == range.start || glyph.text_start() == range.end)
         });
         if !is_whole && cut_changes_shape {
             return shaper.shape(&self.text, range, &source.item, self.fonts);
         }
-        Ok(source
-            .glyphs
-            .iter()
-            .filter(|glyph| range.contains(&glyph.cluster))
-            .copied()
-            .collect())
+        if is_whole {
+            return Ok(source.glyphs.clone());
+        }
+        let is_in_range = |glyph: &&Glyph| range.contains(&glyph.text_start());
+        let mut glyphs = Vec::with_capacity(source.glyphs.iter().filter(is_in_range).count());
+        glyphs.extend(source.glyphs.iter().filter(is_in_range));
+        Ok(glyphs)
     }
 }
 
@@ -259,7 +292,7 @@ impl Line {
     #[allow(clippy::cast_precision_loss)]
     pub fn justify(&mut self, text: &str, width: f32) {
         let is_space = |glyph: &Glyph| {
-            text[glyph.cluster..]
+            text[glyph.text_start()..]
                 .chars()
                 .next()
                 .is_some_and(is_word_space)
@@ -367,9 +400,11 @@ fn split_trailing(
     if range.start >= visible_end {
         return (None, Some((range, glyphs)));
     }
-    let (visible, trailing) = glyphs
+    let (mut visible, mut trailing): (Vec<Glyph>, Vec<Glyph>) = glyphs
         .into_iter()
-        .partition(|glyph| glyph.cluster < visible_end);
+        .partition(|glyph| glyph.text_start() < visible_end);
+    visible.shrink_to_fit();
+    trailing.shrink_to_fit();
     (
         Some((range.start..visible_end, visible)),
         Some((visible_end..range.end, trailing)),

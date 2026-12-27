@@ -207,7 +207,7 @@ fn right_to_left_words_keep_their_place_inside_a_left_to_right_line() {
     let hebrew = line
         .runs
         .iter()
-        .find(|run| run.glyphs[0].cluster > run.range.start);
+        .find(|run| run.glyphs[0].text_start() > run.range.start);
     assert!(hebrew.is_some(), "no run is reversed");
 }
 
