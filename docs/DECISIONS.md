@@ -193,3 +193,9 @@ These fonts allow one code for each glyph, so D-023 does not apply. If a glyph h
 Limit, 2026-12-27 18:09
 
 Content that is taller than the page runs off the bottom. Page breaks are T-021.
+
+## D-024: Tests read PDFs with lopdf
+
+Decision, 2026-12-27 18:24
+
+lopdf is used only by our tests, to open the finished PDF and check what is inside. It has its own PDF reader and does not build on another PDF library. It is a development dependency, so users of this library never compile it. The library writes PDFs with pdf-writer alone, as set in D-001.
