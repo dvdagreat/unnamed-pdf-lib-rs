@@ -115,6 +115,24 @@
               ]
             }
           ]
+        },
+        {
+          "type": "container",
+          "style": {
+            "width": 20,
+            "height": 30,
+            "radius": { "topLeft": 15, "topRight": 15, "bottomRight": 2, "bottomLeft": 2 },
+            "border": { "width": 6, "color": "#dc2626" }
+          }
+        },
+        {
+          "type": "container",
+          "style": {
+            "width": 20,
+            "height": 30,
+            "radius": { "topLeft": 2, "topRight": 2, "bottomRight": 15, "bottomLeft": 15 },
+            "background": "#dbeafe"
+          }
         }
       ]
     }

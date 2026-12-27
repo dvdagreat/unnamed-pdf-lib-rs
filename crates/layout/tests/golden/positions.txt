@@ -6,6 +6,7 @@ page 1, content 10.00 10.00 200.00 x 100.00
   text 14.00 97.64 width 31.63 size 10 #000000ff "Card 3"
   text 14.00 107.64 width 31.91 size 10 #000000ff "Card 4"
   box 202.00 67.00 5.00 x 5.00 fill #dc2626ff
+  box 100.00 69.00 4.00 x 9.00 fill #f97316ff
   box 90.00 69.00 4.00 x 42.00 visible 90.00 69.00 4.00 x 41.00 fill #2563ebff
   box 130.00 80.00 50.00 x 31.00 visible 130.00 80.00 50.00 x 30.00 fill #dbeafeff
   text 133.00 92.69 width 17.02 size 10 #000000ff "In a"

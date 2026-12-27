@@ -456,6 +456,37 @@
           ]
         }
       ]
+    },
+    {
+      "page": { "size": { "width": 220, "height": 120 }, "margin": 10 },
+      "children": [
+        { "type": "container", "style": { "height": 47, "background": "#fef9c3" } },
+        {
+          "type": "table",
+          "cellPadding": 0,
+          "rows": [
+            [
+              {
+                "children": [
+                  { "type": "paragraph", "text": "Fits", "style": { "lineHeight": 1 } }
+                ]
+              }
+            ],
+            [
+              {
+                "children": [
+                  {
+                    "type": "paragraph",
+                    "text": "Last row 1\nLast row 2\nLast row 3\nLast row 4\nLast row 5\nLast row 6\nLast row 7\nLast row 8\nLast row 9\nLast row 10\nLast row 11\nLast row 12",
+                    "style": { "lineHeight": 1 }
+                  }
+                ]
+              }
+            ]
+          ]
+        },
+        { "type": "paragraph", "text": "After", "style": { "lineHeight": 1 } }
+      ]
     }
   ]
 }

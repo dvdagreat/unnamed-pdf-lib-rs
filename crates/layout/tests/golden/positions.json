@@ -46,6 +46,18 @@
                 "position": "absolute",
                 "top": 4,
                 "bottom": 4,
+                "left": 90,
+                "width": 4,
+                "height": 9,
+                "background": "#f97316"
+              }
+            },
+            {
+              "type": "container",
+              "style": {
+                "position": "absolute",
+                "top": 4,
+                "bottom": 4,
                 "left": 80,
                 "width": 4,
                 "background": "#2563eb"

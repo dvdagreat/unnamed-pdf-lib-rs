@@ -60,8 +60,20 @@ macro_rules! golden_tests {
 }
 
 golden_tests!(
-    breaks, cells, columns, dividers, exact_fit, lists, markers, positions, repeated, sizes,
-    tables, tall_rows
+    breaks,
+    cells,
+    columns,
+    crowded_tables,
+    dividers,
+    exact_fit,
+    lists,
+    markers,
+    positions,
+    repeated,
+    sizes,
+    tables,
+    tall_rows,
+    texts
 );
 
 fn describe(layout: &Layout) -> String {

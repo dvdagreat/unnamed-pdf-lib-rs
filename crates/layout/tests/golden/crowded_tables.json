@@ -1,0 +1,103 @@
+{
+  "version": 1,
+  "title": "Golden",
+  "language": "en",
+  "textStyle": { "fontFamily": "Inter", "fontSize": 10 },
+  "sections": [
+    {
+      "page": { "size": { "width": 220, "height": 260 }, "margin": 10 },
+      "children": [
+        {
+          "type": "table",
+          "cellPadding": 0,
+          "columns": ["auto", "auto", "auto"],
+          "rows": [["A rather long text in the first column", "Unbreakable", "x"]]
+        },
+        {
+          "type": "table",
+          "cellPadding": 0,
+          "columns": ["auto", "auto", "auto"],
+          "rows": [["Some words that wrap", "UnbreakableUnbreakable", "UnbreakableUnbreakable"]]
+        },
+        {
+          "type": "table",
+          "cellPadding": 0,
+          "columns": ["auto", "auto", "auto"],
+          "rows": [
+            [
+              "1",
+              "22",
+              {
+                "children": [
+                  {
+                    "type": "paragraph",
+                    "text": "A long text that wants all of the space it can get here",
+                    "style": { "lineHeight": 1 }
+                  }
+                ]
+              }
+            ]
+          ]
+        },
+        {
+          "type": "table",
+          "cellPadding": 0,
+          "columns": [150, 100, "1fr"],
+          "rows": [["a", "b", "c"]]
+        },
+        {
+          "type": "table",
+          "cellPadding": 0,
+          "columns": ["3fr", "1fr", "20%"],
+          "rows": [["a", "b", "c"]]
+        },
+        {
+          "type": "table",
+          "cellPadding": 0,
+          "columns": ["1fr", "4fr", "1fr"],
+          "rows": [["Unbreakable", "b", "c b a"]]
+        },
+        {
+          "type": "table",
+          "cellPadding": 0,
+          "columns": ["auto", "auto", "auto"],
+          "rows": [
+            [
+              {
+                "children": [
+                  { "type": "paragraph", "text": "A cell over two columns", "style": { "lineHeight": 1 } }
+                ],
+                "columnSpan": 2
+              },
+              "c"
+            ],
+            ["a", "bb", "c"]
+          ]
+        },
+        {
+          "type": "table",
+          "cellPadding": 0,
+          "columns": ["auto", "auto"],
+          "style": { "width": 70 },
+          "rows": [["Unbreakable", "Unbreakable"]]
+        },
+        {
+          "type": "table",
+          "cellPadding": 0,
+          "columns": [40, 40],
+          "rows": [
+            [
+              {
+                "children": [
+                  { "type": "paragraph", "text": "Too wide", "style": { "width": 80, "lineHeight": 1 } }
+                ],
+                "id": "cell"
+              },
+              "b"
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}

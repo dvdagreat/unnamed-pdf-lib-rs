@@ -1,0 +1,92 @@
+{
+  "version": 1,
+  "title": "Golden",
+  "language": "en",
+  "textStyle": { "fontFamily": "Inter", "fontSize": 10 },
+  "sections": [
+    {
+      "page": { "size": { "width": 220, "height": 260 }, "margin": 10 },
+      "children": [
+        { "type": "paragraph", "text": "Left", "style": { "lineHeight": 1 } },
+        {
+          "type": "paragraph",
+          "text": "Center",
+          "style": { "textAlign": "center", "lineHeight": 1 }
+        },
+        {
+          "type": "paragraph",
+          "text": "Right",
+          "style": { "textAlign": "right", "lineHeight": 1 }
+        },
+        { "type": "paragraph", "text": "End", "style": { "textAlign": "end", "lineHeight": 1 } },
+        {
+          "type": "paragraph",
+          "text": "Justified text fills each line but not the last one of it",
+          "style": { "textAlign": "justify", "width": 90, "lineHeight": 1 }
+        },
+        {
+          "type": "paragraph",
+          "text": [
+            { "text": "Under" },
+            { "text": " and " },
+            { "text": "through", "style": { "strikethrough": true, "fontSize": 14 } },
+            { "text": " with a break in it", "style": { "underline": true } }
+          ],
+          "style": { "underline": true, "width": 90, "lineHeight": 1 }
+        },
+        {
+          "type": "paragraph",
+          "text": [
+            { "text": "See " },
+            { "text": "a link over two ", "link": "https://example.com" },
+            { "text": "lines", "link": "https://example.com", "style": { "bold": true } },
+            { "text": " or " },
+            { "text": "another", "link": "https://example.com/b" }
+          ],
+          "style": { "width": 90, "lineHeight": 1 }
+        },
+        { "type": "paragraph", "text": "שלום עולם", "style": { "width": 90, "lineHeight": 1 } },
+        {
+          "type": "paragraph",
+          "text": "עברית 123 abc",
+          "style": { "textAlign": "left", "lineHeight": 1 }
+        },
+        {
+          "type": "paragraph",
+          "text": "Whole link",
+          "link": "https://example.com/c",
+          "id": "whole",
+          "style": { "padding": 3, "background": "#dcfce7", "lineHeight": 1 }
+        },
+        {
+          "type": "heading",
+          "level": 6,
+          "text": "Small heading",
+          "style": { "lineHeight": 1, "fontSize": 10 }
+        },
+        {
+          "type": "heading",
+          "level": 1,
+          "text": "",
+          "style": { "lineHeight": 1, "fontSize": 10 }
+        },
+        {
+          "type": "container",
+          "style": { "direction": "row", "align": "baseline", "gap": 3 },
+          "children": [
+            {
+              "type": "paragraph",
+              "text": "Low",
+              "style": {
+                "padding": { "top": 5 },
+                "border": { "width": 1, "color": "#dc2626" },
+                "lineHeight": 1
+              }
+            },
+            { "type": "paragraph", "text": "Base", "style": { "fontSize": 16, "lineHeight": 1 } }
+          ]
+        }
+      ]
+    }
+  ]
+}

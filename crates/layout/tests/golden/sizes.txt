@@ -18,3 +18,5 @@ page 1, content 10.00 10.00 200.00 x 200.00
   text 30.72 111.24 width 37.23 size 16 #000000ff "Base"
   text 70.95 111.24 width 19.83 size 10 #000000ff "Two"
   text 70.95 121.24 width 22.88 size 10 #000000ff "rows"
+  box 10.00 122.61 20.00 x 30.00 radius 10.00 1.33 border 6.00 #dc2626ff
+  box 10.00 152.61 20.00 x 30.00 radius 1.33 10.00 fill #dbeafeff
