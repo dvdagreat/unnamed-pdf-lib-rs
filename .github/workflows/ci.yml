@@ -37,3 +37,21 @@ jobs:
       - run: rustup toolchain install stable --profile minimal --target wasm32-unknown-unknown && rustup default stable
       - uses: Swatinem/rust-cache@v2
       - run: cargo check --workspace --locked --target wasm32-unknown-unknown
+
+  standards:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: rustup toolchain install stable --profile minimal && rustup default stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Write the example PDFs
+        run: |
+          for example in crates/facade/examples/*.rs; do
+            cargo run --locked --example "$(basename "$example" .rs)"
+          done
+      - name: Check PDF/A-2a and PDF/UA-1 with veraPDF
+        working-directory: target/examples-output
+        run: |
+          for standard in 2a ua1; do
+            docker run --rm -v "$PWD:/data" verapdf/cli --format text --flavour "$standard" *.pdf
+          done

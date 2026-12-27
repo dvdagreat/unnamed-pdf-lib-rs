@@ -8,7 +8,7 @@ Times are IST. Unit and integration tests are part of each feature and not liste
 | --- | --- | --- | --- | --- | --- |
 | T-001 | Design documents and licenses | Done | 2026-12-27 17:06 | 2026-12-27 17:06 | 2026-12-27 17:06 |
 | T-002 | Workspace, formatting and lint rules | Done | 2026-12-27 17:06 | 2026-12-27 17:27 | 2026-12-27 17:27 |
-| T-003 | GitHub Actions: build, test, lint | Waiting, see H-003 | 2026-12-27 17:06 | 2026-12-27 17:37 |  |
+| T-003 | GitHub Actions: build, test, lint | Done | 2026-12-27 17:06 | 2026-12-27 17:50 | 2026-12-27 17:50 |
 
 ## First PDF
 
@@ -83,7 +83,7 @@ Times are IST. Unit and integration tests are part of each feature and not liste
 | T-039 | Mutation tests | To do | 2026-12-27 17:06 |  |  |
 | T-040 | Benchmarks for speed and memory | To do | 2026-12-27 17:06 |  |  |
 | T-041 | Stress and load tests | To do | 2026-12-27 17:06 |  |  |
-| T-042 | WebAssembly build check | Waiting, see H-003 | 2026-12-27 17:06 | 2026-12-27 17:37 |  |
+| T-042 | WebAssembly build check | Done | 2026-12-27 17:06 | 2026-12-27 17:50 | 2026-12-27 17:50 |
 | T-053 | Compress page content | To do | 2026-12-27 17:36 |  |  |
 
 ## Release

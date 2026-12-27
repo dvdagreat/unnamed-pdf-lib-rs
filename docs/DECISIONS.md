@@ -124,6 +124,8 @@ Hurdle, 2026-12-27 17:34
 
 GitHub reports that the account is locked because of a billing issue. The workflow is in place and starts when this is resolved.
 
+Resolved, 2026-12-27 17:50. All jobs pass.
+
 ## H-004: veraPDF runs locally after all
 
 Change, 2026-12-27 17:34
