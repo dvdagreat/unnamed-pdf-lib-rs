@@ -128,7 +128,13 @@ fn stretch_to(blocks: &mut [Block<'_>], order: &[usize], old_bottom: f32, new_bo
     for &index in order {
         let block = &mut blocks[index];
         let reached_bottom = (block.old_bottom - old_bottom).abs() <= TOLERANCE;
-        if reached_bottom && movement > 0.0 && matches!(block.content, BlockContent::Children(_)) {
+        if reached_bottom
+            && movement > 0.0
+            && matches!(
+                block.content,
+                BlockContent::Children(_) | BlockContent::Divider(_)
+            )
+        {
             block.height = new_bottom - block.y;
         }
     }
@@ -159,6 +165,7 @@ fn place(block: &mut Block<'_>, y: f32, pages: Pages) {
             picture.area.y += shift;
             0.0
         }
+        BlockContent::Divider(_) => 0.0,
     };
     block.y += shift;
     block.height += growth.max(0.0);
@@ -177,6 +184,7 @@ pub(crate) fn translate_content(content: &mut BlockContent<'_>, shift: f32) {
         BlockContent::Text(text) => translate_lines(text, shift),
         BlockContent::Table(table) => translate_rows(table, 0..table.rows.len(), shift),
         BlockContent::Picture(picture) => picture.area.y += shift,
+        BlockContent::Divider(_) => {}
     }
 }
 
@@ -341,7 +349,7 @@ fn smallest_start(block: &Block<'_>) -> f32 {
         BlockContent::Text(text) => text.tops[0] - block.y + first_lines_height(text),
         BlockContent::Children(children) => smallest_start_of_children(block, children),
         BlockContent::Table(table) => smallest_start_of_rows(block, table),
-        BlockContent::Picture(_) => block.height,
+        BlockContent::Picture(_) | BlockContent::Divider(_) => block.height,
     }
 }
 

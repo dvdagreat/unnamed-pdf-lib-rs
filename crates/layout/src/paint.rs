@@ -1,7 +1,7 @@
 use std::ops::Range;
 use std::sync::Arc;
 
-use document::{Color, Corners, Link};
+use document::{Color, Corners, HeadingLevel, Link};
 use images::Image;
 use text::{FontId, Glyph};
 
@@ -13,8 +13,10 @@ pub enum PaintItem {
     Box(PaintedBox),
     Text(PaintedText),
     Image(PaintedImage),
+    Dashes(PaintedDashes),
     Rotated(RotatedItems),
     Link(PaintedLink),
+    Bookmark(PaintedBookmark),
     /// The top left corner of a component that links lead to.
     LinkTarget {
         id: String,
@@ -46,6 +48,27 @@ pub struct PaintedText {
     pub decorations: Vec<PaintedLine>,
     /// One for each line that a link is on.
     pub links: Vec<PaintedLink>,
+}
+
+/// A heading for the outline of the document.
+#[derive(Clone, Debug, PartialEq)]
+pub struct PaintedBookmark {
+    pub level: HeadingLevel,
+    pub title: String,
+    /// Where the heading starts.
+    pub y: f32,
+}
+
+/// A dashed or dotted line.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct PaintedDashes {
+    pub rect: Rect,
+    pub is_vertical: bool,
+    /// The length of a dash or the size of a dot.
+    pub dash: f32,
+    pub gap: f32,
+    pub is_round: bool,
+    pub color: Color,
 }
 
 /// An area that can be clicked.

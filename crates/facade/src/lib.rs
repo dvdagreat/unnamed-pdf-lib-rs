@@ -27,12 +27,13 @@ pub mod bundled;
 use pdf::Accessibility;
 
 pub use document::{
-    AccessibilityWarning, Align, Border, BoxStyle, BreakStyle, Cell, Color, Column, ColumnWidth,
-    Component, Container, Corners, Description, Dimension, Document, Edges, Fit, FlexDirection,
-    FlexItemStyle, FlexStyle, Heading, HeadingLevel, ImageSource, Justify, Layer, Length, Link,
-    List, ListItem, ListMarker, Metadata, PageSize, PageStyle, Paragraph, ParseColorError, Picture,
-    Position, Row, Section, Span, SpanContent, Table, TableLines, TextAlign, TextBlock, TextStyle,
-    VerticalAlign, Watermark, cm, inch, mm, percent, pt, px,
+    AccessibilityWarning, Align, Bookmarks, Border, BoxStyle, BreakStyle, Cell, Color, Column,
+    ColumnWidth, Component, Container, Corners, Description, Dimension, Divider, Document, Edges,
+    Fit, FlexDirection, FlexItemStyle, FlexStyle, Heading, HeadingLevel, ImageSource, Justify,
+    Layer, Length, LinePattern, Link, List, ListItem, ListMarker, Metadata, PageSize, PageStyle,
+    Paragraph, ParseColorError, Picture, Position, Row, Section, Span, SpanContent, Table,
+    TableLines, TextAlign, TextBlock, TextStyle, VerticalAlign, Watermark, cm, inch, mm, percent,
+    pt, px,
 };
 pub use images::{Image, ImageError};
 #[cfg(feature = "json")]

@@ -2,7 +2,7 @@
 
 use std::collections::VecDeque;
 
-use document::{BoxStyle, Color, Component, Position};
+use document::{BoxStyle, Color, Component, Divider, Position};
 use taffy::{AvailableSpace, Display, Style, TaffyTree};
 use text::Line;
 
@@ -42,6 +42,7 @@ pub(crate) enum BlockContent<'a> {
     Text(Box<TextLines>),
     Table(Box<TableRows<'a>>),
     Picture(PlacedPicture<'a>),
+    Divider(&'a Divider),
 }
 
 #[derive(Clone)]
@@ -135,6 +136,7 @@ impl<'a> BlockContent<'a> {
                 .last()
                 .map_or(f32::NEG_INFINITY, TableRow::bottom),
             Self::Picture(picture) => picture.area.bottom(),
+            Self::Divider(_) => f32::NEG_INFINITY,
         }
     }
 
@@ -147,6 +149,7 @@ impl<'a> BlockContent<'a> {
             }
             Self::Table(table) => table.x + table.width,
             Self::Picture(picture) => picture.area.x + picture.area.width,
+            Self::Divider(_) => f32::NEG_INFINITY,
         }
     }
 
@@ -154,7 +157,7 @@ impl<'a> BlockContent<'a> {
     pub(crate) fn groups_mut(&mut self) -> Vec<&mut [Block<'a>]> {
         match self {
             Self::Children(children) => vec![children],
-            Self::Text(_) | Self::Picture(_) => Vec::new(),
+            Self::Text(_) | Self::Picture(_) | Self::Divider(_) => Vec::new(),
             Self::Table(table) => table
                 .rows
                 .iter_mut()
@@ -166,7 +169,7 @@ impl<'a> BlockContent<'a> {
     pub(crate) fn groups(&self) -> Vec<&[Block<'a>]> {
         match self {
             Self::Children(children) => vec![children],
-            Self::Text(_) | Self::Picture(_) => Vec::new(),
+            Self::Text(_) | Self::Picture(_) | Self::Divider(_) => Vec::new(),
             Self::Table(table) => table.rows.iter().map(|row| row.cells.as_slice()).collect(),
         }
     }

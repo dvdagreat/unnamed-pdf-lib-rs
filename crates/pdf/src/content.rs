@@ -3,20 +3,23 @@ use std::collections::BTreeSet;
 use document::{Color, Edges, pt};
 use images::ImageData;
 use layout::{
-    Page, PaintItem, PaintedBorder, PaintedBox, PaintedImage, PaintedLink, PaintedRun, PaintedText,
-    Radii, Rect, RotatedItems, TagId,
+    Page, PaintItem, PaintedBookmark, PaintedBorder, PaintedBox, PaintedDashes, PaintedImage,
+    PaintedLink, PaintedRun, PaintedText, Radii, Rect, RotatedItems, TagId,
 };
-use pdf_writer::types::ArtifactType;
+use pdf_writer::types::{ArtifactType, LineCapStyle};
 use pdf_writer::{Content, Name, Ref, Str};
 
 use crate::file::SharedObjects;
 use crate::font::UNITS_PER_SIZE;
 use crate::glyphs::{placed_glyphs, show_run};
+use crate::gradients::rgb_of;
 use crate::marks::{self, PlacedMark};
 use crate::path::add_rect;
 use crate::pictures::{self, placement};
 use crate::tags::DrawnTag;
 use crate::{WriteError, opacity};
+
+const SHORTEST_DASH: f32 = 0.1;
 
 /// Decoration is marked as an artifact so that screen readers skip it.
 const ARTIFACT: Name = Name(b"Artifact");
@@ -34,6 +37,8 @@ pub(crate) struct PageContent {
     pub(crate) links: Vec<(pdf_writer::Rect, PaintedLink)>,
     /// The ids of components that links lead to, with their places.
     pub(crate) link_targets: Vec<(String, f32, f32)>,
+    /// With their distance from the bottom of the page.
+    pub(crate) bookmarks: Vec<(PaintedBookmark, f32)>,
 }
 
 pub(crate) fn draw_page(
@@ -53,6 +58,7 @@ pub(crate) fn draw_page(
         tags: Vec::new(),
         links: Vec::new(),
         link_targets: Vec::new(),
+        bookmarks: Vec::new(),
     };
     if let Some(color) = page.background {
         painter.draw_background(Rect::covering(page.size), color);
@@ -70,6 +76,7 @@ pub(crate) fn draw_page(
         tags: painter.tags,
         links: painter.links,
         link_targets: painter.link_targets,
+        bookmarks: painter.bookmarks,
     })
 }
 
@@ -106,6 +113,7 @@ struct Painter {
     tags: Vec<DrawnTag>,
     links: Vec<(pdf_writer::Rect, PaintedLink)>,
     link_targets: Vec<(String, f32, f32)>,
+    bookmarks: Vec<(PaintedBookmark, f32)>,
 }
 
 /// What the viewer goes back to after a temporary change.
@@ -124,8 +132,13 @@ impl Painter {
             PaintItem::Box(painted) => self.draw_box(painted),
             PaintItem::Text(painted) => self.draw_text(painted, shared)?,
             PaintItem::Image(painted) => self.draw_image(painted, shared),
+            PaintItem::Dashes(painted) => self.draw_dashes(painted),
             PaintItem::Rotated(rotated) => self.draw_rotated(rotated, shared)?,
             PaintItem::Link(link) => self.add_link(link),
+            PaintItem::Bookmark(bookmark) => {
+                let y = self.page_height - bookmark.y;
+                self.bookmarks.push((bookmark.clone(), y));
+            }
             PaintItem::LinkTarget { id, x, y } => {
                 self.link_targets
                     .push((id.clone(), *x, self.page_height - y));
@@ -205,6 +218,46 @@ impl Painter {
         if let Some(state) = state {
             self.restore_state(&state);
         }
+        self.content.end_marked_content();
+    }
+
+    fn draw_dashes(&mut self, painted: &PaintedDashes) {
+        let PaintedDashes {
+            rect, dash, gap, ..
+        } = *painted;
+        let place = self.to_pdf(rect);
+        let thickness = if painted.is_vertical {
+            rect.width
+        } else {
+            rect.height
+        };
+        // A dot is a very short dash whose round ends stick out. PDFium changes
+        // the distance between dashes that have no length at all.
+        let (inset, on, off) = if painted.is_round {
+            (thickness / 2.0, SHORTEST_DASH, dash + gap - SHORTEST_DASH)
+        } else {
+            (0.0, dash, gap)
+        };
+        let ([x1, y1], [x2, y2]) = if painted.is_vertical {
+            let x = f32::midpoint(place.x1, place.x2);
+            ([x, place.y2 - inset], [x, place.y1])
+        } else {
+            let y = f32::midpoint(place.y1, place.y2);
+            ([place.x1 + inset, y], [place.x2, y])
+        };
+
+        self.content.begin_marked_content(ARTIFACT);
+        let state = self.save_state();
+        self.set_alpha(painted.color.alpha);
+        let [red, green, blue] = rgb_of(painted.color);
+        self.content.set_stroke_rgb(red, green, blue);
+        self.content.set_line_width(thickness);
+        if painted.is_round {
+            self.content.set_line_cap(LineCapStyle::RoundCap);
+        }
+        self.content.set_dash_pattern([on, off], 0.0);
+        self.content.move_to(x1, y1).line_to(x2, y2).stroke();
+        self.restore_state(&state);
         self.content.end_marked_content();
     }
 
@@ -386,8 +439,7 @@ impl Painter {
         if self.fill == Some(color) {
             return;
         }
-        let [red, green, blue] =
-            [color.red, color.green, color.blue].map(|channel| f32::from(channel) / 255.0);
+        let [red, green, blue] = rgb_of(color);
         self.content.set_fill_rgb(red, green, blue);
         self.fill = Some(color);
     }

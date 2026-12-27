@@ -8,6 +8,7 @@ use taffy::{
 use text::TextSize;
 
 use crate::LayoutError;
+use crate::divider::set_thickness;
 use crate::picture::keep_proportions;
 use crate::prepare::Leaf;
 use crate::style::{box_style, container_style};
@@ -32,6 +33,10 @@ pub(crate) fn add_nodes<'a>(
                 return add_list(tree, list, leaves);
             }
             let mut style = box_style(component.box_style())?;
+            if let Component::Divider(divider) = component {
+                set_thickness(&mut style, divider)?;
+                return Ok(tree.new_leaf(style)?);
+            }
             let leaf = leaves.next();
             if let Some(Leaf::Picture(picture)) = &leaf {
                 keep_proportions(&mut style, picture);

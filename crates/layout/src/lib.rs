@@ -2,6 +2,7 @@
 
 mod canvas;
 mod collect;
+mod divider;
 mod error;
 mod fragment;
 mod geometry;
@@ -36,8 +37,8 @@ pub use error::LayoutError;
 pub use geometry::{Rect, Size};
 pub use page::Page;
 pub use paint::{
-    PaintItem, PaintedBorder, PaintedBox, PaintedImage, PaintedLine, PaintedLink, PaintedRun,
-    PaintedText, Radii, RotatedItems,
+    PaintItem, PaintedBookmark, PaintedBorder, PaintedBox, PaintedDashes, PaintedImage,
+    PaintedLine, PaintedLink, PaintedRun, PaintedText, Radii, RotatedItems,
 };
 pub use problem::{ContentProblem, ProblemKind};
 pub use tags::{CellNames, ListNumbering, Tag, TagId, TagKind, Tags};
@@ -67,6 +68,7 @@ pub fn layout(document: &Document, fonts: &Fonts) -> Result<Layout, LayoutError>
         repeated: None,
         links: &links,
         images: &document.images,
+        bookmarks: document.bookmarks,
     };
     let mut tags = Tags::default();
     let mut findings = Findings {

@@ -1,7 +1,8 @@
 //! Turns placed blocks into drawing instructions for each page.
 
-use document::{Border, BoxStyle, Color, TableLines};
+use document::{Border, BoxStyle, Color, Divider, LinePattern, TableLines};
 
+use crate::divider;
 use crate::fragment::{Pages, translate};
 use crate::link::LinkTargets;
 use crate::list::Marker;
@@ -68,6 +69,7 @@ impl<'l> Canvas<'l> {
                 BlockContent::Text(text) => self.paint_text(*text)?,
                 BlockContent::Table(table) => self.paint_table(*table)?,
                 BlockContent::Picture(picture) => self.paint_picture(&picture)?,
+                BlockContent::Divider(divider) => self.paint_divider(divider, rect)?,
             }
         }
         Ok(())
@@ -296,7 +298,32 @@ impl<'l> Canvas<'l> {
         }
     }
 
+    fn paint_divider(&mut self, divider: &Divider, rect: Rect) -> Result<(), LayoutError> {
+        let line = divider::line_in(divider, rect);
+        let Some(color) = divider.color.if_visible() else {
+            return Ok(());
+        };
+        if line.width <= 0.0 || line.height <= 0.0 {
+            return Ok(());
+        }
+        if divider.pattern == LinePattern::Solid {
+            return self.paint_box(&filled(line, color));
+        }
+        for (page, part) in self.parts_of(line) {
+            if let Some(dashes) = divider::dashes(divider, part) {
+                self.add(page, PaintItem::Dashes(dashes))?;
+            }
+        }
+        Ok(())
+    }
+
     fn paint_text(&mut self, text: TextLines) -> Result<(), LayoutError> {
+        if let Some(&top) = text.tops.first() {
+            let page = self.pages.index_at(top);
+            if let Some(bookmark) = text.looks.bookmark_at(self.local_y(top, page)) {
+                self.add(page, PaintItem::Bookmark(bookmark))?;
+            }
+        }
         let mut lines = text.lines.into_iter().zip(text.tops).peekable();
         while let Some(&(_, top)) = lines.peek() {
             let page = self.pages.index_at(top);
@@ -346,7 +373,7 @@ fn remove_tags(blocks: &mut [Block<'_>]) {
         match &mut block.content {
             BlockContent::Text(text) => text.looks.remove_tags(),
             BlockContent::Picture(picture) => picture.prepared.tag = None,
-            BlockContent::Children(_) | BlockContent::Table(_) => {}
+            BlockContent::Children(_) | BlockContent::Divider(_) | BlockContent::Table(_) => {}
         }
         for group in block.content.groups_mut() {
             remove_tags(group);

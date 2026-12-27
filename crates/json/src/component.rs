@@ -8,8 +8,8 @@ use serde::{Deserialize, Deserializer, Serialize};
 use crate::WriteError;
 use crate::choice::{ListOr, LongForm, ShortOr};
 use crate::style::{
-    BlockOwner, ContainerOwner, ImageOwner, StyleOf, TextAlign, TextLook, TextOwner, changed,
-    mirror,
+    BlockOwner, ContainerOwner, DividerOwner, ImageOwner, StyleOf, TextAlign, TextLook, TextOwner,
+    changed, mirror,
 };
 use crate::tagged::{Tagged, TaggedVisitor};
 use crate::value::{ColumnWidth, Distance, Link, Paint, Sides};
@@ -20,6 +20,7 @@ use crate::value::{ColumnWidth, Distance, Link, Paint, Sides};
 #[serde(tag = "type", rename_all = "camelCase")]
 pub(crate) enum Component {
     Container(Container),
+    Divider(Divider),
     Heading(Heading),
     Paragraph(Paragraph),
     Image(Image),
@@ -37,6 +38,7 @@ impl<'de> Tagged<'de> for Component {
     fn read<D: Deserializer<'de>>(kind: &str, fields: D) -> Result<Self, D::Error> {
         const KINDS: &[&str] = &[
             "container",
+            "divider",
             "heading",
             "paragraph",
             "image",
@@ -46,6 +48,7 @@ impl<'de> Tagged<'de> for Component {
 
         Ok(match kind {
             "container" => Self::Container(Container::deserialize(fields)?),
+            "divider" => Self::Divider(Divider::deserialize(fields)?),
             "heading" => Self::Heading(Heading::deserialize(fields)?),
             "paragraph" => Self::Paragraph(Paragraph::deserialize(fields)?),
             "image" => Self::Image(Image::deserialize(fields)?),
@@ -214,6 +217,31 @@ pub(crate) struct Image {
     style: StyleOf<ImageOwner>,
 }
 
+/// A line that separates content.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
+#[serde(default, deny_unknown_fields)]
+pub(crate) struct Divider {
+    /// From top to bottom, for use in a row.
+    #[serde(skip_serializing_if = "is_false")]
+    vertical: bool,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    thickness: Option<Distance>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pattern: Option<LinePattern>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    id: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    link: Option<Link>,
+    #[serde(skip_serializing_if = "StyleOf::is_empty")]
+    style: StyleOf<DividerOwner>,
+}
+
+mirror!(LinePattern {
+    Solid,
+    Dashed,
+    Dotted
+});
 mirror!(Fit {
     Contain,
     Cover,
@@ -456,6 +484,19 @@ impl From<Component> for model::Component {
                 } = container;
                 filled_container(id, link, &style, children).into()
             }
+            Component::Divider(divider) => {
+                let usual = model::Divider::default();
+                let mut model = model::Divider {
+                    is_vertical: divider.vertical,
+                    thickness: divider.thickness.map_or(usual.thickness, |value| value.0),
+                    pattern: divider.pattern.map(Into::into).unwrap_or_default(),
+                    color: divider.style.color().unwrap_or(usual.color),
+                    style: usual.style,
+                };
+                divider.style.apply_to(&mut model.style);
+                set_identity(&mut model.style, divider.id, divider.link);
+                model.into()
+            }
             Component::Heading(heading) => {
                 let mut model = model::Heading::default().level(heading.level.into());
                 fill_text(&mut model.content, heading.text, &heading.style);
@@ -694,6 +735,17 @@ impl TryFrom<&model::Component> for Component {
                 style: StyleOf::from_container(container),
                 children: from_model(&container.children)?,
             }),
+            model::Component::Divider(divider) => {
+                let usual = model::Divider::default();
+                Self::Divider(Divider {
+                    vertical: divider.is_vertical,
+                    thickness: changed(divider.thickness, usual.thickness).map(Distance),
+                    pattern: changed(divider.pattern, usual.pattern).map(Into::into),
+                    id: divider.style.id.clone(),
+                    link: link_of(&divider.style),
+                    style: StyleOf::from_divider(divider),
+                })
+            }
             model::Component::Heading(heading) => {
                 let usual = model::Heading::default().content.box_style;
                 Self::Heading(Heading {

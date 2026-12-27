@@ -19,7 +19,8 @@ impl OpacityStates {
         for (&alpha, &id) in &self.ids {
             pdf.object()
                 .ext_graphics(id)
-                .non_stroking_alpha(f32::from(alpha) / 255.0);
+                .non_stroking_alpha(f32::from(alpha) / 255.0)
+                .stroking_alpha(f32::from(alpha) / 255.0);
         }
     }
 }

@@ -12,8 +12,18 @@ pub struct Document {
     pub text_style: TextStyle,
     pub watermark: Option<Watermark>,
     pub sections: Vec<Section>,
+    pub bookmarks: Bookmarks,
     /// Images that pictures refer to by name.
     pub images: BTreeMap<String, Image>,
+}
+
+/// The outline that viewers show beside the pages.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum Bookmarks {
+    /// Each heading is an entry, except in headers and footers.
+    #[default]
+    FromHeadings,
+    None,
 }
 
 impl Document {
@@ -62,6 +72,12 @@ impl Document {
     /// Gives an image a name that pictures can refer to. It replaces an image with the same name.
     pub fn image(mut self, name: impl Into<String>, image: Image) -> Self {
         self.images.insert(name.into(), image);
+        self
+    }
+
+    /// Decides whether viewers show the headings as an outline beside the pages.
+    pub const fn bookmarks(mut self, bookmarks: Bookmarks) -> Self {
+        self.bookmarks = bookmarks;
         self
     }
 

@@ -75,6 +75,7 @@ impl<'a> Preparer<'a, '_, '_> {
                     self.prepare_container(container, around, leaves)?;
                     continue;
                 }
+                Component::Divider(_) => continue,
                 Component::Heading(heading) => {
                     let tag = self.add_tag(TagKind::Heading(heading.level), around.tag);
                     let text = PreparedText::heading(

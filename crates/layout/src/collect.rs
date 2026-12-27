@@ -55,6 +55,11 @@ impl<'a> Collector<'a, '_, '_> {
                     Component::Container(container) => {
                         self.collect_container(container, node, around)
                     }
+                    Component::Divider(divider) => {
+                        self.collect_block(&divider.style, node, around, |_, _, _| {
+                            Ok(BlockContent::Divider(divider))
+                        })
+                    }
                     Component::List(list) => self.collect_list(list, node, around),
                     _ => {
                         self.collect_block(component.box_style(), node, around, Self::collect_leaf)

@@ -30,7 +30,19 @@ pub(crate) struct Document {
     text_style: TextLook,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     watermark: Option<Watermark>,
+    /// Shows the headings as an outline beside the pages.
+    #[serde(default = "yes", skip_serializing_if = "is_true")]
+    bookmarks: bool,
     sections: Vec<Section>,
+}
+
+const fn yes() -> bool {
+    true
+}
+
+#[allow(clippy::trivially_copy_pass_by_ref)]
+const fn is_true(value: &bool) -> bool {
+    *value
 }
 
 /// Components in the background of every page.
@@ -112,6 +124,11 @@ impl From<Document> for model::Document {
                 degrees: watermark.rotate.0,
             }),
             sections: document.sections.into_iter().map(Into::into).collect(),
+            bookmarks: if document.bookmarks {
+                model::Bookmarks::FromHeadings
+            } else {
+                model::Bookmarks::None
+            },
             ..Self::default()
         }
     }
@@ -164,6 +181,7 @@ impl TryFrom<&model::Document> for Document {
             keywords: metadata.keywords.clone(),
             text_style: (&document.text_style).into(),
             watermark: document.watermark.as_ref().map(watermark).transpose()?,
+            bookmarks: document.bookmarks == model::Bookmarks::FromHeadings,
             sections: document
                 .sections
                 .iter()

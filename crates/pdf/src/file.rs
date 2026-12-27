@@ -5,6 +5,7 @@ use pdf_writer::writers::{Catalog, DocumentInfo, Resources};
 use pdf_writer::{Filter, Finish, Name, Rect, Ref, TextStr};
 use text::Fonts;
 
+use crate::bookmarks::Bookmarks;
 use crate::color_font::UsedColorFonts;
 use crate::content::{PageContent, draw_page, with_font_name};
 use crate::drawings::GraphicsStates;
@@ -50,6 +51,7 @@ pub fn write(
         images: UsedImages::default(),
         tags: TagWriter::new(tags),
         links: Links::default(),
+        bookmarks: Bookmarks::default(),
     };
     let page_ids = pages
         .into_iter()
@@ -64,6 +66,7 @@ pub fn write(
     shared.fonts.write(&mut pdf, &mut shared.next)?;
     shared.marks.write(&mut pdf, fonts)?;
     shared.links.write(&mut pdf);
+    let outline = shared.bookmarks.write(&mut pdf, &mut shared.next);
     let mut states = GraphicsStates::default();
     shared
         .color_fonts
@@ -80,7 +83,7 @@ pub fn write(
         .icc_profile(COLOR_PROFILE, &compress(&srgb::profile()))
         .n(3)
         .filter(Filter::FlateDecode);
-    write_catalog(&mut pdf, metadata);
+    write_catalog(&mut pdf, metadata, outline);
 
     Ok(pdf.finish(CATALOG, INFO, shared.next))
 }
@@ -95,6 +98,7 @@ pub(crate) struct SharedObjects<'a> {
     pub(crate) images: UsedImages,
     pub(crate) tags: TagWriter<'a>,
     pub(crate) links: Links,
+    pub(crate) bookmarks: Bookmarks,
 }
 
 fn write_page(
@@ -133,10 +137,13 @@ fn write_page(
     Ok(page_id)
 }
 
-/// Registers the clickable areas of a page and returns their numbers.
+/// Registers the links and bookmarks of a page. Returns the numbers of its clickable areas.
 fn add_links(page: Ref, content: &mut PageContent, shared: &mut SharedObjects<'_>) -> Vec<Ref> {
     for (id, x, y) in content.link_targets.drain(..) {
         shared.links.add_destination(&id, page, x, y);
+    }
+    for (bookmark, y) in content.bookmarks.drain(..) {
+        shared.bookmarks.add(bookmark, page, y);
     }
     let mut ids = Vec::with_capacity(content.links.len());
     for (rect, link) in content.links.drain(..) {
@@ -207,11 +214,14 @@ fn write_info(pdf: &mut ObjectWriter, metadata: &Metadata) {
     info.producer(TextStr(PRODUCER));
 }
 
-fn write_catalog(pdf: &mut ObjectWriter, metadata: &Metadata) {
+fn write_catalog(pdf: &mut ObjectWriter, metadata: &Metadata, outline: Option<Ref>) {
     let mut catalog = pdf.object().indirect(CATALOG).start::<Catalog>();
     catalog.pages(PAGE_TREE).metadata(XMP);
     if let Some(language) = &metadata.language {
         catalog.lang(TextStr(language));
+    }
+    if let Some(outline) = outline {
+        catalog.outlines(outline);
     }
     catalog.viewer_preferences().display_doc_title(true);
     catalog.mark_info().marked(true);

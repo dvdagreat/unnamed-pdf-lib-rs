@@ -6,7 +6,7 @@ use std::ops::Range;
 use std::sync::Arc;
 
 use document::{
-    Color, HeadingLevel, Length, Link, SpanContent, TextAlign, TextBlock, TextStyle, pt,
+    Bookmarks, Color, HeadingLevel, Length, Link, SpanContent, TextAlign, TextBlock, TextStyle, pt,
 };
 use images::Image;
 use text::{
@@ -16,7 +16,7 @@ use text::{
 
 use crate::geometry::require_valid;
 use crate::link::LinkTargets;
-use crate::paint::{PaintedLine, PaintedLink, PaintedRun, PaintedText};
+use crate::paint::{PaintedBookmark, PaintedLine, PaintedLink, PaintedRun, PaintedText};
 use crate::tags::{TagId, TagKind, Tags};
 use crate::{LayoutError, Rect};
 
@@ -36,6 +36,7 @@ pub(crate) struct TextContext<'a> {
     pub(crate) repeated: Option<PageNumbers>,
     pub(crate) links: &'a LinkTargets<'a>,
     pub(crate) images: &'a BTreeMap<String, Image>,
+    pub(crate) bookmarks: Bookmarks,
 }
 
 /// What text takes over from the components around it.
@@ -67,6 +68,8 @@ pub(crate) struct TextLooks {
     align: TextAlign,
     pub(crate) tag: Option<TagId>,
     pub(crate) links: Vec<TextLink>,
+    /// The rank in the outline, if the text is a heading that belongs there.
+    pub(crate) bookmark: Option<HeadingLevel>,
 }
 
 #[derive(Clone)]
@@ -132,7 +135,11 @@ impl<'a> PreparedText<'a> {
             ..TextStyle::default()
         };
         let style = block.style.clone().or(&heading_style).or(inherited.style);
-        Self::new(block, &style, inherited.align, context, tags, tag)
+        let mut heading = Self::new(block, &style, inherited.align, context, tags, tag)?;
+        let belongs_to_outline =
+            context.repeated.is_none() && context.bookmarks == Bookmarks::FromHeadings;
+        heading.looks.bookmark = belongs_to_outline.then_some(level);
+        Ok(heading)
     }
 
     fn new(
@@ -192,6 +199,7 @@ impl<'a> PreparedText<'a> {
                 align: block.align.unwrap_or(align),
                 tag,
                 links,
+                bookmark: None,
             },
             shaped,
             measured: None,
@@ -291,6 +299,18 @@ impl TextLooks {
     pub(crate) fn remove_tags(&mut self) {
         self.tag = None;
         self.links.clear();
+        self.bookmark = None;
+    }
+
+    /// The entry for the outline when the text starts at `y`.
+    pub(crate) fn bookmark_at(&self, y: f32) -> Option<PaintedBookmark> {
+        let level = self.bookmark?;
+        let words: Vec<&str> = self.text.split_whitespace().collect();
+        (!words.is_empty()).then(|| PaintedBookmark {
+            level,
+            title: words.join(" "),
+            y,
+        })
     }
 
     fn link_of(&self, span: usize) -> Option<&TextLink> {

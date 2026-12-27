@@ -1,9 +1,10 @@
-use crate::{BoxStyle, Container, Heading, List, Paragraph, Picture, Table};
+use crate::{BoxStyle, Container, Divider, Heading, List, Paragraph, Picture, Table};
 
 /// Anything that can be placed on a page.
 #[derive(Clone, Debug, PartialEq)]
 pub enum Component {
     Container(Container),
+    Divider(Divider),
     Heading(Heading),
     List(Box<List>),
     Paragraph(Paragraph),
@@ -26,13 +27,16 @@ impl Component {
                     .flat_map(|cell| &cell.content.children)
                     .collect()
             }
-            Self::Heading(_) | Self::Paragraph(_) | Self::Picture(_) => Vec::new(),
+            Self::Divider(_) | Self::Heading(_) | Self::Paragraph(_) | Self::Picture(_) => {
+                Vec::new()
+            }
         }
     }
 
     pub fn box_style(&self) -> &BoxStyle {
         match self {
             Self::Container(container) => &container.style,
+            Self::Divider(divider) => &divider.style,
             Self::Heading(heading) => &heading.content.box_style,
             Self::List(list) => &list.style,
             Self::Paragraph(paragraph) => &paragraph.content.box_style,
@@ -45,6 +49,12 @@ impl Component {
 impl From<Container> for Component {
     fn from(container: Container) -> Self {
         Self::Container(container)
+    }
+}
+
+impl From<Divider> for Component {
+    fn from(divider: Divider) -> Self {
+        Self::Divider(divider)
     }
 }
 

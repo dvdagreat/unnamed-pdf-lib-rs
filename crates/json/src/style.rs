@@ -251,6 +251,7 @@ owners! {
     ContainerOwner is "a container", "ContainerStyle" { HAS_CHILDREN = true, HAS_TEXT_ALIGN = true }
     BlockOwner is "a list or table", "BlockStyle" {}
     ImageOwner is "an image", "ImageStyle" { HAS_TEXT = false }
+    DividerOwner is "a divider", "DividerStyle" { HAS_TEXT = false }
 }
 
 fn has_effect<O: Owner>(property: &str) -> bool {
@@ -414,6 +415,19 @@ impl StyleOf<ImageOwner> {
         let mut image = Style::from_box(style, usual);
         image.color = color.map(Paint);
         Self::new(image)
+    }
+
+    pub(crate) fn color(&self) -> Option<model::Color> {
+        self.style.color.map(|color| color.0)
+    }
+}
+
+impl StyleOf<DividerOwner> {
+    pub(crate) fn from_divider(divider: &model::Divider) -> Self {
+        let usual = model::Divider::default();
+        let mut style = Style::from_box(&divider.style, &usual.style);
+        style.color = changed(divider.color, usual.color).map(Paint);
+        Self::new(style)
     }
 
     pub(crate) fn color(&self) -> Option<model::Color> {
