@@ -250,3 +250,29 @@ Errors that data cannot cause are still errors in both cases, such as a page wit
 Decision, 2026-12-27 19:00
 
 Replaces D-020, because of D-029. If no font has a character, a replacement is drawn: U+FFFD, a white square or a question mark, whichever a font has. Copying still gives the original character. If a character exists only in a family without the bold or italic that was asked for, that family is used without it. Both are reported as problems.
+
+## D-031: Lay out table cells one by one
+
+Decision, 2026-12-27 19:08
+
+Taffy can lay out tables as a grid, but its rows are numbered with 16 bits and it cannot split rows over pages. Our own table code sizes the columns first and then lays out each cell by itself. The time grows in step with the number of cells.
+
+Column widths work like this: fixed widths and percentages come first, automatic columns get what their content needs, and shares divide the rest. When space is short, columns with little content keep their width and long texts wrap.
+
+## D-032: How tables break over pages
+
+Decision, 2026-12-27 19:08
+
+Rows stay in one piece unless they are taller than a page. Header rows appear again on each page. Screen readers read only the first one. If a single row continues over several pages, the header is not repeated within it.
+
+## D-033: Text styles come from surrounding components
+
+Decision, 2026-12-27 19:08
+
+As in CSS, a container, table, row or cell can set the style and alignment of the text inside it.
+
+## L-005: Very large tables need much memory
+
+Limit, 2026-12-27 19:08
+
+A first measurement: 1,000 rows with 4 columns take 84 ms and 35 MB, 10,000 rows take 1 s and 304 MB. The time is in step with the size, but the memory is too high for small servers. Reducing it is a task on the checklist.

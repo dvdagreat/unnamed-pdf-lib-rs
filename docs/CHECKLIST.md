@@ -59,7 +59,7 @@ Times are IST. Unit and integration tests are part of each feature and not liste
 
 | ID | Task | Status | Added | Updated | Completed |
 | --- | --- | --- | --- | --- | --- |
-| T-026 | Tables | To do | 2026-12-27 17:06 |  |  |
+| T-026 | Tables | Done | 2026-12-27 17:06 | 2026-12-27 19:08 | 2026-12-27 19:08 |
 | T-027 | Images: PNG and JPEG | To do | 2026-12-27 17:06 |  |  |
 | T-028 | SVG icons | To do | 2026-12-27 17:06 |  |  |
 | T-029 | Lists | To do | 2026-12-27 17:06 |  |  |
@@ -88,6 +88,7 @@ Times are IST. Unit and integration tests are part of each feature and not liste
 | T-042 | WebAssembly build check | Done | 2026-12-27 17:06 | 2026-12-27 17:50 | 2026-12-27 17:50 |
 | T-053 | Compress page content | Done | 2026-12-27 17:36 | 2026-12-27 18:09 | 2026-12-27 18:09 |
 | T-055 | Check text copying in PDFium, pdf.js, Poppler and MuPDF automatically | To do | 2026-12-27 18:09 |  |  |
+| T-057 | Lower the memory use of large documents, see L-005 | To do | 2026-12-27 19:08 |  |  |
 
 ## Release
 

@@ -5,8 +5,9 @@ use std::error::Error;
 use std::fs;
 
 use unnamed_pdf::{
-    Align, Color, Container, Document, Edges, Fonts, Heading, Justify, Layer, PageSize, Paragraph,
-    Position, Section, Span, TextAlign, TextStyle, Watermark, bundled, mm, percent, pt, render,
+    Align, Color, Column, Container, Document, Edges, Fonts, Heading, Justify, Layer, PageSize,
+    Paragraph, Position, Row, Section, Span, Table, TextAlign, TextStyle, Watermark, bundled, mm,
+    pt, render,
 };
 
 const INK: Color = Color::rgb(33, 37, 41);
@@ -19,35 +20,40 @@ const TAX_PERCENT: u32 = 18;
 fn main() -> Result<(), Box<dyn Error>> {
     let fonts = Fonts::new().family(bundled::inter()?);
 
-    let mut section = Section::new(PageSize::A4)
-        .margin(Edges::new(mm(28.0), mm(18.0), mm(22.0), mm(18.0)))
-        .header(header())
-        .footer(footer())
-        .layer(Layer::new("Stamp").child(stamp()))
-        .child(title())
-        .child(
-            row(["Item", "Quantity", "Price", "Amount"])
+    let mut items = Table::new()
+        .column(Column::share(1.0))
+        .column(Column::auto().align(TextAlign::Right))
+        .column(Column::auto().align(TextAlign::Right))
+        .column(Column::auto().align(TextAlign::Right))
+        .cell_padding(Edges::symmetric(mm(2.2), mm(4.0)))
+        .stripes(PALE)
+        .header(
+            Row::from(["Item", "Quantity", "Price", "Amount"])
                 .background(GREEN)
-                .keep_with_next(true),
+                .text_style(TextStyle {
+                    color: Some(Color::WHITE),
+                    ..TextStyle::default()
+                }),
         );
     let mut total = 0;
     for number in 1..=ITEMS {
         let (quantity, price) = (number % 5 + 1, 250 + number * 35);
         total += quantity * price;
-        let line = row([
-            &format!("Service package {number}"),
-            &quantity.to_string(),
-            &money(price),
-            &money(quantity * price),
-        ])
-        .keep_together(true);
-        section = section.child(if number % 2 == 0 {
-            line.background(PALE)
-        } else {
-            line
-        });
+        items = items.row([
+            format!("Service package {number}"),
+            quantity.to_string(),
+            money(price),
+            money(quantity * price),
+        ]);
     }
-    section = section.child(summary(total));
+    let section = Section::new(PageSize::A4)
+        .margin(Edges::new(mm(28.0), mm(18.0), mm(22.0), mm(18.0)))
+        .header(header())
+        .footer(footer())
+        .layer(Layer::new("Stamp").child(stamp()))
+        .child(title())
+        .child(items)
+        .child(summary(total));
 
     let document = Document::new()
         .title("Invoice 2026-0142")
@@ -128,27 +134,6 @@ fn title() -> Container {
                 ))
                 .child(address("TO", "Sample Customer\n7 Test Road\nMumbai 400001")),
         )
-}
-
-fn row(cells: [&str; 4]) -> Container {
-    const WIDTHS: [f32; 4] = [46.0, 14.0, 18.0, 22.0];
-
-    let is_header = cells[0] == "Item";
-    let mut row = Container::row().padding(Edges::symmetric(mm(2.2), mm(3.0)));
-    for (index, (cell, width)) in cells.into_iter().zip(WIDTHS).enumerate() {
-        let mut text = Paragraph::new(cell)
-            .width(percent(width))
-            .align(if index == 0 {
-                TextAlign::Left
-            } else {
-                TextAlign::Right
-            });
-        if is_header {
-            text = text.bold(true).color(Color::WHITE);
-        }
-        row = row.child(text);
-    }
-    row
 }
 
 fn summary(total: u32) -> Container {
