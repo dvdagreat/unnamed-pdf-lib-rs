@@ -44,10 +44,10 @@ Times are IST. Unit and integration tests are part of each feature and not liste
 
 | ID | Task | Status | Added | Updated | Completed |
 | --- | --- | --- | --- | --- | --- |
-| T-018 | Padding and margin | To do | 2026-12-27 17:06 |  |  |
-| T-019 | Flex layout | To do | 2026-12-27 17:06 |  |  |
-| T-020 | Relative and absolute positions | To do | 2026-12-27 17:06 |  |  |
-| T-021 | Page breaks | To do | 2026-12-27 17:06 |  |  |
+| T-018 | Padding and margin | Done | 2026-12-27 17:06 | 2026-12-27 18:31 | 2026-12-27 18:31 |
+| T-019 | Flex layout | Done | 2026-12-27 17:06 | 2026-12-27 18:31 | 2026-12-27 18:31 |
+| T-020 | Relative and absolute positions | Done | 2026-12-27 17:06 | 2026-12-27 18:31 | 2026-12-27 18:31 |
+| T-021 | Page breaks | Done | 2026-12-27 17:06 | 2026-12-27 18:31 | 2026-12-27 18:31 |
 | T-022 | Headers and footers | To do | 2026-12-27 17:06 |  |  |
 | T-023 | Page numbers | To do | 2026-12-27 17:06 |  |  |
 | T-024 | Watermark | To do | 2026-12-27 17:06 |  |  |
