@@ -12,7 +12,7 @@ fn try_boxes(children: Vec<Container>) -> Result<Vec<PaintedBox>, LayoutError> {
         Section::new(PageSize::new(pt(220.0), pt(320.0))).margin(pt(10.0)),
         Section::child,
     );
-    let pages = layout(&Document::new().section(section), &Fonts::new())?;
+    let pages = layout(&Document::new().section(section), &Fonts::new())?.pages;
     Ok(pages[0]
         .items
         .iter()

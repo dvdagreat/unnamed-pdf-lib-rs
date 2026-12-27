@@ -1,7 +1,8 @@
 #![allow(clippy::unwrap_used)]
 
 use text::{
-    FontFamily, FontStyle, Fonts, Line, LineRun, ShapedText, TextError, TextOptions, TextSpan,
+    FontFamily, FontStyle, Fonts, Line, LineRun, ShapedText, TextError, TextOptions, TextProblem,
+    TextSpan,
 };
 
 const WIDE: f32 = 10_000.0;
@@ -102,29 +103,50 @@ fn missing_characters_come_from_other_families() {
 }
 
 #[test]
-fn a_character_without_a_glyph_is_an_error() {
+fn a_character_without_a_glyph_is_replaced_and_reported() {
     let fonts = all_scripts();
-    let result = ShapedText::new(&[span("Price ሀ")], &fonts, TextOptions::default());
+    let shaped = ShapedText::new(&[span("Price ሀ, ሀ")], &fonts, TextOptions::default()).unwrap();
+    assert_eq!(
+        shaped.problems(),
+        [TextProblem::MissingCharacter("ሀ".to_owned())]
+    );
+
+    let white_square = glyph_ids(&first_line("\u{25A1}", &fonts).runs[0])[0];
+    let line = shaped.lines(WIDE).unwrap().remove(0);
+    let shown = line.runs.iter().flat_map(glyph_ids);
+    assert_eq!(shown.filter(|&glyph| glyph == white_square).count(), 2);
+    assert_eq!(shaped.text(), "Price ሀ, ሀ");
+}
+
+#[test]
+fn a_font_without_any_replacement_is_an_error() {
+    let japanese = include_bytes!("../../../tests/fonts/NotoSansJP-Subset.ttf");
+    let fonts = Fonts::new().family(FontFamily::new("Japanese", &japanese[..]).unwrap());
+    let result = ShapedText::new(&[span("Z")], &fonts, TextOptions::default());
     assert_eq!(
         result.err(),
-        Some(TextError::MissingCharacter("ሀ".to_owned()))
+        Some(TextError::MissingCharacter("Z".to_owned()))
     );
 }
 
 #[test]
-fn bold_text_does_not_fall_back_to_a_regular_font() {
+fn another_family_without_the_style_helps_out_and_is_reported() {
     let fonts = all_scripts();
     let bold = TextSpan {
         style: FontStyle::BOLD,
         ..span("Bold नमस्ते")
     };
-    let result = ShapedText::new(&[bold], &fonts, TextOptions::default());
+    let shaped = ShapedText::new(&[bold], &fonts, TextOptions::default()).unwrap();
     assert_eq!(
-        result.err(),
-        Some(TextError::MissingStyle {
+        shaped.problems(),
+        [TextProblem::MissingStyle {
             family: "Devanagari".to_owned(),
             style: FontStyle::BOLD
-        })
+        }]
+    );
+    assert_eq!(
+        font_names(&shaped.lines(WIDE).unwrap()[0], &fonts),
+        ["Inter-Bold", "NotoSansDevanagari-Regular"]
     );
 }
 

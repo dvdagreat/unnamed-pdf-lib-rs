@@ -19,7 +19,7 @@ fn inter() -> Fonts {
 
 fn try_texts(section: Section) -> Result<Vec<PaintedText>, LayoutError> {
     let document = Document::new().section(section);
-    let page = layout(&document, &inter())?.remove(0);
+    let page = layout(&document, &inter())?.pages.remove(0);
     Ok(page
         .items
         .into_iter()
@@ -111,7 +111,7 @@ fn a_box_is_as_tall_as_its_text() {
         .border(pt(2.0), document::Color::BLACK)
         .child(Paragraph::new("One line").size(pt(10.0)).line_height(2.0));
     let document = Document::new().section(page().child(boxed));
-    let pages = layout(&document, &inter()).unwrap();
+    let pages = layout(&document, &inter()).unwrap().pages;
     let PaintItem::Box(painted) = &pages[0].items[0] else {
         unreachable!("the box comes first");
     };
@@ -155,7 +155,7 @@ fn styles_come_from_the_nearest_component_that_sets_them() {
             ..TextStyle::default()
         })
         .section(page().child(Paragraph::new("document ").span(Span::new("span").size(pt(8.0)))));
-    let pages = layout(&document, &inter()).unwrap();
+    let pages = layout(&document, &inter()).unwrap().pages;
     let PaintItem::Text(text) = &pages[0].items[0] else {
         unreachable!("there is only text");
     };

@@ -1,5 +1,6 @@
 use unnamed_pdf::{
-    AccessibilityWarning, Color, Document, Fonts, LayoutError, PageSize, Section, render,
+    AccessibilityWarning, Color, Container, Document, Fonts, LayoutError, PageSize, Section, pt,
+    render, render_strict,
 };
 
 const PDF_UA_CLAIM: &[u8] = b"<pdfuaid:part>1</pdfuaid:part>";
@@ -62,4 +63,33 @@ fn missing_details_give_warnings_and_drop_the_accessibility_claim() {
     );
     assert!(contains(&output.bytes, PDF_A_CLAIM));
     assert!(!contains(&output.bytes, PDF_UA_CLAIM));
+}
+
+fn overfull() -> Document {
+    Document::new().title("Badge").language("en").section(
+        Section::new(PageSize::A6).child(
+            Container::new()
+                .height(pt(10.0))
+                .id("badge")
+                .child(Container::new().height(pt(15.0))),
+        ),
+    )
+}
+
+#[test]
+fn rendering_works_when_content_does_not_fit() {
+    let output = render(&overfull(), &Fonts::new()).unwrap();
+    assert_eq!(output.problems.len(), 1);
+    assert_eq!(output.problems[0].element.as_deref(), Some("badge"));
+    assert!(contains(&output.bytes, PDF_UA_CLAIM));
+}
+
+#[test]
+fn strict_rendering_turns_problems_into_an_error() {
+    let error = render_strict(&overfull(), &Fonts::new()).unwrap_err();
+    assert_eq!(
+        error.to_string(),
+        "the content does not fit the design: `badge`: the content is 5.0 pt taller than its box"
+    );
+    assert!(render_strict(&two_pages(), &Fonts::new()).is_ok());
 }

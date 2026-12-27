@@ -12,7 +12,7 @@ fn inter() -> Fonts {
 }
 
 fn pages(document: &Document) -> Vec<Page> {
-    layout(document, &inter()).unwrap()
+    layout(document, &inter()).unwrap().pages
 }
 
 fn page() -> Section {
@@ -109,15 +109,6 @@ fn a_tall_header_pushes_the_content_down() {
         "{tops:?}"
     );
     assert!(is_close(pages[0].content.height, 199.0));
-}
-
-#[test]
-fn a_header_that_fills_the_page_is_an_error() {
-    let document = Document::new().section(page().header(block(290.0)));
-    assert_eq!(
-        layout(&document, &inter()),
-        Err(LayoutError::NoRoomForContent)
-    );
 }
 
 #[test]

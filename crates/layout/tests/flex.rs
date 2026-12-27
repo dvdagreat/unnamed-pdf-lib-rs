@@ -11,7 +11,9 @@ use text::{FontFamily, Fonts};
 /// place in it as x, y, width and height.
 fn rects(section: Section) -> Vec<[f32; 4]> {
     let fonts = Fonts::new().family(FontFamily::new("Inter", fonts::INTER.regular).unwrap());
-    let pages = layout(&Document::new().section(section), &fonts).unwrap();
+    let pages = layout(&Document::new().section(section), &fonts)
+        .unwrap()
+        .pages;
     pages[0]
         .items
         .iter()
@@ -171,7 +173,9 @@ fn text_of_different_sizes_shares_a_baseline() {
         .child(Paragraph::new("Large").size(pt(30.0)))
         .child(Paragraph::new("small").size(pt(10.0)).padding(pt(3.0)));
     let fonts = Fonts::new().family(FontFamily::new("Inter", fonts::INTER.regular).unwrap());
-    let pages = layout(&Document::new().section(page().child(row)), &fonts).unwrap();
+    let pages = layout(&Document::new().section(page().child(row)), &fonts)
+        .unwrap()
+        .pages;
     let baselines: Vec<f32> = pages[0]
         .items
         .iter()

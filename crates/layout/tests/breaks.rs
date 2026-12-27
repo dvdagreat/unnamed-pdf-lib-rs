@@ -20,6 +20,7 @@ fn pages(section: Section) -> Vec<Page> {
         &Fonts::new().family(family),
     )
     .unwrap()
+    .pages
 }
 
 fn page() -> Section {
