@@ -1,6 +1,6 @@
 //! Measures and places components with Taffy as if the page had no end.
 
-use document::{Component, Container, List};
+use document::{Component, Container, Dimension, List};
 use taffy::{
     AvailableSpace, Baselines, Display, FlexDirection, LayoutInput, LayoutOutput, LengthPercentage,
     NodeId, Style, TaffyTree, TraversePartialTree, compute_leaf_layout,
@@ -9,6 +9,7 @@ use text::TextSize;
 
 use crate::LayoutError;
 use crate::divider::set_thickness;
+use crate::list::starts_with_text;
 use crate::picture::keep_proportions;
 use crate::prepare::Leaf;
 use crate::style::{box_style, container_style};
@@ -67,8 +68,15 @@ fn add_list<'a>(
         _ => (0.0, false),
     };
     let mut items = Vec::with_capacity(list.items.len());
-    for item in &list.items {
+    for (index, item) in list.items.iter().enumerate() {
         let mut style = container_style(&item.content)?;
+        if let Some(Leaf::List(prepared)) = &leaf
+            && item.content.style.min_height == Dimension::Auto
+            && !starts_with_text(&item.content.children)
+        {
+            style.min_size.height =
+                taffy::LengthPercentageAuto::length(prepared.marker_height(index));
+        }
         let padding = item.content.style.padding;
         if is_reversed {
             style.padding.right = LengthPercentage::length(padding.right.points() + indent);
@@ -138,7 +146,7 @@ fn measure_leaf(
         |_, _| 0.0,
         |_, available| {
             let limit = match available.width {
-                AvailableSpace::Definite(width) => WidthLimit::Exact(width),
+                AvailableSpace::Definite(width) => WidthLimit::Exact(width.max(0.0)),
                 AvailableSpace::MinContent => WidthLimit::Narrowest,
                 AvailableSpace::MaxContent => WidthLimit::Unlimited,
             };

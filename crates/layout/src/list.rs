@@ -4,8 +4,8 @@
 //! page together.
 
 use document::{
-    Color, Component, Heading, List, ListMarker, Paragraph, SpanContent, TextAlign, TextBlock,
-    TextStyle,
+    Color, Component, Heading, List, ListMarker, Paragraph, Position, SpanContent, TextAlign,
+    TextBlock, TextStyle,
 };
 use text::{Line, is_right_to_left};
 
@@ -45,6 +45,8 @@ pub(crate) struct Marker {
     gap: f32,
     /// Distance from the top of a line down to its baseline.
     ascent: f32,
+    /// The height of a line.
+    height: f32,
     /// The left edge once the item has a place.
     x: f32,
 }
@@ -89,7 +91,8 @@ impl<'a> Preparer<'a, '_, '_> {
         }));
 
         let mut markers = Vec::with_capacity(list.items.len());
-        for (number, item) in (list.start..).zip(&list.items) {
+        for (index, item) in (0..).zip(&list.items) {
+            let number = list.start.saturating_add(index);
             let item_tag = self.add_tag(TagKind::ListItem, list_tag);
             let marker = item.marker.as_ref().unwrap_or(&list.marker);
             let marker = match (bullet_of(marker, depth), label_of(marker, number)) {
@@ -151,6 +154,7 @@ impl<'a> Preparer<'a, '_, '_> {
             width: size * BULLET_SIZE,
             gap: size * GAP,
             ascent: line.above,
+            height: line.height(),
             x: 0.0,
         })
     }
@@ -167,6 +171,7 @@ impl<'a> Preparer<'a, '_, '_> {
             width: line.width,
             gap: size_of(style).points() * GAP,
             ascent: line.above,
+            height: line.height(),
             x: 0.0,
             shape: MarkerShape::Text { line, looks },
         })
@@ -194,6 +199,12 @@ impl<'a> Preparer<'a, '_, '_> {
 }
 
 impl PreparedList {
+    /// The height that an item without text needs for its marker.
+    pub(crate) fn marker_height(&self, index: usize) -> f32 {
+        let marker = self.markers.get(index).and_then(Option::as_ref);
+        marker.map_or(0.0, Marker::height)
+    }
+
     /// Gives markers to the first lines of the items.
     pub(crate) fn attach_to(self, items: &mut [Block<'_>]) {
         for (item, marker) in items.iter_mut().zip(self.markers) {
@@ -210,12 +221,30 @@ impl PreparedList {
     }
 }
 
-/// Gives the marker to the text or other content at the start of the block.
-fn attach(marker: Marker, block: &mut Block<'_>) {
+/// Gives the marker to the text that the item starts with, or else to the item.
+fn attach(marker: Marker, item: &mut Block<'_>) {
+    if starts_with_line(item) {
+        attach_to_line(marker, item);
+    } else {
+        item.markers.push(marker);
+    }
+}
+
+fn starts_with_line(block: &Block<'_>) -> bool {
+    match &block.content {
+        BlockContent::Children(children) => {
+            let first = children.iter().find(|child| !child.is_out_of_flow());
+            first.is_some_and(starts_with_line)
+        }
+        _ => block.first_line().is_some(),
+    }
+}
+
+fn attach_to_line(marker: Marker, block: &mut Block<'_>) {
     if let BlockContent::Children(children) = &mut block.content
         && let Some(first) = children.iter_mut().find(|child| !child.is_out_of_flow())
     {
-        attach(marker, first);
+        attach_to_line(marker, first);
     } else {
         block.markers.push(marker);
     }
@@ -247,8 +276,12 @@ impl Marker {
         }
     }
 
-    pub(crate) fn ascent(&self) -> f32 {
+    pub(crate) const fn ascent(&self) -> f32 {
         self.ascent
+    }
+
+    pub(crate) const fn height(&self) -> f32 {
+        self.height
     }
 }
 
@@ -280,6 +313,28 @@ fn paint_bullet(bullet: Bullet, color: Color, x: f32, baseline: f32, width: f32)
             width: size * CIRCLE_LINE,
             color,
         }),
+    }
+}
+
+/// Whether the marker of an item is beside a line of text.
+pub(crate) fn starts_with_text(components: &[Component]) -> bool {
+    let mut in_flow = components
+        .iter()
+        .filter(|component| component.box_style().position != Position::Absolute);
+    match in_flow.next() {
+        Some(
+            Component::Heading(Heading { content, .. })
+            | Component::Paragraph(Paragraph { content }),
+        ) => content
+            .spans
+            .iter()
+            .any(|span| !matches!(&span.content, SpanContent::Text(text) if text.is_empty())),
+        Some(Component::Container(container)) => starts_with_text(&container.children),
+        Some(Component::List(list)) => list
+            .items
+            .first()
+            .is_some_and(|item| starts_with_text(&item.content.children)),
+        _ => false,
     }
 }
 
@@ -336,9 +391,17 @@ fn label_of(marker: &ListMarker, number: u32) -> Option<String> {
         ListMarker::UpperLetter => format!("{}.", letters(number).to_uppercase()),
         ListMarker::LowerRoman => format!("{}.", roman(number).to_lowercase()),
         ListMarker::UpperRoman => format!("{}.", roman(number)),
-        ListMarker::Text(text) => text.clone(),
+        ListMarker::Text(text) => text.replace(is_line_end, " "),
         _ => return None,
     })
+}
+
+/// Markers have only one line.
+fn is_line_end(character: char) -> bool {
+    matches!(
+        character,
+        '\n' | '\r' | '\u{B}' | '\u{C}' | '\u{85}' | '\u{2028}' | '\u{2029}'
+    )
 }
 
 /// 1 is a, 26 is z and 27 is aa. There is no letter for 0.

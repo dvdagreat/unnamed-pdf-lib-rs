@@ -179,8 +179,8 @@ impl<'a> Collector<'a, '_, '_> {
         let area = Rect {
             x: origin.x,
             y: origin.y,
-            width: layout.size.width - edges.left - edges.right,
-            height: layout.size.height - edges.top - edges.bottom,
+            width: (layout.size.width - edges.left - edges.right).max(0.0),
+            height: (layout.size.height - edges.top - edges.bottom).max(0.0),
         };
         Ok(
             match self.tree.get_node_context_mut(node).and_then(Option::take) {

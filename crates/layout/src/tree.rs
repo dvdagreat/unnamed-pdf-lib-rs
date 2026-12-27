@@ -101,12 +101,13 @@ impl TableRows<'_> {
 }
 
 impl Block<'_> {
-    /// The baseline of the first line. Content without lines gives nothing.
-    pub(crate) fn first_baseline(&self) -> Option<f32> {
+    /// The top and the baseline of the first line. Content without lines gives nothing.
+    pub(crate) fn first_line(&self) -> Option<(f32, f32)> {
         let BlockContent::Text(text) = &self.content else {
             return None;
         };
-        Some(text.tops.first()? + text.lines.first()?.above)
+        let top = *text.tops.first()?;
+        Some((top, top + text.lines.first()?.above))
     }
 
     pub(crate) fn bottom(&self) -> f32 {

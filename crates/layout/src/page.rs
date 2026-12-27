@@ -91,9 +91,7 @@ fn layout_flow(
         height: Some(content.height),
     };
     let mut blocks = measure(components, room, context, findings)?.blocks;
-    let pages = Pages {
-        height: content.height,
-    };
+    let pages = Pages::new(content.height);
     split_over_pages(&mut blocks, pages);
     let room_below = frame.size.height - content.bottom();
     report_past_page_end(&blocks, pages, room_below, findings.problems);

@@ -27,9 +27,7 @@ impl<'l> Canvas<'l> {
     pub(crate) fn new(content: Rect, links: &'l LinkTargets<'l>) -> Self {
         Self {
             links,
-            pages: Pages {
-                height: content.height,
-            },
+            pages: Pages::new(content.height),
             content,
             items: vec![Vec::new()],
         }
@@ -38,7 +36,7 @@ impl<'l> Canvas<'l> {
     /// A canvas for components that do not continue on other pages.
     pub(crate) fn single(origin: Rect, links: &'l LinkTargets<'l>) -> Self {
         Self {
-            pages: Pages { height: f32::MAX },
+            pages: Pages::endless(),
             ..Self::new(origin, links)
         }
     }
@@ -60,9 +58,10 @@ impl<'l> Canvas<'l> {
             }
             self.paint_link(&block)?;
             for marker in std::mem::take(&mut block.markers) {
-                let baseline = block.first_baseline();
-                let baseline = baseline.unwrap_or(block.y + marker.ascent());
-                self.paint_marker(marker, baseline)?;
+                let (top, baseline) = block
+                    .first_line()
+                    .unwrap_or((block.y, block.y + marker.ascent()));
+                self.paint_marker(marker, top, baseline)?;
             }
             match block.content {
                 BlockContent::Children(children) => self.paint(children)?,
@@ -79,6 +78,10 @@ impl<'l> Canvas<'l> {
     fn parts_of(&self, rect: Rect) -> Vec<(usize, Rect)> {
         let first = self.pages.index_at(rect.y);
         let last = self.pages.last_index_before(rect.bottom()).max(first);
+        if first == last {
+            let y = self.local_y(rect.y, first);
+            return vec![(first, Rect { y, ..rect })];
+        }
         let part = |page| {
             let top = rect.y.max(self.pages.top_of(page));
             let bottom = rect.bottom().min(self.pages.top_of(page + 1));
@@ -88,7 +91,10 @@ impl<'l> Canvas<'l> {
                 ..rect
             }
         };
-        (first..=last).map(|page| (page, part(page))).collect()
+        (first..=last)
+            .map(|page| (page, part(page)))
+            .filter(|(_, part)| part.height > 0.0)
+            .collect()
     }
 
     /// Marks where links lead and where a click on the block leads.
@@ -120,8 +126,9 @@ impl<'l> Canvas<'l> {
         Ok(())
     }
 
-    fn paint_marker(&mut self, marker: Marker, baseline: f32) -> Result<(), LayoutError> {
-        let page = self.pages.index_at(baseline - marker.ascent());
+    /// `top` is where the line of the marker starts.
+    fn paint_marker(&mut self, marker: Marker, top: f32, baseline: f32) -> Result<(), LayoutError> {
+        let page = self.pages.index_at(top);
         let baseline = self.local_y(baseline, page);
         self.add(page, marker.paint(self.content.x, baseline))
     }

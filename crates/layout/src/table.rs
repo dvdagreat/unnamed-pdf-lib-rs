@@ -21,6 +21,9 @@ use crate::tags::{CellNames, TagKind};
 use crate::text_block::{Inherited, WidthLimit};
 use crate::tree::{Findings, TableRow, TableRows};
 
+/// The same limit as in browsers.
+const MOST_COLUMNS_IN_A_CELL: usize = 1000;
+
 /// Added where a row has fewer cells than the table has columns.
 static EMPTY_CELL: LazyLock<Cell> = LazyLock::new(Cell::default);
 
@@ -325,7 +328,7 @@ fn place_cells(table: &Table) -> CellPlaces<'_> {
             while free_from.get(column).is_some_and(|&free| free > row) {
                 column += 1;
             }
-            let columns = cell.column_span.max(1);
+            let columns = cell.column_span.clamp(1, MOST_COLUMNS_IN_A_CELL);
             let rows = cell.row_span.clamp(1, last_row(row) - row);
             if free_from.len() < column + columns {
                 free_from.resize(column + columns, 0);
@@ -341,12 +344,34 @@ fn place_cells(table: &Table) -> CellPlaces<'_> {
             column += columns;
         }
     }
-    let column_count = free_from.len();
+    let column_count = merge_columns(&mut places, table.columns.len(), free_from.len());
     add_empty_cells(&mut places, rows.len(), column_count);
     CellPlaces {
         places,
         column_count,
     }
+}
+
+/// Merges each column that no cell starts in with the one before it, unless the
+/// table names it. Such columns come from spans that are larger than the table.
+fn merge_columns(places: &mut [CellPlace<'_>], named: usize, count: usize) -> usize {
+    let mut is_kept = vec![false; count];
+    is_kept[..named].fill(true);
+    for place in &*places {
+        is_kept[place.column] = true;
+    }
+    // For each column and the end of the table, how many columns are kept before it.
+    let mut kept_before = Vec::with_capacity(count + 1);
+    kept_before.push(0);
+    for is_kept in is_kept {
+        kept_before.push(kept_before[kept_before.len() - 1] + usize::from(is_kept));
+    }
+    for place in places {
+        let end = kept_before[place.column + place.columns];
+        place.column = kept_before[place.column];
+        place.columns = end - place.column;
+    }
+    kept_before[count]
 }
 
 /// Screen readers need the same number of columns in every row.
