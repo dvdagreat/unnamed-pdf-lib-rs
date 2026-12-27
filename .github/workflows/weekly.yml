@@ -55,3 +55,12 @@ jobs:
         env:
           PROPTEST_CASES: 10000
           CARGO_PROFILE_TEST_OPT_LEVEL: 2
+
+  load:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: rustup toolchain install stable --profile minimal && rustup default stable
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo run --locked --release -p unnamed-pdf-benchmarks --bin stress
+      - run: cargo run --locked --release -p unnamed-pdf-benchmarks --bin load -- 16 60
