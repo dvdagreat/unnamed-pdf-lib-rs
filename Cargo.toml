@@ -15,6 +15,7 @@ document = { package = "unnamed-pdf-document", path = "crates/document" }
 layout = { package = "unnamed-pdf-layout", path = "crates/layout" }
 pdf = { package = "unnamed-pdf-writer", path = "crates/pdf" }
 pdf-writer = "0.16.0"
+taffy = { version = "0.17.0", default-features = false, features = ["std", "taffy_tree", "flexbox", "block_layout", "content_size"] }
 thiserror = "2.0.24"
 xmp-writer = "0.3.4"
 xxhash-rust = { version = "0.8.21", features = ["xxh3"] }

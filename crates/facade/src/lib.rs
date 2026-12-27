@@ -20,8 +20,8 @@
 use pdf::Accessibility;
 
 pub use document::{
-    AccessibilityWarning, Color, Document, Edges, Length, Metadata, PageSize, PageStyle,
-    ParseColorError, Section, cm, inch, mm, pt, px,
+    AccessibilityWarning, Border, BoxStyle, Color, Component, Container, Corners, Document, Edges,
+    Length, Metadata, PageSize, PageStyle, ParseColorError, Section, cm, inch, mm, pt, px,
 };
 pub use layout::LayoutError as RenderError;
 

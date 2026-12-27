@@ -1,4 +1,4 @@
-#[derive(Clone, Copy, Debug, PartialEq, thiserror::Error)]
+#[derive(Clone, Debug, PartialEq, thiserror::Error)]
 #[non_exhaustive]
 pub enum LayoutError {
     #[error("the document has no sections")]
@@ -12,4 +12,7 @@ pub enum LayoutError {
 
     #[error("page margin and padding leave no room for content")]
     NoRoomForContent,
+
+    #[error("the layout engine failed: {0}")]
+    Engine(#[from] taffy::TaffyError),
 }

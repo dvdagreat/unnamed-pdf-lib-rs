@@ -1,16 +1,18 @@
-use crate::{Color, Edges, PageSize, PageStyle};
+use crate::{Color, Component, Edges, PageSize, PageStyle};
 
 /// A run of pages that share one page style.
 #[derive(Clone, Debug, PartialEq)]
 #[must_use]
 pub struct Section {
     pub page: PageStyle,
+    pub children: Vec<Component>,
 }
 
 impl Section {
     pub const fn new(size: PageSize) -> Self {
         Self {
             page: PageStyle::new(size),
+            children: Vec::new(),
         }
     }
 
@@ -26,6 +28,11 @@ impl Section {
 
     pub const fn background(mut self, color: Color) -> Self {
         self.page.background = Some(color);
+        self
+    }
+
+    pub fn child(mut self, child: impl Into<Component>) -> Self {
+        self.children.push(child.into());
         self
     }
 }

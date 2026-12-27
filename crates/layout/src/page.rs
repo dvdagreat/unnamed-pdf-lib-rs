@@ -3,7 +3,7 @@ use std::ops::RangeInclusive;
 use document::{Color, PageSize, PageStyle, Section};
 
 use crate::geometry::require_valid_edges;
-use crate::{LayoutError, Rect, Size};
+use crate::{LayoutError, PaintItem, Rect, Size, flow};
 
 /// Page sides allowed by PDF/A-2, in points.
 const PAGE_SIDE_LIMITS: RangeInclusive<f32> = 3.0..=14400.0;
@@ -14,17 +14,17 @@ pub struct Page {
     /// The area left for content inside the page margin and padding.
     pub content: Rect,
     pub background: Option<Color>,
+    pub items: Vec<PaintItem>,
 }
 
 pub(crate) fn layout_section(section: &Section) -> Result<Page, LayoutError> {
     let size = page_size(section.page.size)?;
+    let content = content_area(size, &section.page)?;
     Ok(Page {
         size,
-        content: content_area(size, &section.page)?,
-        background: section
-            .page
-            .background
-            .filter(|color| !color.is_invisible()),
+        content,
+        background: section.page.background.and_then(Color::if_visible),
+        items: flow::place(&section.children, content)?,
     })
 }
 

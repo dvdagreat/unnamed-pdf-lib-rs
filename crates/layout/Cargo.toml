@@ -13,6 +13,7 @@ name = "layout"
 
 [dependencies]
 document.workspace = true
+taffy.workspace = true
 thiserror.workspace = true
 
 [lints]

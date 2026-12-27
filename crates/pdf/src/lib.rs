@@ -2,6 +2,7 @@
 
 mod content;
 mod file;
+mod path;
 mod srgb;
 mod xmp;
 

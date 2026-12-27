@@ -35,6 +35,10 @@ impl Color {
     pub const fn is_invisible(self) -> bool {
         self.alpha == 0
     }
+
+    pub fn if_visible(self) -> Option<Self> {
+        (!self.is_invisible()).then_some(self)
+    }
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, thiserror::Error)]

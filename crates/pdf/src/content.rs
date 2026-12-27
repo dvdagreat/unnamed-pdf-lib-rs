@@ -1,25 +1,83 @@
-use document::Color;
-use layout::Page;
+use document::{Color, Edges, pt};
+use layout::{Page, PaintItem, PaintedBorder, PaintedBox, Radii, Rect};
 use pdf_writer::{Content, Name};
+
+use crate::path::add_rect;
 
 /// Decoration is marked as an artifact so that screen readers skip it.
 const ARTIFACT: Name = Name(b"Artifact");
 
 /// Writes the drawing instructions of one page.
 pub(crate) fn draw_page(page: &Page) -> Vec<u8> {
-    let mut content = Content::new();
+    let mut painter = Painter {
+        content: Content::new(),
+        page_height: page.size.height,
+        fill: None,
+    };
     if let Some(color) = page.background {
-        content.begin_marked_content(ARTIFACT);
-        set_fill(&mut content, color);
-        content.rect(0.0, 0.0, page.size.width, page.size.height);
-        content.fill_nonzero();
-        content.end_marked_content();
+        painter.draw_background(Rect::covering(page.size), color);
     }
-    content.finish().to_vec()
+    for item in &page.items {
+        painter.draw(item);
+    }
+    painter.content.finish().to_vec()
 }
 
-fn set_fill(content: &mut Content, color: Color) {
-    let [red, green, blue] =
-        [color.red, color.green, color.blue].map(|channel| f32::from(channel) / 255.0);
-    content.set_fill_rgb(red, green, blue);
+struct Painter {
+    content: Content,
+    page_height: f32,
+    fill: Option<Color>,
+}
+
+impl Painter {
+    fn draw(&mut self, item: &PaintItem) {
+        match item {
+            PaintItem::Box(painted) => self.draw_box(painted),
+        }
+    }
+
+    fn draw_background(&mut self, rect: Rect, color: Color) {
+        self.content.begin_marked_content(ARTIFACT);
+        self.fill_rect(rect, Radii::default(), color);
+        self.content.end_marked_content();
+    }
+
+    fn draw_box(&mut self, painted: &PaintedBox) {
+        self.content.begin_marked_content(ARTIFACT);
+        if let Some(color) = painted.background {
+            self.fill_rect(painted.rect, painted.radii, color);
+        }
+        if let Some(border) = painted.border {
+            self.fill_border(painted.rect, painted.radii, border);
+        }
+        self.content.end_marked_content();
+    }
+
+    fn fill_rect(&mut self, rect: Rect, radii: Radii, color: Color) {
+        self.set_fill(color);
+        add_rect(&mut self.content, rect, radii, self.page_height);
+        self.content.fill_nonzero();
+    }
+
+    /// Fills the area between the outer and inner edge of the border.
+    fn fill_border(&mut self, rect: Rect, radii: Radii, border: PaintedBorder) {
+        let inner = rect.inset(Edges::all(pt(border.width)));
+        self.set_fill(border.color);
+        add_rect(&mut self.content, rect, radii, self.page_height);
+        if inner.width > 0.0 && inner.height > 0.0 {
+            let inner_radii = radii.inside_border(border.width);
+            add_rect(&mut self.content, inner, inner_radii, self.page_height);
+        }
+        self.content.fill_even_odd();
+    }
+
+    fn set_fill(&mut self, color: Color) {
+        if self.fill == Some(color) {
+            return;
+        }
+        let [red, green, blue] =
+            [color.red, color.green, color.blue].map(|channel| f32::from(channel) / 255.0);
+        self.content.set_fill_rgb(red, green, blue);
+        self.fill = Some(color);
+    }
 }
