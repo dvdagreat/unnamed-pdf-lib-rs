@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="300" height="200" viewBox="0 0 300 200">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1d4ed8"/>
+      <stop offset="0.5" stop-color="#7c3aed"/>
+      <stop offset="1" stop-color="#f97316"/>
+    </linearGradient>
+    <linearGradient id="fade" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#16a34a"/>
+      <stop offset="1" stop-color="#16a34a" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="ball" cx="0.5" cy="0.5" r="0.5" fx="0.3" fy="0.3">
+      <stop offset="0.1" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#dc2626"/>
+    </radialGradient>
+    <clipPath id="star"><path d="M50 5 61 39H97L68 60 79 95 50 74 21 95 32 60 3 39H39Z"/></clipPath>
+    <clipPath id="circles"><circle cx="30" cy="30" r="25"/><circle cx="60" cy="40" r="25"/></clipPath>
+    <mask id="bright"><rect width="100" height="100" fill="url(#light)"/></mask>
+    <linearGradient id="light" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="100">
+      <stop offset="0" stop-color="#fff"/>
+      <stop offset="1" stop-color="#000"/>
+    </linearGradient>
+  </defs>
+  <rect width="100" height="100" rx="16" fill="url(#sky)"/>
+  <rect x="10" y="70" width="80" height="20" fill="url(#fade)"/>
+  <circle cx="150" cy="50" r="42" fill="url(#ball)" stroke="#111827" stroke-width="3"/>
+  <g transform="translate(200 0)" clip-path="url(#star)"><rect width="100" height="100" fill="url(#sky)"/></g>
+  <g transform="translate(0 100)" clip-path="url(#circles)"><rect width="100" height="100" fill="#0891b2"/></g>
+  <g transform="translate(100 100)" mask="url(#bright)"><rect x="5" y="5" width="90" height="90" fill="#be185d"/></g>
+  <g transform="translate(200 100)">
+    <g opacity="0.5"><circle cx="35" cy="40" r="25" fill="#2563eb"/><circle cx="60" cy="40" r="25" fill="#eab308"/></g>
+    <circle cx="47" cy="62" r="20" fill="#22c55e" style="mix-blend-mode:multiply"/>
+    <path d="M10 92Q50 78 90 92" stroke="url(#sky)" stroke-width="6" stroke-dasharray="12 5" fill="none"/>
+    <path fill-rule="evenodd" d="M70 5h25v25h-25zM76 11h13v13h-13z" transform="rotate(8 82 17)"/>
+  </g>
+</svg>
