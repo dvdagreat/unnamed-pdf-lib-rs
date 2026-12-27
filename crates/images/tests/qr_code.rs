@@ -25,21 +25,17 @@ fn squares(drawing: &Drawing) -> Vec<([f32; 2], [f32; 2])> {
 }
 
 /// Draws the code as pixels and reads it like a phone does.
-#[allow(
-    clippy::cast_possible_truncation,
-    clippy::cast_sign_loss,
-    clippy::cast_precision_loss
-)]
+#[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
 fn scan(drawing: &Drawing) -> (String, u16) {
     let side = (drawing.bounds.width() * PIXELS_PER_UNIT) as usize;
-    let squares = squares(drawing);
-    let is_dark = |x: usize, y: usize| {
-        let point = [x, y].map(|place| (place as f32 + 0.5) / PIXELS_PER_UNIT);
-        squares.iter().any(|(min, max)| {
-            (min[0]..max[0]).contains(&point[0]) && (min[1]..max[1]).contains(&point[1])
-        })
-    };
-    let brightness = |x, y| if is_dark(x, y) { 0 } else { 255 };
+    let pixel = |place: f32| (place * PIXELS_PER_UNIT).round() as usize;
+    let mut pixels = vec![255; side * side];
+    for (min, max) in squares(drawing) {
+        for y in pixel(min[1])..pixel(max[1]) {
+            pixels[y * side + pixel(min[0])..y * side + pixel(max[0])].fill(0);
+        }
+    }
+    let brightness = |x, y| pixels[y * side + x];
     let mut image = rqrr::PreparedImage::prepare_from_greyscale(side, side, brightness);
     let (details, text) = image.detect_grids()[0].decode().unwrap();
     (text, details.ecc_level)
