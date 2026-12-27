@@ -97,3 +97,19 @@ fn metrics_are_relative_to_the_font_size() {
     assert!(metrics.underline.offset < 0.0, "{metrics:?}");
     assert!(metrics.strikethrough.offset > 0.0, "{metrics:?}");
 }
+
+#[test]
+fn a_font_with_a_name_outside_of_the_file_is_an_error() {
+    const FIRST_RECORD: usize = 6;
+    const LENGTH: usize = 8;
+
+    let mut bytes = fonts::INTER.regular.to_vec();
+    let entry = bytes.windows(4).position(|tag| tag == b"name").unwrap();
+    let start = u32::from_be_bytes(bytes[entry + 8..entry + 12].try_into().unwrap());
+    let length = usize::try_from(start).unwrap() + FIRST_RECORD + LENGTH;
+    bytes[length..length + 4].copy_from_slice(&[0xFF; 4]);
+    assert_eq!(
+        FontFamily::new("Damaged", bytes).unwrap_err(),
+        FontError::Incomplete
+    );
+}

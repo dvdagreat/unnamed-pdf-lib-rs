@@ -6,6 +6,7 @@ use harfrust::font::Blob;
 use harfrust::font::charmap::Charmap;
 use harfrust::{Font, GlyphId};
 use skrifa::instance::{LocationRef, Size};
+use skrifa::raw::TableProvider;
 use skrifa::string::StringId;
 use skrifa::{FontRef, MetadataProvider, Tag};
 
@@ -56,7 +57,7 @@ impl FontFace {
         let bytes = bytes.into();
         let font = Font::new(bytes.clone(), 0).ok_or(FontError::UnsupportedFormat)?;
         let tables = FontRef::new(&bytes).map_err(|_| FontError::UnsupportedFormat)?;
-        if !is_complete(&tables) {
+        if !is_complete(&tables) || !has_usable_names(&tables) {
             return Err(FontError::Incomplete);
         }
         let metrics = read_metrics(&tables);
@@ -143,6 +144,17 @@ fn is_complete(font: &FontRef<'_>) -> bool {
             .all(|tag| font.table_data(Tag::new(tag)).is_some())
     };
     has_all(&REQUIRED) && (has_all(&TRUETYPE_OUTLINES) || has_all(&CFF_OUTLINES))
+}
+
+/// Checks that each name ends inside of the part of the file that can be addressed.
+fn has_usable_names(font: &FontRef<'_>) -> bool {
+    let Ok(names) = font.name() else {
+        return font.table_data(Tag::new(b"name")).is_none();
+    };
+    names.name_record().iter().all(|record| {
+        let end = record.string_offset().to_u32() + u32::from(record.length());
+        u16::try_from(end).is_ok()
+    })
 }
 
 fn read_metrics(font: &FontRef<'_>) -> FontMetrics {
