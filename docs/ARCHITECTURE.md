@@ -24,7 +24,8 @@ Each stage takes the output of the one before it and knows nothing about the lat
 | --- | --- | --- |
 | `document` | Components, styles, units, colors, JSON format | serde |
 | `text` | Font loading, fallback, shaping, right to left text, line breaks | harfrust, skrifa, icu_segmenter, unicode-bidi |
-| `images` | Checks PNG and JPEG files and prepares them for a PDF | png, zune-jpeg, flate2 |
+| `drawing` | Shapes, gradients, clips and masks of vector drawings | none |
+| `images` | Checks PNG, JPEG and SVG files and prepares them for a PDF | png, zune-jpeg, flate2, usvg (optional) |
 | `layout` | Flex layout, positions, page breaks, draw commands | taffy |
 | `pdf` | Fonts, images, transparency, tags and metadata as PDF bytes | pdf-writer, xmp-writer, subsetter, flate2 |
 | `facade` | The public API, named `unnamed-pdf` for now, that users depend on | the crates above |

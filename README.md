@@ -29,6 +29,10 @@ More examples are in [crates/facade/examples](crates/facade/examples). Run one w
 
 The library uses only the fonts it is given. Inter and Noto Sans can be compiled in with the features `inter` and `noto-sans`. Bold and italic need their own font files.
 
+## Images and icons
+
+`Image::new` reads PNG and JPEG files, and SVG files with the feature `svg`. Icons are SVG images: `Picture::icon(image, pt(16.0)).color(color)`. The color applies to the parts that use `currentColor`. Text, filters, patterns and other images inside an SVG file are not supported and give an error when the file is loaded.
+
 ## When content does not fit
 
 `render` always gives a PDF, whatever the data. An element with a fixed height keeps its place and its content grows past it. `Output::problems` lists what did not fit and names the element by its `id`.

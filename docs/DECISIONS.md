@@ -321,3 +321,27 @@ A 10,000 row table still takes about 1 second. 32 MB of its 77 MB is the documen
 Limit, 2026-12-27 20:11
 
 The PDF of a table with 10,000 rows and 4 columns has 12.2 MB. In a table with 3,000 rows, the tags for screen readers take 77 percent of the file and the list of objects takes 14 percent. Neither is compressed yet. PDF 1.7 and PDF/A-2 allow storing them compressed.
+
+## D-037: Users bring their own icons
+
+Decision, 2026-12-27 20:40
+
+There is no icon set in the library. An icon is an SVG image in the same component as photos and logos. A set can be added later as an optional package without a breaking change.
+
+## D-038: Draw vectors from one simple model
+
+Decision, 2026-12-27 20:40
+
+The crate `drawing` describes a picture as filled shapes, groups, clips and masks. SVG files are turned into it when they are loaded, and the PDF writer only knows this model. Color emoji will use it too.
+
+Lines are turned into filled shapes. PDFium, which Chrome uses, draws every line at least one pixel wide, so small flags and logos became black.
+
+8,918 of 8,940 files from four public icon sets load. The others use filters, repeating gradients or have no size. 300 files of each set were compared with Chrome.
+
+## D-039: SVG files cannot refer to other files
+
+Decision, 2026-12-27 20:40
+
+usvg opens local files that an SVG names. A file from a customer could then show content of the server, so this is turned off.
+
+Content that would be left out gives an error when the file is loaded. This keeps D-034: an image that has loaded cannot fail later.
