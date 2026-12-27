@@ -1,10 +1,11 @@
 use document::{Description, Dimension, Fit, Picture};
 use taffy::Style;
+use text::TextSize;
 
 use crate::Rect;
 use crate::paint::{PaintedImage, Radii};
 use crate::tags::{TagId, TagKind};
-use crate::text_block::{ContentSize, WidthLimit};
+use crate::text_block::WidthLimit;
 
 /// One pixel is 1/96 inch, as in CSS.
 const POINTS_PER_PIXEL: f32 = 0.75;
@@ -46,14 +47,14 @@ pub(crate) fn keep_proportions(style: &mut Style, picture: &Picture) {
 }
 
 impl PreparedPicture<'_> {
-    pub(crate) fn measure(&self, limit: WidthLimit) -> ContentSize {
+    pub(crate) fn measure(&self, limit: WidthLimit) -> TextSize {
         let (width, height) = natural_size(self.picture);
         let shown_width = match limit {
             WidthLimit::Exact(available) => width.min(available),
             WidthLimit::Narrowest => 0.0,
             WidthLimit::Unlimited => width,
         };
-        ContentSize {
+        TextSize {
             width: shown_width,
             height: height * shown_width / width,
             first_baseline: None,

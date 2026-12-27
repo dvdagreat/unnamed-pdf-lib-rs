@@ -164,7 +164,7 @@ fn place(block: &mut Block<'_>, y: f32, pages: Pages) {
     block.height += growth.max(0.0);
 }
 
-fn translate(blocks: &mut [Block<'_>], shift: f32) {
+pub(crate) fn translate(blocks: &mut [Block<'_>], shift: f32) {
     for block in blocks.iter_mut().filter(|block| !block.is_out_of_flow()) {
         block.y += shift;
         translate_content(&mut block.content, shift);
@@ -256,14 +256,14 @@ fn split_rows(table: &mut TableRows<'_>, rows: Range<usize>, shift: f32, pages: 
     movement.bottom - movement.top
 }
 
-fn translate_lines(text: &mut TextLines<'_>, shift: f32) {
+fn translate_lines(text: &mut TextLines, shift: f32) {
     for top in &mut text.tops {
         *top += shift;
     }
 }
 
 /// Places lines and returns how much taller the text became.
-fn place_lines(text: &mut TextLines<'_>, shift: f32, pages: Pages) -> f32 {
+fn place_lines(text: &mut TextLines, shift: f32, pages: Pages) -> f32 {
     translate_lines(text, shift);
     let count = text.lines.len();
     let mut growth = 0.0;
@@ -286,7 +286,7 @@ fn place_lines(text: &mut TextLines<'_>, shift: f32, pages: Pages) -> f32 {
 }
 
 /// The height of the lines that must not be separated from the first one.
-fn first_lines_height(text: &TextLines<'_>) -> f32 {
+fn first_lines_height(text: &TextLines) -> f32 {
     let count = text.lines.len();
     let together = if count < 2 * MIN_LINES_TOGETHER {
         count
@@ -297,7 +297,7 @@ fn first_lines_height(text: &TextLines<'_>) -> f32 {
 }
 
 /// How many lines from `start` go on the current page. At least one.
-fn lines_for_page(text: &TextLines<'_>, start: usize, growth: f32, pages: Pages) -> usize {
+fn lines_for_page(text: &TextLines, start: usize, growth: f32, pages: Pages) -> usize {
     let left = text.lines.len() - start;
     let first_top = text.tops[start] + growth;
     let page_end = pages.next_top(first_top) + TOLERANCE;

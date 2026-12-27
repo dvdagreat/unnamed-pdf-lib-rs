@@ -1,13 +1,15 @@
 //! Places the components of a document on pages.
 
-mod builder;
 mod canvas;
+mod collect;
 mod error;
 mod fragment;
 mod geometry;
+mod nodes;
 mod page;
 mod paint;
 mod picture;
+mod prepare;
 mod problem;
 mod repeat;
 mod style;

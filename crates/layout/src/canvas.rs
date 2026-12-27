@@ -2,7 +2,7 @@
 
 use document::{Border, BoxStyle, Color, TableLines};
 
-use crate::fragment::Pages;
+use crate::fragment::{Pages, translate};
 use crate::paint::{PaintItem, PaintedBorder, PaintedBox, PaintedImage, Radii};
 use crate::picture::PlacedPicture;
 use crate::text_block::PlacedLine;
@@ -17,14 +17,6 @@ pub(crate) struct Canvas {
     /// Where the content starts on each page.
     content: Rect,
     items: Vec<Vec<PaintItem>>,
-}
-
-/// How to paint blocks that may appear more than once.
-#[derive(Clone, Copy, Default)]
-struct Copying {
-    shift: f32,
-    /// Screen readers read only the original.
-    is_copy: bool,
 }
 
 impl Canvas {
@@ -54,21 +46,18 @@ impl Canvas {
         self.items
     }
 
-    pub(crate) fn paint(&mut self, blocks: &[Block<'_>]) -> Result<(), LayoutError> {
-        self.paint_blocks(blocks, Copying::default())
-    }
-
-    fn paint_blocks(&mut self, blocks: &[Block<'_>], copying: Copying) -> Result<(), LayoutError> {
+    /// Paints blocks and frees their memory along the way.
+    pub(crate) fn paint(&mut self, blocks: Vec<Block<'_>>) -> Result<(), LayoutError> {
         for block in blocks {
-            let rect = self.on_canvas(block.x, block.y + copying.shift, block.width, block.height);
+            let rect = self.on_canvas(block.x, block.y, block.width, block.height);
             if let Some(painted) = visible_box(block.style, rect) {
                 self.paint_box(&painted)?;
             }
-            match &block.content {
-                BlockContent::Children(children) => self.paint_blocks(children, copying)?,
-                BlockContent::Text(text) => self.paint_text(text, copying)?,
-                BlockContent::Table(table) => self.paint_table(table, copying)?,
-                BlockContent::Picture(picture) => self.paint_picture(picture, copying)?,
+            match block.content {
+                BlockContent::Children(children) => self.paint(children)?,
+                BlockContent::Text(text) => self.paint_text(*text)?,
+                BlockContent::Table(table) => self.paint_table(*table)?,
+                BlockContent::Picture(picture) => self.paint_picture(&picture)?,
             }
         }
         Ok(())
@@ -84,69 +73,77 @@ impl Canvas {
         }
     }
 
-    fn paint_table(&mut self, table: &TableRows<'_>, copying: Copying) -> Result<(), LayoutError> {
-        let (header, body) = table.rows.split_at(table.header_count);
-        let Some(first) = table.rows.first() else {
+    fn paint_table(&mut self, mut table: TableRows<'_>) -> Result<(), LayoutError> {
+        let Some(top) = table.rows.first().map(|first| first.top) else {
             return Ok(());
         };
-        self.paint_rows(table, header, copying)?;
-        for top in &table.header_copies {
-            let copy = Copying {
-                shift: top - first.top + copying.shift,
-                is_copy: true,
-            };
-            self.paint_rows(table, header, copy)?;
+        let body = table.rows.split_off(table.header_count);
+        let frame = TableFrame {
+            x: table.x,
+            top,
+            width: table.width,
+            lines: table.lines,
+        };
+        let copies: Vec<Vec<TableRow>> = table
+            .header_copies
+            .iter()
+            .map(|copy_top| copy_rows(&table.rows, copy_top - top))
+            .collect();
+        self.paint_rows(&frame, table.rows)?;
+        for (copy, &top) in copies.into_iter().zip(&table.header_copies) {
+            self.paint_rows(&TableFrame { top, ..frame }, copy)?;
         }
-        self.paint_rows(table, body, copying)
+        self.paint_rows(&frame, body)
     }
 
     fn paint_rows(
         &mut self,
-        table: &TableRows<'_>,
-        rows: &[TableRow<'_>],
-        copying: Copying,
+        table: &TableFrame,
+        rows: Vec<TableRow<'_>>,
     ) -> Result<(), LayoutError> {
         for row in rows {
             if let Some(color) = row.background.and_then(Color::if_visible) {
-                let rect =
-                    self.on_canvas(table.x, row.top + copying.shift, table.width, row.height);
+                let rect = self.on_canvas(table.x, row.top, table.width, row.height);
                 self.paint_box(&filled(rect, color))?;
             }
-            self.paint_blocks(&row.cells, copying)?;
-            if let Some(lines) = &table.lines {
-                self.paint_cell_lines(table, row, lines, copying)?;
+            let lines: Vec<PaintedBox> = table
+                .lines
+                .iter()
+                .flat_map(|lines| self.cell_lines(table, &row, lines))
+                .collect();
+            self.paint(row.cells)?;
+            for line in &lines {
+                self.paint_box(line)?;
             }
         }
         Ok(())
     }
 
-    /// Draws the lines above and to the left of each cell, except at the edges of the table.
-    fn paint_cell_lines(
-        &mut self,
-        table: &TableRows<'_>,
+    /// The lines above and to the left of each cell, except at the edges of the table.
+    fn cell_lines(
+        &self,
+        table: &TableFrame,
         row: &TableRow<'_>,
         lines: &TableLines,
-        copying: Copying,
-    ) -> Result<(), LayoutError> {
+    ) -> Vec<PaintedBox> {
         const TOLERANCE: f32 = 0.01;
 
         let width = lines.width.points();
         let Some(color) = lines.color.if_visible().filter(|_| width > 0.0) else {
-            return Ok(());
+            return Vec::new();
         };
-        let table_top = table.rows.first().map_or(0.0, |first| first.top);
+        let mut painted = Vec::new();
         for cell in &row.cells {
-            let top = cell.y + copying.shift;
-            if lines.between_rows && cell.y > table_top + TOLERANCE {
-                let line = self.on_canvas(cell.x, top - width / 2.0, cell.width, width);
-                self.paint_box(&filled(line, color))?;
+            if lines.between_rows && cell.y > table.top + TOLERANCE {
+                let line = self.on_canvas(cell.x, cell.y - width / 2.0, cell.width, width);
+                painted.push(filled(line, color));
             }
             if lines.between_columns && cell.x > table.x + TOLERANCE {
-                let line = self.on_canvas(cell.x - width / 2.0, top, width, cell.height);
-                self.paint_box(&filled(line, color))?;
+                let line = self.on_canvas(cell.x - width / 2.0, cell.y, width, cell.height);
+                painted.push(filled(line, color));
             }
         }
-        Ok(())
+        painted
     }
 
     fn add(&mut self, page: usize, item: PaintItem) -> Result<(), LayoutError> {
@@ -178,26 +175,18 @@ impl Canvas {
         Ok(())
     }
 
-    fn paint_picture(
-        &mut self,
-        picture: &PlacedPicture<'_>,
-        copying: Copying,
-    ) -> Result<(), LayoutError> {
-        let mut painted = picture.paint();
-        if copying.is_copy {
-            painted.tag = None;
-        }
+    fn paint_picture(&mut self, picture: &PlacedPicture<'_>) -> Result<(), LayoutError> {
+        let painted = picture.paint();
         let area = picture.area;
         if area.width <= 0.0 || area.height <= 0.0 {
             return Ok(());
         }
-        let top = area.y + copying.shift;
-        let first = self.pages.index_at(top);
-        let last = self.pages.last_index_before(top + area.height).max(first);
+        let first = self.pages.index_at(area.y);
+        let last = self.pages.last_index_before(area.bottom()).max(first);
         for page in first..=last {
             let on_page = |rect: Rect| Rect {
                 x: rect.x + self.content.x,
-                y: self.local_y(rect.y + copying.shift, page),
+                y: self.local_y(rect.y, page),
                 ..rect
             };
             let part = PaintedImage {
@@ -244,33 +233,59 @@ impl Canvas {
         }
     }
 
-    fn paint_text(&mut self, text: &TextLines<'_>, copying: Copying) -> Result<(), LayoutError> {
-        let mut lines = text
-            .lines
-            .iter()
-            .zip(text.tops.iter().map(|top| top + copying.shift))
-            .peekable();
+    fn paint_text(&mut self, text: TextLines) -> Result<(), LayoutError> {
+        let mut lines = text.lines.into_iter().zip(text.tops).peekable();
         while let Some(&(_, top)) = lines.peek() {
             let page = self.pages.index_at(top);
-            let mut on_page = Vec::new();
+            let mut on_page = Vec::with_capacity(1);
             while let Some((line, top)) =
                 lines.next_if(|&(_, top)| self.pages.index_at(top) == page)
             {
                 on_page.push(PlacedLine {
-                    line: line.clone(),
+                    line,
                     x: text.x + self.content.x,
                     top: self.local_y(top, page),
                 });
             }
-            let mut painted = text.text.paint(on_page, text.width);
-            if copying.is_copy {
-                painted.tag = None;
-            }
+            let painted = text.looks.paint(on_page, text.width);
             if !painted.runs.is_empty() {
                 self.add(page, PaintItem::Text(painted))?;
             }
         }
         Ok(())
+    }
+}
+
+/// What the rows of a table have in common.
+#[derive(Clone, Copy)]
+struct TableFrame {
+    x: f32,
+    top: f32,
+    width: f32,
+    lines: Option<TableLines>,
+}
+
+/// Header rows for another page. Screen readers read only the original.
+fn copy_rows<'a>(rows: &[TableRow<'a>], shift: f32) -> Vec<TableRow<'a>> {
+    let mut copy = rows.to_vec();
+    for row in &mut copy {
+        row.top += shift;
+        translate(&mut row.cells, shift);
+        remove_tags(&mut row.cells);
+    }
+    copy
+}
+
+fn remove_tags(blocks: &mut [Block<'_>]) {
+    for block in blocks {
+        match &mut block.content {
+            BlockContent::Text(text) => text.looks.tag = None,
+            BlockContent::Picture(picture) => picture.prepared.tag = None,
+            BlockContent::Children(_) | BlockContent::Table(_) => {}
+        }
+        for group in block.content.groups_mut() {
+            remove_tags(group);
+        }
     }
 }
 

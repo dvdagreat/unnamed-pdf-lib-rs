@@ -1,20 +1,25 @@
 //! Sizes the columns and rows of a table.
 //!
-//! Each cell is laid out by itself, so the time grows in step with the number
-//! of cells.
+//! Each cell is laid out by itself in a workspace that all cells share. Between
+//! the steps only the prepared content of a cell is kept, which saves memory.
 
+use std::ops::Range;
 use std::sync::LazyLock;
 
 use document::{Cell, Color, ColumnWidth, Edges, Row, Table, TextStyle, VerticalAlign};
 use taffy::{AvailableSpace, LengthPercentage, NodeId, TaffyTree};
+use text::TextSize;
 
 use crate::LayoutError;
-use crate::builder::{Around, Origin, Surroundings, Tree, TreeBuilder, compute};
+use crate::collect::{Collector, Origin, Surroundings};
 use crate::fragment::translate_content;
 use crate::geometry::{require_valid, require_valid_edges};
+use crate::nodes::{Tree, add_container, compute, take_leaves};
+use crate::prepare::{Around, Leaf, Preparer};
+use crate::problem::Problems;
 use crate::style::container_style;
-use crate::tags::{CellNames, TagId, TagKind};
-use crate::text_block::{ContentSize, Inherited, WidthLimit};
+use crate::tags::{CellNames, TagKind};
+use crate::text_block::{Inherited, WidthLimit};
 use crate::tree::{TableRow, TableRows};
 
 /// Added where a row has fewer cells than the table has columns.
@@ -22,7 +27,8 @@ static EMPTY_CELL: LazyLock<Cell> = LazyLock::new(Cell::default);
 
 pub(crate) struct PreparedTable<'a> {
     table: &'a Table,
-    tree: Tree<'a>,
+    /// Holds one cell at a time.
+    workspace: Tree<'a>,
     /// Ordered by row.
     cells: Vec<PlacedCell<'a>>,
     row_count: usize,
@@ -32,14 +38,34 @@ pub(crate) struct PreparedTable<'a> {
 }
 
 struct PlacedCell<'a> {
-    cell: &'a Cell,
-    node: NodeId,
+    place: CellPlace<'a>,
     element: Option<&'a str>,
-    row: usize,
-    column: usize,
-    /// At least one, and not past the end of the table.
-    rows: usize,
-    columns: usize,
+    leaves: Vec<Leaf<'a>>,
+}
+
+impl<'a> PlacedCell<'a> {
+    /// Moves the cell into the workspace.
+    fn enter(
+        &mut self,
+        table: &Table,
+        workspace: &mut Tree<'a>,
+        width: taffy::Dimension,
+    ) -> Result<NodeId, LayoutError> {
+        let content = &self.place.cell.content;
+        let mut style = container_style(content)?;
+        style.padding = padding_of(self.place.cell.padding.unwrap_or(table.cell_padding))?;
+        if width != taffy::Dimension::auto() {
+            style.size.width = width;
+        }
+        workspace.clear();
+        let mut leaves = std::mem::take(&mut self.leaves).into_iter();
+        add_container(workspace, content, style, &mut leaves)
+    }
+
+    fn leave(&mut self, workspace: &mut Tree<'a>, node: NodeId) -> Result<(), LayoutError> {
+        self.leaves.reserve_exact(1);
+        take_leaves(workspace, node, &mut self.leaves)
+    }
 }
 
 /// The width of a column without splitting words and without breaking lines.
@@ -59,26 +85,19 @@ struct Sized {
 impl<'a> PreparedTable<'a> {
     pub(crate) fn new(
         table: &'a Table,
-        builder: &mut TreeBuilder<'a, '_, '_>,
+        preparer: &mut Preparer<'a, '_, '_>,
         around: Around<'a, '_>,
     ) -> Result<Self, LayoutError> {
-        require_valid_edges("cell padding", table.cell_padding)?;
         if let Some(lines) = table.lines {
             require_valid("table line width", lines.width)?;
         }
-
-        // The cells get a tree of their own, which the builder fills.
-        let outer_tree = std::mem::replace(&mut builder.tree, TaffyTree::new());
-        let placed = place_cells(table);
-        let cells = add_cells(table, &placed, builder, around);
-        let tree = std::mem::replace(&mut builder.tree, outer_tree);
-
+        let places = place_cells(table);
         let mut prepared = Self {
             table,
-            tree,
-            cells: cells?,
+            workspace: TaffyTree::new(),
             row_count: table.header.len() + table.rows.len(),
-            columns: column_ranges(table, placed.column_count)?,
+            columns: column_ranges(table, places.column_count)?,
+            cells: prepare_cells(table, places, preparer, around)?,
             sized: None,
         };
         prepared.measure_columns()?;
@@ -88,27 +107,30 @@ impl<'a> PreparedTable<'a> {
     /// Finds how wide automatic columns have to be and would like to be.
     fn measure_columns(&mut self) -> Result<(), LayoutError> {
         let mut wide_cells = Vec::new();
-        for (index, placed) in self.cells.iter().enumerate() {
-            let columns = placed.column..placed.column + placed.columns;
-            let is_automatic = self.columns[columns]
+        for cell in &mut self.cells {
+            let columns = cell.place.column_range();
+            let is_automatic = self.columns[columns.clone()]
                 .iter()
                 .any(|column| column.width == ColumnWidth::Auto);
             if !is_automatic {
                 continue;
             }
-            let narrowest = cell_width(&mut self.tree, placed.node, AvailableSpace::MinContent)?;
-            let widest = cell_width(&mut self.tree, placed.node, AvailableSpace::MaxContent)?;
-            if placed.columns == 1 {
-                let column = &mut self.columns[placed.column];
+            let workspace = &mut self.workspace;
+            let node = cell.enter(self.table, workspace, taffy::Dimension::auto())?;
+            let narrowest = width_at(workspace, node, AvailableSpace::MinContent)?;
+            let widest = width_at(workspace, node, AvailableSpace::MaxContent)?;
+            cell.leave(workspace, node)?;
+
+            if cell.place.columns == 1 {
+                let column = &mut self.columns[cell.place.column];
                 column.narrowest = column.narrowest.max(narrowest);
                 column.widest = column.widest.max(widest);
             } else {
-                wide_cells.push((index, narrowest, widest));
+                wide_cells.push((columns, narrowest, widest));
             }
         }
-        for (index, narrowest, widest) in wide_cells {
-            let placed = &self.cells[index];
-            let columns = &mut self.columns[placed.column..placed.column + placed.columns];
+        for (columns, narrowest, widest) in wide_cells {
+            let columns = &mut self.columns[columns];
             share_missing_width(columns, narrowest, |column| &mut column.narrowest);
             share_missing_width(columns, widest, |column| &mut column.widest);
         }
@@ -118,14 +140,14 @@ impl<'a> PreparedTable<'a> {
         Ok(())
     }
 
-    pub(crate) fn measure(&mut self, limit: WidthLimit) -> Result<ContentSize, LayoutError> {
+    pub(crate) fn measure(&mut self, limit: WidthLimit) -> Result<TextSize, LayoutError> {
         let width = match limit {
             WidthLimit::Exact(width) => width,
             WidthLimit::Narrowest => self.columns.iter().map(|column| column.narrowest).sum(),
             WidthLimit::Unlimited => self.columns.iter().map(|column| column.widest).sum(),
         };
         let sized = self.size_to(width)?;
-        Ok(ContentSize {
+        Ok(TextSize {
             width: sized.column_widths.iter().sum(),
             height: sized.row_heights.iter().sum(),
             first_baseline: None,
@@ -149,24 +171,22 @@ impl<'a> PreparedTable<'a> {
         let column_widths = share_width(&self.columns, width);
         let mut row_heights = vec![0.0_f32; self.row_count];
         let mut tall_cells = Vec::new();
-        for placed in &self.cells {
-            let cell_width: f32 = column_widths[placed.column..placed.column + placed.columns]
-                .iter()
-                .sum();
-            let mut style = self.tree.style(placed.node)?.clone();
-            style.size.width = taffy::Dimension::length(cell_width);
-            self.tree.set_style(placed.node, style)?;
-            let available = taffy::Size {
-                width: AvailableSpace::Definite(cell_width),
-                height: AvailableSpace::MaxContent,
-            };
-            compute(&mut self.tree, placed.node, available)?;
+        for cell in &mut self.cells {
+            let width = column_widths[cell.place.column_range()].iter().sum();
+            let node = cell.enter(
+                self.table,
+                &mut self.workspace,
+                taffy::Dimension::length(width),
+            )?;
+            compute(&mut self.workspace, node, AvailableSpace::Definite(width))?;
+            let height = self.workspace.layout(node)?.size.height;
+            cell.leave(&mut self.workspace, node)?;
 
-            let height = self.tree.layout(placed.node)?.size.height;
-            if placed.rows == 1 {
-                row_heights[placed.row] = row_heights[placed.row].max(height);
+            if cell.place.rows == 1 {
+                let row_height = &mut row_heights[cell.place.row];
+                *row_height = row_height.max(height);
             } else {
-                tall_cells.push((placed.row..placed.row + placed.rows, height));
+                tall_cells.push((cell.place.row_range(), height));
             }
         }
         for (rows, height) in tall_cells {
@@ -183,7 +203,7 @@ impl<'a> PreparedTable<'a> {
     /// Turns the cells into blocks.
     pub(crate) fn place(
         mut self,
-        builder: &mut TreeBuilder<'a, '_, '_>,
+        problems: &mut Problems,
         around: Surroundings<'a>,
         width: f32,
     ) -> Result<TableRows<'a>, LayoutError> {
@@ -203,30 +223,39 @@ impl<'a> PreparedTable<'a> {
                 top: row_tops[index],
                 height: row_heights[index],
                 background: row_background(self.table, index),
-                cells: Vec::new(),
+                cells: Vec::with_capacity(self.columns.len()),
                 joins_next: false,
             })
             .collect();
 
-        let outer_tree = std::mem::replace(&mut builder.tree, self.tree);
-        for placed in &self.cells {
+        for mut cell in self.cells {
+            let width = column_widths[cell.place.column_range()].iter().sum();
+            let node = cell.enter(
+                self.table,
+                &mut self.workspace,
+                taffy::Dimension::length(width),
+            )?;
+            compute(&mut self.workspace, node, AvailableSpace::Definite(width))?;
+
+            let place = &cell.place;
             let origin = Origin {
-                x: column_starts[placed.column],
-                y: row_tops[placed.row],
+                x: column_starts[place.column],
+                y: row_tops[place.row],
             };
             let inside = Surroundings {
-                element: placed.element,
+                element: cell.element,
                 origin,
                 ..around
             };
-            let mut block = builder.collect_container(&placed.cell.content, placed.node, inside)?;
-            let height = row_tops[placed.row + placed.rows] - origin.y;
+            let mut collector = Collector {
+                tree: &mut self.workspace,
+                problems,
+            };
+            let mut block = collector.collect_container(&place.cell.content, node, inside)?;
+            let height = row_tops[place.row + place.rows] - origin.y;
             let free = height - block.height;
-            let shift = match placed
-                .cell
-                .vertical_align
-                .unwrap_or(self.table.vertical_align)
-            {
+            let align = place.cell.vertical_align;
+            let shift = match align.unwrap_or(self.table.vertical_align) {
                 VerticalAlign::Top => 0.0,
                 VerticalAlign::Middle => free / 2.0,
                 VerticalAlign::Bottom => free,
@@ -234,12 +263,11 @@ impl<'a> PreparedTable<'a> {
             translate_content(&mut block.content, shift);
             block.height = height;
             block.old_bottom = origin.y + height;
-            rows[placed.row].cells.push(block);
-            for row in &mut rows[placed.row..placed.row + placed.rows - 1] {
+            rows[place.row].cells.push(block);
+            for row in &mut rows[place.row..place.row + place.rows - 1] {
                 row.joins_next = true;
             }
         }
-        builder.tree = outer_tree;
 
         Ok(TableRows {
             x: around.origin.x,
@@ -262,8 +290,19 @@ struct CellPlace<'a> {
     cell: &'a Cell,
     row: usize,
     column: usize,
+    /// At least one, and not past the end of the table.
     rows: usize,
     columns: usize,
+}
+
+impl CellPlace<'_> {
+    fn column_range(&self) -> Range<usize> {
+        self.column..self.column + self.columns
+    }
+
+    fn row_range(&self) -> Range<usize> {
+        self.row..self.row + self.rows
+    }
 }
 
 /// Puts each cell in the first column that is still free, as in HTML.
@@ -335,20 +374,19 @@ fn add_empty_cells(places: &mut Vec<CellPlace<'_>>, row_count: usize, column_cou
     places.sort_by_key(|place| (place.row, place.column));
 }
 
-fn add_cells<'a>(
+fn prepare_cells<'a>(
     table: &'a Table,
-    placed: &CellPlaces<'a>,
-    builder: &mut TreeBuilder<'a, '_, '_>,
+    places: CellPlaces<'a>,
+    preparer: &mut Preparer<'a, '_, '_>,
     around: Around<'a, '_>,
 ) -> Result<Vec<PlacedCell<'a>>, LayoutError> {
     let table_style = table.text_style.clone().or(around.text.style);
-    let table_tag = builder.add_tag(TagKind::Table, around.tag);
-    let mut rows = table.header.iter().chain(&table.rows).enumerate();
-    let mut places = placed.places.iter().peekable();
-    let mut cells = Vec::with_capacity(placed.places.len());
+    let table_tag = preparer.add_tag(TagKind::Table, around.tag);
+    let mut cells = Vec::with_capacity(places.places.len());
+    let mut places = places.places.into_iter().peekable();
     let mut part_tag = None;
 
-    for (index, row) in &mut rows {
+    for (index, row) in table.header.iter().chain(&table.rows).enumerate() {
         let is_header = index < table.header.len();
         if index == 0 || index == table.header.len() {
             let part = if is_header {
@@ -356,9 +394,9 @@ fn add_cells<'a>(
             } else {
                 TagKind::TableBody
             };
-            part_tag = builder.add_tag(part, table_tag);
+            part_tag = preparer.add_tag(part, table_tag);
         }
-        let row_tag = builder.add_tag(TagKind::TableRow, part_tag);
+        let row_tag = preparer.add_tag(TagKind::TableRow, part_tag);
         let row_style = row
             .text_style
             .clone()
@@ -374,67 +412,48 @@ fn add_cells<'a>(
                 .get(place.column)
                 .and_then(|column| column.align)
                 .unwrap_or(around.text.align);
+            let content = &place.cell.content;
             let inside = Around {
-                element: place.cell.content.style.id.as_deref().or(around.element),
+                element: content.style.id.as_deref().or(around.element),
                 text: Inherited {
                     style: &row_style,
                     align,
                 },
-                tag: cell_tag(builder, place, is_header, row_tag),
+                tag: preparer.add_tag(cell_tag(&place, is_header), row_tag),
             };
+            let mut leaves = Vec::new();
+            preparer.prepare_container(content, inside, &mut leaves)?;
             cells.push(PlacedCell {
-                cell: place.cell,
-                node: add_cell(table, place.cell, builder, inside)?,
+                place,
                 element: inside.element,
-                row: place.row,
-                column: place.column,
-                rows: place.rows,
-                columns: place.columns,
+                leaves,
             });
         }
     }
     Ok(cells)
 }
 
-fn cell_tag(
-    builder: &mut TreeBuilder<'_, '_, '_>,
-    place: &CellPlace<'_>,
-    is_header: bool,
-    row_tag: Option<TagId>,
-) -> Option<TagId> {
+fn cell_tag(place: &CellPlace<'_>, is_header: bool) -> TagKind {
     let names = if is_header {
         Some(CellNames::Column)
     } else {
         place.cell.names_row.then_some(CellNames::Row)
     };
-    let kind = TagKind::TableCell {
+    TagKind::TableCell {
         names,
         column_span: place.columns,
         row_span: place.rows,
-    };
-    builder.add_tag(kind, row_tag)
+    }
 }
 
-fn add_cell<'a>(
-    table: &Table,
-    cell: &'a Cell,
-    builder: &mut TreeBuilder<'a, '_, '_>,
-    around: Around<'a, '_>,
-) -> Result<NodeId, LayoutError> {
-    let padding = cell.padding.unwrap_or(table.cell_padding);
-    require_valid_edges("cell padding", padding)?;
-    let mut style = container_style(&cell.content)?;
-    style.padding = padding_of(padding);
-    builder.add_container(&cell.content, style, around)
-}
-
-fn padding_of(edges: Edges) -> taffy::Rect<LengthPercentage> {
-    taffy::Rect {
+fn padding_of(edges: Edges) -> Result<taffy::Rect<LengthPercentage>, LayoutError> {
+    require_valid_edges("cell padding", edges)?;
+    Ok(taffy::Rect {
         left: LengthPercentage::length(edges.left.points()),
         right: LengthPercentage::length(edges.right.points()),
         top: LengthPercentage::length(edges.top.points()),
         bottom: LengthPercentage::length(edges.bottom.points()),
-    }
+    })
 }
 
 fn row_background(table: &Table, index: usize) -> Option<Color> {
@@ -464,15 +483,11 @@ fn column_ranges(table: &Table, count: usize) -> Result<Vec<ColumnRange>, Layout
     Ok(ranges)
 }
 
-fn cell_width(
+fn width_at(
     tree: &mut Tree<'_>,
     node: NodeId,
-    width: AvailableSpace,
+    available: AvailableSpace,
 ) -> Result<f32, LayoutError> {
-    let available = taffy::Size {
-        width,
-        height: AvailableSpace::MaxContent,
-    };
     compute(tree, node, available)?;
     Ok(tree.layout(node)?.size.width)
 }

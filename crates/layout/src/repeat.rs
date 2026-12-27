@@ -152,7 +152,7 @@ impl RepeatedContent<'_> {
                 let blocks =
                     measure(std::slice::from_ref(page.as_ref()), room, context, findings)?.blocks;
                 let mut canvas = Canvas::single(*area);
-                canvas.paint(&blocks)?;
+                canvas.paint(blocks)?;
                 Ok(vec![PaintItem::Rotated(RotatedItems {
                     degrees: *degrees,
                     center_x: area.width / 2.0,
@@ -171,7 +171,7 @@ impl RepeatedContent<'_> {
                     ..*area
                 };
                 let mut canvas = Canvas::single(origin);
-                canvas.paint(&measured.blocks)?;
+                canvas.paint(measured.blocks)?;
                 Ok(canvas.into_items())
             }
         }

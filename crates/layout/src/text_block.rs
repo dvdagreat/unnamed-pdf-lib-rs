@@ -2,11 +2,12 @@
 
 use std::borrow::Cow;
 use std::ops::Range;
+use std::sync::Arc;
 
 use document::{Color, HeadingLevel, Length, SpanContent, TextAlign, TextBlock, TextStyle, pt};
 use text::{
-    Decoration, FontStyle, Fonts, Line, LineRun, ShapedText, TextError, TextOptions, TextProblem,
-    TextSpan,
+    Decoration, FontFace, FontMetrics, FontStyle, Fonts, Line, LineRun, ShapedText, TextError,
+    TextOptions, TextProblem, TextSize, TextSpan,
 };
 
 use crate::geometry::require_valid;
@@ -40,19 +41,21 @@ pub(crate) struct PageNumbers {
     pub(crate) count: usize,
 }
 
+/// Text that can still be laid out at any width.
 pub(crate) struct PreparedText<'a> {
-    fonts: &'a Fonts,
     shaped: ShapedText<'a>,
-    spans: Vec<SpanPaint>,
-    align: TextAlign,
-    tag: Option<TagId>,
+    looks: TextLooks,
     /// The latest result, because the layout engine asks for the same width repeatedly.
-    measured: Option<Measured>,
+    measured: Option<(f32, TextSize)>,
 }
 
-struct Measured {
-    max_width: f32,
-    lines: Vec<Line>,
+/// What is needed to paint text once its lines are known.
+#[derive(Clone)]
+pub(crate) struct TextLooks {
+    text: Arc<str>,
+    spans: Vec<SpanPaint>,
+    align: TextAlign,
+    pub(crate) tag: Option<TagId>,
 }
 
 /// A line with its position on the page.
@@ -66,16 +69,9 @@ pub(crate) struct PlacedLine {
 #[derive(Clone, Copy)]
 struct SpanPaint {
     color: Color,
-    size: f32,
-    underline: bool,
-    strikethrough: bool,
-}
-
-/// The size of content that is measured by itself.
-pub(crate) struct ContentSize {
-    pub(crate) width: f32,
-    pub(crate) height: f32,
-    pub(crate) first_baseline: Option<f32>,
+    /// Already multiplied by the font size.
+    underline: Option<Decoration>,
+    strikethrough: Option<Decoration>,
 }
 
 /// How wide a text may become.
@@ -149,12 +145,25 @@ impl<'a> PreparedText<'a> {
             language: context.language,
             line_height: block.line_height,
         };
+        let shaped = ShapedText::new(&spans, context.fonts, options)?;
+        let paints = styles
+            .iter()
+            .enumerate()
+            .map(|(index, style)| {
+                let face = shaped
+                    .span_font(index)
+                    .and_then(|font| context.fonts.face(font));
+                span_paint(style, face.map(FontFace::metrics))
+            })
+            .collect();
         Ok(Self {
-            fonts: context.fonts,
-            shaped: ShapedText::new(&spans, context.fonts, options)?,
-            spans: styles.iter().map(span_paint).collect(),
-            align: block.align.unwrap_or(align),
-            tag,
+            looks: TextLooks {
+                text: shaped.text().into(),
+                spans: paints,
+                align: block.align.unwrap_or(align),
+                tag,
+            },
+            shaped,
             measured: None,
         })
     }
@@ -163,49 +172,33 @@ impl<'a> PreparedText<'a> {
         self.shaped.problems()
     }
 
-    pub(crate) fn measure(&mut self, limit: WidthLimit) -> Result<ContentSize, TextError> {
+    #[allow(clippy::float_cmp)]
+    pub(crate) fn measure(&mut self, limit: WidthLimit) -> TextSize {
         let max_width = match limit {
             WidthLimit::Exact(width) => width,
             WidthLimit::Narrowest => self.shaped.min_width(),
             WidthLimit::Unlimited => f32::INFINITY,
         };
-        let lines = self.lines(max_width)?;
-        Ok(ContentSize {
-            width: lines.iter().map(|line| line.width).fold(0.0, f32::max),
-            height: lines.iter().map(Line::height).sum(),
-            first_baseline: lines.first().map(|line| line.above),
-        })
-    }
-
-    #[allow(clippy::float_cmp)]
-    fn lines(&mut self, max_width: f32) -> Result<&[Line], TextError> {
-        let is_known = self
-            .measured
-            .as_ref()
-            .is_some_and(|measured| measured.max_width == max_width);
-        if !is_known {
-            self.measured = Some(Measured {
-                max_width,
-                lines: self.shaped.lines(max_width)?,
-            });
+        match self.measured {
+            Some((width, size)) if width == max_width => size,
+            _ => {
+                let size = self.shaped.measure(max_width);
+                self.measured = Some((max_width, size));
+                size
+            }
         }
-        Ok(self
-            .measured
-            .as_ref()
-            .map_or(&[], |measured| &measured.lines))
     }
 
-    pub(crate) fn take_lines(&mut self, width: f32) -> Result<Vec<Line>, TextError> {
-        self.lines(width)?;
-        Ok(self
-            .measured
-            .take()
-            .map_or(Vec::new(), |measured| measured.lines))
+    /// Settles on a width and drops everything that is not needed for painting.
+    pub(crate) fn finish(self, width: f32) -> Result<(Vec<Line>, TextLooks), TextError> {
+        Ok((self.shaped.lines(width)?, self.looks))
     }
+}
 
+impl TextLooks {
     /// Paints lines that belong to the same page.
     pub(crate) fn paint(&self, lines: Vec<PlacedLine>, width: f32) -> PaintedText {
-        let mut runs = Vec::new();
+        let mut runs = Vec::with_capacity(lines.iter().map(|placed| placed.line.runs.len()).sum());
         let mut decorations = Vec::new();
         for PlacedLine { mut line, x, top } in lines {
             let x = x + self.align_line(&mut line, width);
@@ -219,7 +212,7 @@ impl<'a> PreparedText<'a> {
         }
         PaintedText {
             tag: self.tag,
-            text: self.shaped.text().into(),
+            text: Arc::clone(&self.text),
             runs,
             decorations,
         }
@@ -237,7 +230,7 @@ impl<'a> PreparedText<'a> {
             TextAlign::Right => free,
             TextAlign::Justify if line.ends_paragraph => start,
             TextAlign::Justify => {
-                line.justify(self.shaped.text(), width);
+                line.justify(&self.text, width);
                 let left_over = (width - line.width).max(0.0);
                 if line.is_right_to_left {
                     left_over
@@ -266,30 +259,16 @@ impl<'a> PreparedText<'a> {
         let mut painted = Vec::new();
         for (span, extent) in span_extents(line) {
             let paint = self.spans[span];
-            let Some(face) = self
-                .shaped
-                .span_font(span)
-                .and_then(|font| self.fonts.face(font))
-            else {
-                continue;
-            };
-            let metrics = face.metrics();
-            let mut draw = |decoration: Decoration| {
+            for decoration in [paint.underline, paint.strikethrough].into_iter().flatten() {
                 painted.push(PaintedLine {
                     rect: Rect {
                         x: x + extent.start,
-                        y: baseline - decoration.offset * paint.size,
+                        y: baseline - decoration.offset,
                         width: extent.end - extent.start,
-                        height: decoration.thickness * paint.size,
+                        height: decoration.thickness,
                     },
                     color: paint.color,
                 });
-            };
-            if paint.underline {
-                draw(metrics.underline);
-            }
-            if paint.strikethrough {
-                draw(metrics.strikethrough);
             }
         }
         painted
@@ -357,11 +336,20 @@ fn text_span<'a>(text: &'a str, style: &'a TextStyle) -> TextSpan<'a> {
     }
 }
 
-fn span_paint(style: &TextStyle) -> SpanPaint {
+fn span_paint(style: &TextStyle, metrics: Option<&FontMetrics>) -> SpanPaint {
+    let size = size_of(style).points();
+    let scaled = |is_enabled: Option<bool>, line_of: fn(&FontMetrics) -> Decoration| {
+        let line = metrics
+            .filter(|_| is_enabled.unwrap_or(false))
+            .map(line_of)?;
+        Some(Decoration {
+            offset: line.offset * size,
+            thickness: line.thickness * size,
+        })
+    };
     SpanPaint {
         color: style.color.unwrap_or(Color::BLACK),
-        size: size_of(style).points(),
-        underline: style.underline.unwrap_or(false),
-        strikethrough: style.strikethrough.unwrap_or(false),
+        underline: scaled(style.underline, |metrics| metrics.underline),
+        strikethrough: scaled(style.strikethrough, |metrics| metrics.strikethrough),
     }
 }

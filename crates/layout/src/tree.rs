@@ -1,16 +1,20 @@
 //! Components with their places on an endless page.
 
 use document::{BoxStyle, Color, Component, Position};
+use taffy::{AvailableSpace, Display, Style, TaffyTree};
 use text::Line;
 
 use crate::LayoutError;
-use crate::builder::TreeBuilder;
+use crate::collect::{Collector, Surroundings};
+use crate::nodes::{add_nodes, compute};
 use crate::picture::PlacedPicture;
+use crate::prepare::{Around, Preparer};
 use crate::problem::Problems;
 use crate::tags::Tags;
-use crate::text_block::{PreparedText, TextContext};
+use crate::text_block::{TextContext, TextLooks};
 
 /// Positions are in points from the top left corner of the content.
+#[derive(Clone)]
 pub(crate) struct Block<'a> {
     /// The id of the component or of the nearest one around it.
     pub(crate) element: Option<&'a str>,
@@ -25,15 +29,17 @@ pub(crate) struct Block<'a> {
     pub(crate) content: BlockContent<'a>,
 }
 
+#[derive(Clone)]
 pub(crate) enum BlockContent<'a> {
     Children(Vec<Block<'a>>),
-    Text(Box<TextLines<'a>>),
+    Text(Box<TextLines>),
     Table(Box<TableRows<'a>>),
     Picture(PlacedPicture<'a>),
 }
 
-pub(crate) struct TextLines<'a> {
-    pub(crate) text: PreparedText<'a>,
+#[derive(Clone)]
+pub(crate) struct TextLines {
+    pub(crate) looks: TextLooks,
     pub(crate) lines: Vec<Line>,
     /// The top of each line, on the same scale as [`Block::y`].
     pub(crate) tops: Vec<f32>,
@@ -41,6 +47,7 @@ pub(crate) struct TextLines<'a> {
     pub(crate) width: f32,
 }
 
+#[derive(Clone)]
 pub(crate) struct TableRows<'a> {
     pub(crate) x: f32,
     pub(crate) width: f32,
@@ -51,6 +58,7 @@ pub(crate) struct TableRows<'a> {
     pub(crate) header_copies: Vec<f32>,
 }
 
+#[derive(Clone)]
 pub(crate) struct TableRow<'a> {
     pub(crate) top: f32,
     pub(crate) height: f32,
@@ -183,5 +191,33 @@ pub(crate) fn measure<'a>(
     context: TextContext<'a>,
     findings: &mut Findings<'_>,
 ) -> Result<Measured<'a>, LayoutError> {
-    TreeBuilder::new(context, findings).place(components, room)
+    let mut leaves = Vec::new();
+    let mut preparer = Preparer { context, findings };
+    preparer.prepare(components, Around::nothing(context), &mut leaves)?;
+
+    let mut tree = TaffyTree::new();
+    let nodes = add_nodes(&mut tree, components, &mut leaves.into_iter())?;
+    let root = tree.new_with_children(root_style(room), &nodes)?;
+    compute(&mut tree, root, AvailableSpace::Definite(room.width))?;
+
+    let height = tree.layout(root)?.size.height;
+    let mut collector = Collector {
+        tree: &mut tree,
+        problems: findings.problems,
+    };
+    let blocks = collector.collect(components, root, Surroundings::default())?;
+    collector.report_wide_blocks(&blocks, room.width);
+    Ok(Measured { blocks, height })
+}
+
+fn root_style(room: Room) -> Style {
+    let length = taffy::Dimension::length;
+    Style {
+        display: Display::Block,
+        size: taffy::Size {
+            width: length(room.width),
+            height: room.height.map_or(taffy::Dimension::auto(), length),
+        },
+        ..Style::default()
+    }
 }
