@@ -1,14 +1,19 @@
 #![allow(clippy::unwrap_used)]
 
-use document::{Container, Document, Edges, PageSize, Paragraph, Position, Section, Watermark, pt};
-use layout::{ContentProblem, Layout, PaintItem, ProblemKind, layout};
+use document::{
+    Color, Container, Document, Edges, PageSize, Paragraph, Position, Section, Watermark, pt,
+};
+use layout::{ContentProblem, Layout, LayoutError, PaintItem, ProblemKind, layout};
 use text::{FontFamily, Fonts};
 
 const LINE: f32 = 10.0;
 
+fn fonts() -> Fonts {
+    Fonts::new().family(FontFamily::new("Inter", fonts::INTER.regular).unwrap())
+}
+
 fn arrange(document: &Document) -> Layout {
-    let fonts = Fonts::new().family(FontFamily::new("Inter", fonts::INTER.regular).unwrap());
-    layout(document, &fonts).unwrap()
+    layout(document, &fonts()).unwrap()
 }
 
 fn problems(section: Section) -> Vec<ContentProblem> {
@@ -124,6 +129,26 @@ fn an_absolute_element_that_leaves_the_page_is_reported() {
     let found = problems(page().child(note(4)));
     assert_eq!(found.len(), 1);
     assert_excess(&found[0], "note", 20.0);
+}
+
+#[test]
+fn a_header_that_leaves_a_sliver_covers_the_content_too() {
+    let covers = |height: f32| {
+        let header = Container::new().height(pt(height)).id("header");
+        let section = page().header(header).child(Paragraph::new("content"));
+        !problems(section).is_empty()
+    };
+    assert!(!covers(150.0));
+    assert!(covers(305.0));
+}
+
+#[test]
+fn a_component_very_far_down_is_an_error() {
+    let far = Container::new().position(Position::Relative).top(pt(1e30));
+    let section = page().child(far.height(pt(1.0)).background(Color::BLACK));
+    let result = layout(&Document::new().section(section), &fonts());
+    let error = result.map(|layout| layout.pages.len()).unwrap_err();
+    assert!(matches!(error, LayoutError::TooManyPages { .. }));
 }
 
 #[test]

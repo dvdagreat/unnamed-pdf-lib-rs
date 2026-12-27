@@ -78,6 +78,10 @@ pub(crate) fn layout_section<'a>(
     })
 }
 
+/// The part of the designed content height that a growing header and footer have
+/// to leave. With less room, a document would need a huge number of pages.
+const SMALLEST_CONTENT: f32 = 0.25;
+
 /// Places components below each other and continues on new pages.
 fn layout_flow(
     components: &[Component],
@@ -138,6 +142,7 @@ fn page_frame(
     };
     let mut margin = style.margin;
     let mut content = content_inside(margin).ok_or(LayoutError::NoRoomForContent)?;
+    let least_height = content.height * SMALLEST_CONTENT;
 
     for (component, is_header) in [(&section.header, true), (&section.footer, false)] {
         let Some(component) = component else { continue };
@@ -152,7 +157,8 @@ fn page_frame(
             continue;
         }
         *side = height;
-        if let Some(smaller) = content_inside(grown) {
+        let smaller = content_inside(grown).filter(|smaller| smaller.height >= least_height);
+        if let Some(smaller) = smaller {
             (margin, content) = (grown, smaller);
         } else {
             let element = component.box_style().id.as_deref();

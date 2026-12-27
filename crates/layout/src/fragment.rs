@@ -14,6 +14,8 @@ use crate::tree::{Block, BlockContent, TableRow, TableRows, TextLines};
 /// Differences below this many points are rounding noise.
 const TOLERANCE: f32 = 0.01;
 
+pub(crate) const PAGE_LIMIT: usize = 100_000;
+
 /// A page never ends or starts with a single line of a longer paragraph.
 const MIN_LINES_TOGETHER: usize = 2;
 
@@ -35,7 +37,8 @@ impl Pages {
 
     #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
     pub(crate) fn index_at(self, y: f32) -> usize {
-        ((y + TOLERANCE) / self.height).max(0.0) as usize
+        let index = ((y + TOLERANCE) / self.height).max(0.0) as usize;
+        index.min(PAGE_LIMIT)
     }
 
     /// The page that holds the last part of something that ends at `bottom`.
@@ -49,7 +52,8 @@ impl Pages {
     }
 
     fn next_top(self, y: f32) -> f32 {
-        self.top_of(self.index_at(y) + 1)
+        // Past the last possible page, nothing moves back up.
+        self.top_of(self.index_at(y) + 1).max(y)
     }
 
     fn is_top(self, y: f32) -> bool {

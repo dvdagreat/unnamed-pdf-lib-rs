@@ -3,7 +3,7 @@
 use document::{Border, BoxStyle, Color, Divider, LinePattern, TableLines};
 
 use crate::divider;
-use crate::fragment::{Pages, translate};
+use crate::fragment::{PAGE_LIMIT, Pages, translate};
 use crate::link::LinkTargets;
 use crate::list::Marker;
 use crate::paint::{PaintItem, PaintedBorder, PaintedBox, PaintedImage, PaintedLink, Radii};
@@ -11,8 +11,6 @@ use crate::picture::PlacedPicture;
 use crate::text_block::PlacedLine;
 use crate::tree::{Block, BlockContent, TableRow, TableRows, TextLines};
 use crate::{LayoutError, Rect};
-
-const PAGE_LIMIT: usize = 100_000;
 
 /// Pages that grow in number as blocks are painted on them.
 pub(crate) struct Canvas<'l> {
