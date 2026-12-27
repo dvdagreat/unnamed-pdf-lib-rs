@@ -1,18 +1,28 @@
+use std::collections::BTreeSet;
+
 use document::{Color, Edges, pt};
 use layout::{Page, PaintItem, PaintedBorder, PaintedBox, Radii, Rect};
 use pdf_writer::{Content, Name};
 
+use crate::opacity;
 use crate::path::add_rect;
 
 /// Decoration is marked as an artifact so that screen readers skip it.
 const ARTIFACT: Name = Name(b"Artifact");
 
-/// Writes the drawing instructions of one page.
-pub(crate) fn draw_page(page: &Page) -> Vec<u8> {
+/// The drawing instructions of one page and what they refer to.
+pub(crate) struct PageContent {
+    pub(crate) instructions: Vec<u8>,
+    pub(crate) alphas: BTreeSet<u8>,
+}
+
+pub(crate) fn draw_page(page: &Page) -> PageContent {
     let mut painter = Painter {
         content: Content::new(),
         page_height: page.size.height,
         fill: None,
+        alpha: u8::MAX,
+        alphas: BTreeSet::new(),
     };
     if let Some(color) = page.background {
         painter.draw_background(Rect::covering(page.size), color);
@@ -20,7 +30,10 @@ pub(crate) fn draw_page(page: &Page) -> Vec<u8> {
     for item in &page.items {
         painter.draw(item);
     }
-    painter.content.finish().to_vec()
+    PageContent {
+        instructions: painter.content.finish().to_vec(),
+        alphas: painter.alphas,
+    }
 }
 
 /// Ends the background under the middle of an opaque border.
@@ -43,6 +56,8 @@ struct Painter {
     content: Content,
     page_height: f32,
     fill: Option<Color>,
+    alpha: u8,
+    alphas: BTreeSet<u8>,
 }
 
 impl Painter {
@@ -89,6 +104,8 @@ impl Painter {
     }
 
     fn set_fill(&mut self, color: Color) {
+        self.set_alpha(color.alpha);
+        let color = color.with_alpha(u8::MAX);
         if self.fill == Some(color) {
             return;
         }
@@ -96,5 +113,16 @@ impl Painter {
             [color.red, color.green, color.blue].map(|channel| f32::from(channel) / 255.0);
         self.content.set_fill_rgb(red, green, blue);
         self.fill = Some(color);
+    }
+
+    fn set_alpha(&mut self, alpha: u8) {
+        if self.alpha == alpha {
+            return;
+        }
+        opacity::with_name(alpha, |name| {
+            self.content.set_parameters(name);
+        });
+        self.alphas.insert(alpha);
+        self.alpha = alpha;
     }
 }

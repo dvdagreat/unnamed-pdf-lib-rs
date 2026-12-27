@@ -6,6 +6,7 @@ use pdf_writer::{Finish, Name, Pdf, Rect, Ref, TextStr};
 use xxhash_rust::xxh3::xxh3_128;
 
 use crate::content::draw_page;
+use crate::opacity::{self, OpacityStates};
 use crate::{Accessibility, srgb, xmp};
 
 pub(crate) const PRODUCER: &str = "unnamed-pdf";
@@ -25,15 +26,17 @@ const FIRST_FREE: Ref = Ref::new(8);
 pub fn write(pages: &[Page], metadata: &Metadata, accessibility: Accessibility) -> Vec<u8> {
     let mut pdf = Pdf::new();
     let mut next = FIRST_FREE;
+    let mut opacity = OpacityStates::default();
 
     let page_ids: Vec<Ref> = pages
         .iter()
-        .map(|page| write_page(&mut pdf, &mut next, page))
+        .map(|page| write_page(&mut pdf, &mut next, &mut opacity, page))
         .collect();
     pdf.pages(PAGE_TREE)
         .count(i32::try_from(page_ids.len()).unwrap_or(i32::MAX))
         .kids(page_ids);
 
+    opacity.write(&mut pdf);
     write_info(&mut pdf, metadata);
     pdf.metadata(XMP, xmp::packet(metadata, accessibility).as_bytes());
     pdf.icc_profile(COLOR_PROFILE, &srgb::profile()).n(3);
@@ -45,18 +48,32 @@ pub fn write(pages: &[Page], metadata: &Metadata, accessibility: Accessibility) 
     pdf.finish()
 }
 
-fn write_page(pdf: &mut Pdf, next: &mut Ref, page: &Page) -> Ref {
+fn write_page(pdf: &mut Pdf, next: &mut Ref, opacity: &mut OpacityStates, page: &Page) -> Ref {
     let page_id = next.bump();
     let content_id = next.bump();
 
-    pdf.stream(content_id, &draw_page(page));
+    let content = draw_page(page);
+    pdf.stream(content_id, &content.instructions);
 
     let mut dictionary = pdf.page(page_id);
     dictionary
         .parent(PAGE_TREE)
         .media_box(Rect::new(0.0, 0.0, page.size.width, page.size.height))
         .contents(content_id);
-    dictionary.resources();
+    if !content.alphas.is_empty() {
+        dictionary.group().transparency().color_space().device_rgb();
+    }
+    let mut resources = dictionary.resources();
+    let mut states = resources.ext_g_states();
+    for alpha in content.alphas {
+        let id = opacity.id_for(alpha, next);
+        opacity::with_name(alpha, |name| {
+            states.pair(name, id);
+        });
+    }
+    states.finish();
+    resources.finish();
+    dictionary.finish();
     page_id
 }
 
