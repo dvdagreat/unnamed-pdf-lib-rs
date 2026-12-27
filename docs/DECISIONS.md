@@ -371,3 +371,19 @@ Discs, circles and squares are drawn and not taken from a font, because many fon
 A marker is attached to the first line of its item. If that line moves to the next page, the marker moves too.
 
 The space for markers is as wide as the widest one needs, unless `indent` is set. Browsers use a fixed space, where long numbers can reach past the edge. If the first text of a list is written from right to left, the markers are on the right.
+
+## D-042: Links that could do harm are left out
+
+Decision, 2026-12-27 21:09
+
+A link leads to a web address or, with `#id`, to a component of the document. Pieces of text and whole components can be links.
+
+Links often come from customer data. Addresses that run code or open local files (`javascript`, `vbscript`, `data` and `file`) are left out, and so are links to an id that does not exist. Both are listed in the problems, so the PDF is still made.
+
+Links have no look of their own, because the design decides how they look. Browsers make them blue and underlined.
+
+## D-043: Links are tagged in headers and footers too
+
+Decision, 2026-12-27 21:09
+
+Screen readers skip repeated content, but PDF/UA-1 wants every clickable area to be tagged. So the text of a link in a footer is read, and the rest of the footer is not. Links in watermarks are not clickable, because viewers do not turn clickable areas.
