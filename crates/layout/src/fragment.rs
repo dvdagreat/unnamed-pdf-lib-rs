@@ -155,6 +155,10 @@ fn place(block: &mut Block<'_>, y: f32, pages: Pages) {
         }
         BlockContent::Text(text) => place_lines(text, shift, pages),
         BlockContent::Table(table) => place_rows(table, shift, pages),
+        BlockContent::Picture(picture) => {
+            picture.area.y += shift;
+            0.0
+        }
     };
     block.y += shift;
     block.height += growth.max(0.0);
@@ -172,6 +176,7 @@ pub(crate) fn translate_content(content: &mut BlockContent<'_>, shift: f32) {
         BlockContent::Children(children) => translate(children, shift),
         BlockContent::Text(text) => translate_lines(text, shift),
         BlockContent::Table(table) => translate_rows(table, 0..table.rows.len(), shift),
+        BlockContent::Picture(picture) => picture.area.y += shift,
     }
 }
 
@@ -336,6 +341,7 @@ fn smallest_start(block: &Block<'_>) -> f32 {
         BlockContent::Text(text) => text.tops[0] - block.y + first_lines_height(text),
         BlockContent::Children(children) => smallest_start_of_children(block, children),
         BlockContent::Table(table) => smallest_start_of_rows(block, table),
+        BlockContent::Picture(_) => block.height,
     }
 }
 

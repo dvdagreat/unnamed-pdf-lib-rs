@@ -7,6 +7,7 @@ mod fragment;
 mod geometry;
 mod page;
 mod paint;
+mod picture;
 mod problem;
 mod repeat;
 mod style;
@@ -28,7 +29,8 @@ pub use error::LayoutError;
 pub use geometry::{Rect, Size};
 pub use page::Page;
 pub use paint::{
-    PaintItem, PaintedBorder, PaintedBox, PaintedLine, PaintedRun, PaintedText, Radii, RotatedItems,
+    PaintItem, PaintedBorder, PaintedBox, PaintedImage, PaintedLine, PaintedRun, PaintedText,
+    Radii, RotatedItems,
 };
 pub use problem::{ContentProblem, ProblemKind};
 pub use tags::{CellNames, Tag, TagId, TagKind, Tags};

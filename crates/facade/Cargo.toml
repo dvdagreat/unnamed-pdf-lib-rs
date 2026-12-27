@@ -19,6 +19,7 @@ noto-sans = ["dep:fonts", "fonts/noto-sans"]
 
 [dependencies]
 document.workspace = true
+images.workspace = true
 layout.workspace = true
 fonts = { workspace = true, optional = true }
 pdf.workspace = true

@@ -16,6 +16,7 @@ document.workspace = true
 layout.workspace = true
 text.workspace = true
 flate2.workspace = true
+images.workspace = true
 pdf-writer.workspace = true
 subsetter.workspace = true
 thiserror.workspace = true

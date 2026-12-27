@@ -6,7 +6,7 @@ use document::HeadingLevel;
 use layout::{CellNames, Tag, TagId, TagKind, Tags};
 use pdf_writer::types::{StructRole, TableHeaderScope};
 use pdf_writer::writers::{StructElement, StructTreeRoot};
-use pdf_writer::{Finish, Pdf, Ref};
+use pdf_writer::{Finish, Pdf, Rect, Ref, TextStr};
 
 /// Links the content of the pages to the tags of the document.
 pub(crate) struct TagWriter<'a> {
@@ -21,6 +21,14 @@ struct TagPart {
     page: Ref,
     /// Number of the part on its page.
     marker: i32,
+    area: Option<Rect>,
+}
+
+/// A tag whose content is on a page.
+pub(crate) struct DrawnTag {
+    pub(crate) tag: TagId,
+    /// Where an image is.
+    pub(crate) area: Option<Rect>,
 }
 
 impl<'a> TagWriter<'a> {
@@ -37,14 +45,16 @@ impl<'a> TagWriter<'a> {
     }
 
     /// Adds the content of one page and returns the number that the page refers to it by.
-    pub(crate) fn add_page(&mut self, page: Ref, content: Vec<TagId>) -> i32 {
-        for (marker, &tag) in (0..).zip(&content) {
-            self.parts
-                .entry(tag)
-                .or_default()
-                .push(TagPart { page, marker });
+    pub(crate) fn add_page(&mut self, page: Ref, content: Vec<DrawnTag>) -> i32 {
+        for (marker, drawn) in (0..).zip(&content) {
+            self.parts.entry(drawn.tag).or_default().push(TagPart {
+                page,
+                marker,
+                area: drawn.area,
+            });
         }
-        self.pages.push(content);
+        self.pages
+            .push(content.into_iter().map(|drawn| drawn.tag).collect());
         as_number(self.pages.len() - 1)
     }
 
@@ -79,6 +89,7 @@ impl<'a> TagWriter<'a> {
             let mut element = pdf.struct_element(reference);
             element.kind(struct_role(&tag.kind)).parent(parent);
             write_attributes(&mut element, &tag.kind);
+            self.write_figure(&mut element, id, &tag.kind);
             let mut inside = element.children();
             for part in self.parts.get(&id).into_iter().flatten() {
                 inside
@@ -89,6 +100,19 @@ impl<'a> TagWriter<'a> {
             for child in children.get(&Some(id)).into_iter().flatten() {
                 inside.struct_element(ids[child]);
             }
+        }
+    }
+
+    fn write_figure(&self, element: &mut StructElement<'_>, id: TagId, kind: &TagKind) {
+        let TagKind::Figure { description } = kind else {
+            return;
+        };
+        if let Some(description) = description {
+            element.alt(TextStr(description));
+        }
+        let first = self.parts.get(&id).and_then(|parts| parts.first());
+        if let Some(area) = first.and_then(|part| part.area) {
+            element.attributes().push().layout().bbox(area);
         }
     }
 
@@ -172,6 +196,7 @@ const fn struct_role(kind: &TagKind) -> StructRole {
         TagKind::Heading(HeadingLevel::Four) => StructRole::H4,
         TagKind::Heading(HeadingLevel::Five) => StructRole::H5,
         TagKind::Heading(HeadingLevel::Six) => StructRole::H6,
+        TagKind::Figure { .. } => StructRole::Figure,
         TagKind::Table => StructRole::Table,
         TagKind::TableHeader => StructRole::THead,
         TagKind::TableBody => StructRole::TBody,

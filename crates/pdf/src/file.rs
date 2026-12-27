@@ -10,6 +10,7 @@ use crate::content::{PageContent, draw_page, with_font_name};
 use crate::font::UsedFonts;
 use crate::marks::{self, MarkShapes};
 use crate::opacity::{self, OpacityStates};
+use crate::pictures::{self, UsedImages};
 use crate::stream::{compress, compressed_stream};
 use crate::tags::TagWriter;
 use crate::{Accessibility, WriteError, srgb, xmp};
@@ -40,6 +41,7 @@ pub fn write(
         opacity: OpacityStates::default(),
         fonts: UsedFonts::new(fonts),
         marks: MarkShapes::default(),
+        images: UsedImages::default(),
         tags: TagWriter::new(&layout.tags),
     };
     let page_ids = layout
@@ -54,6 +56,7 @@ pub fn write(
     shared.opacity.write(&mut pdf);
     shared.fonts.write(&mut pdf, &mut shared.next)?;
     shared.marks.write(&mut pdf, fonts)?;
+    shared.images.write(&mut pdf, &mut shared.next);
     shared
         .tags
         .write(&mut pdf, TAG_TREE, DOCUMENT_TAG, &mut shared.next);
@@ -75,6 +78,7 @@ pub(crate) struct SharedObjects<'a> {
     pub(crate) opacity: OpacityStates,
     pub(crate) fonts: UsedFonts<'a>,
     pub(crate) marks: MarkShapes,
+    pub(crate) images: UsedImages,
     pub(crate) tags: TagWriter<'a>,
 }
 
@@ -101,7 +105,7 @@ fn write_page(
             .struct_parents(tag_list)
             .tab_order(TabOrder::StructureOrder);
     }
-    if !content.alphas.is_empty() {
+    if !content.alphas.is_empty() || content.has_transparent_image {
         dictionary.group().transparency().color_space().device_rgb();
     }
     write_resources(&mut dictionary.resources(), content, shared);
@@ -136,6 +140,11 @@ fn write_resources(
     for shape in content.marks {
         marks::with_name(shape, |name| {
             shapes.pair(name, shape);
+        });
+    }
+    for image in content.images {
+        pictures::with_name(image, |name| {
+            shapes.pair(name, image);
         });
     }
     shapes.finish();

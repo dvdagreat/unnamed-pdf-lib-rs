@@ -1,4 +1,4 @@
-use crate::{Component, Document, HeadingLevel, Metadata};
+use crate::{Component, Description, Document, HeadingLevel, Metadata, Picture};
 
 /// A detail that PDF/UA-1 needs and the document does not have.
 #[derive(Clone, Debug, PartialEq, Eq, thiserror::Error)]
@@ -18,6 +18,13 @@ pub enum AccessibilityWarning {
         previous: Option<HeadingLevel>,
         level: HeadingLevel,
     },
+
+    #[error("{} has no description", describe_image(.id.as_deref()))]
+    MissingDescription { id: Option<String> },
+}
+
+fn describe_image(id: Option<&str>) -> String {
+    id.map_or("an image".to_owned(), |id| format!("the image `{id}`"))
 }
 
 fn describe_previous(level: Option<HeadingLevel>) -> String {
@@ -32,7 +39,7 @@ impl Document {
         [check_title(&self.metadata), check_language(&self.metadata)]
             .into_iter()
             .flatten()
-            .chain(check_heading_levels(self))
+            .chain(check_content(self))
             .collect()
     }
 }
@@ -51,41 +58,61 @@ fn check_language(metadata: &Metadata) -> Option<AccessibilityWarning> {
     }
 }
 
-fn check_heading_levels(document: &Document) -> Vec<AccessibilityWarning> {
-    let mut levels = Vec::new();
+fn check_content(document: &Document) -> Vec<AccessibilityWarning> {
+    let mut check = ContentCheck::default();
     for section in &document.sections {
-        collect_heading_levels(&section.children, &mut levels);
+        check.visit(&section.children);
         for layer in &section.layers {
-            collect_heading_levels(&layer.children, &mut levels);
+            check.visit(&layer.children);
+        }
+    }
+    check.warnings
+}
+
+/// Walks through the components in reading order.
+#[derive(Default)]
+struct ContentCheck {
+    previous_level: Option<HeadingLevel>,
+    warnings: Vec<AccessibilityWarning>,
+}
+
+impl ContentCheck {
+    fn visit(&mut self, components: &[Component]) {
+        for component in components {
+            match component {
+                Component::Container(container) => self.visit(&container.children),
+                Component::Heading(heading) => self.check_level(heading.level),
+                Component::Paragraph(_) => {}
+                Component::Picture(picture) => self.check_description(picture),
+                Component::Table(table) => {
+                    let rows = table.header.iter().chain(&table.rows);
+                    for cell in rows.flat_map(|row| &row.cells) {
+                        self.visit(&cell.content.children);
+                    }
+                }
+            }
         }
     }
 
-    let previous = std::iter::once(None).chain(levels.iter().copied().map(Some));
-    previous
-        .zip(&levels)
-        .filter(|&(previous, &level)| level as u8 > previous.map_or(0, |level| level as u8) + 1)
-        .map(|(previous, &level)| AccessibilityWarning::SkippedHeadingLevel { previous, level })
-        .collect()
-}
+    fn check_level(&mut self, level: HeadingLevel) {
+        let previous = self.previous_level.replace(level);
+        if level as u8 > previous.map_or(0, |level| level as u8) + 1 {
+            self.warnings
+                .push(AccessibilityWarning::SkippedHeadingLevel { previous, level });
+        }
+    }
 
-fn collect_heading_levels(components: &[Component], levels: &mut Vec<HeadingLevel>) {
-    for component in components {
-        match component {
-            Component::Container(container) => {
-                collect_heading_levels(&container.children, levels);
-            }
-            Component::Heading(heading) => levels.push(heading.level),
-            Component::Paragraph(_) => {}
-            Component::Table(table) => {
-                for cell in table
-                    .header
-                    .iter()
-                    .chain(&table.rows)
-                    .flat_map(|row| &row.cells)
-                {
-                    collect_heading_levels(&cell.content.children, levels);
-                }
-            }
+    fn check_description(&mut self, picture: &Picture) {
+        let is_missing = match &picture.description {
+            Description::Missing => true,
+            Description::Text(text) => is_blank(Some(text)),
+            Description::Decorative => false,
+        };
+        if is_missing {
+            self.warnings
+                .push(AccessibilityWarning::MissingDescription {
+                    id: picture.style.id.clone(),
+                });
         }
     }
 }

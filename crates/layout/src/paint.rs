@@ -1,7 +1,8 @@
 use std::ops::Range;
 use std::sync::Arc;
 
-use document::Color;
+use document::{Color, Corners};
+use images::Image;
 use text::{FontId, Glyph};
 
 use crate::{Rect, TagId};
@@ -11,6 +12,7 @@ use crate::{Rect, TagId};
 pub enum PaintItem {
     Box(PaintedBox),
     Text(PaintedText),
+    Image(PaintedImage),
     Rotated(RotatedItems),
 }
 
@@ -35,6 +37,19 @@ pub struct PaintedText {
     pub runs: Vec<PaintedRun>,
     /// Underlines and strikethroughs, drawn over the text.
     pub decorations: Vec<PaintedLine>,
+}
+
+#[derive(Clone, Debug, PartialEq)]
+pub struct PaintedImage {
+    pub image: Image,
+    /// The place of the whole image.
+    pub rect: Rect,
+    /// The area that the image is cut to.
+    pub shape: Option<(Rect, Radii)>,
+    /// The part on this page, if the image continues on another.
+    pub visible: Option<Rect>,
+    /// Images without a tag are decoration.
+    pub tag: Option<TagId>,
 }
 
 /// Glyphs that share a font, size and color.
@@ -84,6 +99,15 @@ pub struct Radii {
 }
 
 impl Radii {
+    pub(crate) fn of(corners: Corners) -> Self {
+        Self {
+            top_left: corners.top_left.points(),
+            top_right: corners.top_right.points(),
+            bottom_right: corners.bottom_right.points(),
+            bottom_left: corners.bottom_left.points(),
+        }
+    }
+
     pub fn is_square(self) -> bool {
         self == Self::default()
     }

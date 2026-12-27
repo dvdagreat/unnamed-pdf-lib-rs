@@ -1,9 +1,10 @@
 //! Turns placed blocks into drawing instructions for each page.
 
-use document::{Border, BoxStyle, Color, Corners, TableLines};
+use document::{Border, BoxStyle, Color, TableLines};
 
 use crate::fragment::Pages;
-use crate::paint::{PaintItem, PaintedBorder, PaintedBox, Radii};
+use crate::paint::{PaintItem, PaintedBorder, PaintedBox, PaintedImage, Radii};
+use crate::picture::PlacedPicture;
 use crate::text_block::PlacedLine;
 use crate::tree::{Block, BlockContent, TableRow, TableRows, TextLines};
 use crate::{LayoutError, Rect};
@@ -67,6 +68,7 @@ impl Canvas {
                 BlockContent::Children(children) => self.paint_blocks(children, copying)?,
                 BlockContent::Text(text) => self.paint_text(text, copying)?,
                 BlockContent::Table(table) => self.paint_table(table, copying)?,
+                BlockContent::Picture(picture) => self.paint_picture(picture, copying)?,
             }
         }
         Ok(())
@@ -176,6 +178,39 @@ impl Canvas {
         Ok(())
     }
 
+    fn paint_picture(
+        &mut self,
+        picture: &PlacedPicture<'_>,
+        copying: Copying,
+    ) -> Result<(), LayoutError> {
+        let mut painted = picture.paint();
+        if copying.is_copy {
+            painted.tag = None;
+        }
+        let area = picture.area;
+        if area.width <= 0.0 || area.height <= 0.0 {
+            return Ok(());
+        }
+        let top = area.y + copying.shift;
+        let first = self.pages.index_at(top);
+        let last = self.pages.last_index_before(top + area.height).max(first);
+        for page in first..=last {
+            let on_page = |rect: Rect| Rect {
+                x: rect.x + self.content.x,
+                y: self.local_y(rect.y + copying.shift, page),
+                ..rect
+            };
+            let part = PaintedImage {
+                rect: on_page(painted.rect),
+                shape: painted.shape.map(|(area, radii)| (on_page(area), radii)),
+                visible: (first != last).then_some(self.content),
+                ..painted.clone()
+            };
+            self.add(page, PaintItem::Image(part))?;
+        }
+        Ok(())
+    }
+
     /// Edges that lie on other pages move just out of sight, so that borders and
     /// corners stay open where the box continues.
     fn part_on_page(&self, painted: &PaintedBox, page: usize, is_whole: bool) -> PaintedBox {
@@ -258,7 +293,7 @@ fn visible_box(style: &BoxStyle, rect: Rect) -> Option<PaintedBox> {
     (has_area && (background.is_some() || border.is_some())).then(|| PaintedBox {
         rect,
         visible: None,
-        radii: radii(style.radius).fitted_to(rect),
+        radii: Radii::of(style.radius).fitted_to(rect),
         background,
         border,
     })
@@ -268,13 +303,4 @@ fn painted_border(border: Border) -> Option<PaintedBorder> {
     let color = border.color.if_visible()?;
     let width = border.width.points();
     (width > 0.0).then_some(PaintedBorder { width, color })
-}
-
-fn radii(corners: Corners) -> Radii {
-    Radii {
-        top_left: corners.top_left.points(),
-        top_right: corners.top_right.points(),
-        bottom_right: corners.bottom_right.points(),
-        bottom_left: corners.bottom_left.points(),
-    }
 }

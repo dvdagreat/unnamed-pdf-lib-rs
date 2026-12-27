@@ -188,6 +188,7 @@ fn has_page_number(component: &Component) -> bool {
         Component::Container(container) => container.children.iter().any(has_page_number),
         Component::Heading(heading) => in_text(&heading.content),
         Component::Paragraph(paragraph) => in_text(&paragraph.content),
+        Component::Picture(_) => false,
         Component::Table(table) => table
             .header
             .iter()

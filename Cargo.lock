@@ -219,13 +219,22 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "00d174d5400e5e8fd687ad1049e2f578285fa914201b1af7e8b112a4546bd826"
 
 [[package]]
+name = "fdeflate"
+version = "0.3.7"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "1e6853b52649d4ac5c0bd02320cddc5ba956bdb407c4b75a2c6b75bf51500f8c"
+dependencies = [
+ "simd-adler32",
+]
+
+[[package]]
 name = "flate2"
 version = "1.1.11"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "626d4928326b646e70f65ed36fc7cf9f206bdb68a0019ee7c6b4709da4e084c4"
 dependencies = [
  "crc32fast",
- "miniz_oxide",
+ "miniz_oxide 0.9.1",
  "zlib-rs",
 ]
 
@@ -466,6 +475,16 @@ checksum = "4566d79b1fa17cb1520b5ec00f8d8865b2121b8e2e27a6ebbac504f45d86eb36"
 
 [[package]]
 name = "miniz_oxide"
+version = "0.8.9"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "1fa76a2c86f704bdb222d66965fb3d63269ce38518b83cb0575fca855ebb6316"
+dependencies = [
+ "adler2",
+ "simd-adler32",
+]
+
+[[package]]
+name = "miniz_oxide"
 version = "0.9.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "b63fbc4a50860e98e7b2aa7804ded1db5cbc3aff9193adaff57a6931bf7c4b4c"
@@ -505,6 +524,19 @@ dependencies = [
  "itoa",
  "memchr",
  "ryu",
+]
+
+[[package]]
+name = "png"
+version = "0.18.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "60769b8b31b2a9f263dae2776c37b1b28ae246943cf719eb6946a1db05128a61"
+dependencies = [
+ "bitflags",
+ "crc32fast",
+ "fdeflate",
+ "flate2",
+ "miniz_oxide 0.8.9",
 ]
 
 [[package]]
@@ -805,6 +837,7 @@ dependencies = [
  "unnamed-pdf",
  "unnamed-pdf-document",
  "unnamed-pdf-fonts",
+ "unnamed-pdf-images",
  "unnamed-pdf-layout",
  "unnamed-pdf-text",
  "unnamed-pdf-writer",
@@ -815,11 +848,23 @@ name = "unnamed-pdf-document"
 version = "0.0.0"
 dependencies = [
  "thiserror",
+ "unnamed-pdf-images",
 ]
 
 [[package]]
 name = "unnamed-pdf-fonts"
 version = "0.0.0"
+
+[[package]]
+name = "unnamed-pdf-images"
+version = "0.0.0"
+dependencies = [
+ "flate2",
+ "png",
+ "thiserror",
+ "xxhash-rust",
+ "zune-jpeg",
+]
 
 [[package]]
 name = "unnamed-pdf-layout"
@@ -829,6 +874,7 @@ dependencies = [
  "thiserror",
  "unnamed-pdf-document",
  "unnamed-pdf-fonts",
+ "unnamed-pdf-images",
  "unnamed-pdf-text",
 ]
 
@@ -854,6 +900,7 @@ dependencies = [
  "subsetter",
  "thiserror",
  "unnamed-pdf-document",
+ "unnamed-pdf-images",
  "unnamed-pdf-layout",
  "unnamed-pdf-text",
  "xmp-writer",
@@ -989,3 +1036,18 @@ name = "zlib-rs"
 version = "0.6.10"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "7e4ed0bf7436019eef56a2c8f4a7a7b420b63852ef94040b93a82877682feb14"
+
+[[package]]
+name = "zune-core"
+version = "0.5.6"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "7a0c9618cb48dd637f299644aee840956c4e0a4c758e53740bed4f0a780c595a"
+
+[[package]]
+name = "zune-jpeg"
+version = "0.5.19"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "e39092388c778273591853da532df6a144145767ed5e4f7ab7c909e1bd59ca15"
+dependencies = [
+ "zune-core",
+]

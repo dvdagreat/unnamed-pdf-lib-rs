@@ -7,6 +7,7 @@ mod glyphs;
 mod marks;
 mod opacity;
 mod path;
+mod pictures;
 mod srgb;
 mod stream;
 mod tags;

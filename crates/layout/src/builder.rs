@@ -6,18 +6,21 @@ use taffy::{
     compute_leaf_layout, style_helpers,
 };
 
-use crate::LayoutError;
+use crate::paint::Radii;
+use crate::picture::{PlacedPicture, PreparedPicture, keep_proportions, tag_kind};
 use crate::problem::ProblemKind;
 use crate::style::{box_style, container_style};
 use crate::table::PreparedTable;
 use crate::tags::{TagId, TagKind};
 use crate::text_block::{Inherited, PreparedText, TextContext, WidthLimit};
 use crate::tree::{Block, BlockContent, Findings, Measured, Room, TextLines};
+use crate::{LayoutError, Rect};
 
 /// The part of the layout that has content of its own to measure.
 pub(crate) enum Leaf<'a> {
     Text(Box<PreparedText<'a>>),
     Table(Box<PreparedTable<'a>>),
+    Picture(PreparedPicture<'a>),
 }
 
 /// The content of a leaf is taken out when its block is built.
@@ -159,6 +162,10 @@ impl<'a, 'p, 'f> TreeBuilder<'a, 'p, 'f> {
                             tag,
                         )?))
                     }
+                    Component::Picture(picture) => {
+                        let tag = tag_kind(picture).and_then(|kind| self.add_tag(kind, around.tag));
+                        Leaf::Picture(PreparedPicture { picture, tag })
+                    }
                     Component::Table(table) => {
                         Leaf::Table(Box::new(PreparedTable::new(table, self, around)?))
                     }
@@ -205,9 +212,11 @@ impl<'a, 'p, 'f> TreeBuilder<'a, 'p, 'f> {
                     .add(around.element, problem.clone().into());
             }
         }
-        Ok(self
-            .tree
-            .new_leaf_with_context(box_style(style)?, Some(leaf))?)
+        let mut style = box_style(style)?;
+        if let Leaf::Picture(prepared) = &leaf {
+            keep_proportions(&mut style, prepared.picture);
+        }
+        Ok(self.tree.new_leaf_with_context(style, Some(leaf))?)
     }
 
     /// Reads where the layout engine placed the children of `parent`.
@@ -226,7 +235,10 @@ impl<'a, 'p, 'f> TreeBuilder<'a, 'p, 'f> {
                     Component::Container(container) => {
                         self.collect_container(container, node, around)
                     }
-                    Component::Heading(_) | Component::Paragraph(_) | Component::Table(_) => {
+                    Component::Heading(_)
+                    | Component::Paragraph(_)
+                    | Component::Picture(_)
+                    | Component::Table(_) => {
                         self.collect_block(component.box_style(), node, around, Self::collect_leaf)
                     }
                 }
@@ -311,6 +323,28 @@ impl<'a, 'p, 'f> TreeBuilder<'a, 'p, 'f> {
                 Ok(BlockContent::Table(Box::new(
                     table.place(self, around, width)?,
                 )))
+            }
+            Some(Leaf::Picture(prepared)) => {
+                let outer = Rect {
+                    x: around.origin.x,
+                    y: around.origin.y,
+                    width: layout.size.width,
+                    height: layout.size.height,
+                };
+                let area = Rect {
+                    x: origin.x,
+                    y: origin.y,
+                    width,
+                    height: layout.size.height - edges.top - edges.bottom,
+                };
+                let radii = Radii::of(prepared.picture.style.radius)
+                    .fitted_to(outer)
+                    .inside_border(edges.left);
+                Ok(BlockContent::Picture(PlacedPicture {
+                    prepared,
+                    area,
+                    radii,
+                }))
             }
             None => Ok(BlockContent::Children(Vec::new())),
         }
@@ -398,6 +432,7 @@ fn measure_leaf(
             let measured = match leaf {
                 Leaf::Text(text) => text.measure(limit).map_err(LayoutError::from),
                 Leaf::Table(table) => table.measure(limit),
+                Leaf::Picture(picture) => Ok(picture.measure(limit)),
             };
             match measured {
                 Ok(measured) => {

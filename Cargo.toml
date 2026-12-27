@@ -12,6 +12,7 @@ publish = false
 
 [workspace.dependencies]
 document = { package = "unnamed-pdf-document", path = "crates/document" }
+images = { package = "unnamed-pdf-images", path = "crates/images" }
 layout = { package = "unnamed-pdf-layout", path = "crates/layout" }
 pdf = { package = "unnamed-pdf-writer", path = "crates/pdf" }
 text = { package = "unnamed-pdf-text", path = "crates/text" }
@@ -21,6 +22,7 @@ harfrust = "0.16.2"
 icu_segmenter = "2.4.0"
 lopdf = { version = "0.48.0", default-features = false }
 pdf-writer = "0.16.0"
+png = "0.18.1"
 skrifa = "0.50.0"
 subsetter = { version = "0.2.6", default-features = false }
 taffy = { version = "0.17.0", default-features = false, features = ["std", "taffy_tree", "flexbox", "block_layout", "content_size"] }
@@ -28,6 +30,7 @@ thiserror = "2.0.24"
 unicode-bidi = "0.3.18"
 xmp-writer = "0.3.4"
 xxhash-rust = { version = "0.8.21", features = ["xxh3"] }
+zune-jpeg = "0.5.19"
 
 [workspace.lints.rust]
 unsafe_code = "forbid"

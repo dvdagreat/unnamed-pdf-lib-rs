@@ -5,6 +5,7 @@ use text::Line;
 
 use crate::LayoutError;
 use crate::builder::TreeBuilder;
+use crate::picture::PlacedPicture;
 use crate::problem::Problems;
 use crate::tags::Tags;
 use crate::text_block::{PreparedText, TextContext};
@@ -28,6 +29,7 @@ pub(crate) enum BlockContent<'a> {
     Children(Vec<Block<'a>>),
     Text(Box<TextLines<'a>>),
     Table(Box<TableRows<'a>>),
+    Picture(PlacedPicture<'a>),
 }
 
 pub(crate) struct TextLines<'a> {
@@ -109,6 +111,7 @@ impl<'a> BlockContent<'a> {
                 .rows
                 .last()
                 .map_or(f32::NEG_INFINITY, TableRow::bottom),
+            Self::Picture(picture) => picture.area.bottom(),
         }
     }
 
@@ -120,6 +123,7 @@ impl<'a> BlockContent<'a> {
                 text.x + widest.fold(0.0, f32::max)
             }
             Self::Table(table) => table.x + table.width,
+            Self::Picture(picture) => picture.area.x + picture.area.width,
         }
     }
 
@@ -127,7 +131,7 @@ impl<'a> BlockContent<'a> {
     pub(crate) fn groups_mut(&mut self) -> Vec<&mut [Block<'a>]> {
         match self {
             Self::Children(children) => vec![children],
-            Self::Text(_) => Vec::new(),
+            Self::Text(_) | Self::Picture(_) => Vec::new(),
             Self::Table(table) => table
                 .rows
                 .iter_mut()
@@ -139,7 +143,7 @@ impl<'a> BlockContent<'a> {
     pub(crate) fn groups(&self) -> Vec<&[Block<'a>]> {
         match self {
             Self::Children(children) => vec![children],
-            Self::Text(_) => Vec::new(),
+            Self::Text(_) | Self::Picture(_) => Vec::new(),
             Self::Table(table) => table.rows.iter().map(|row| row.cells.as_slice()).collect(),
         }
     }

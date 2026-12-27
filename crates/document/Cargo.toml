@@ -12,6 +12,7 @@ publish.workspace = true
 name = "document"
 
 [dependencies]
+images.workspace = true
 thiserror.workspace = true
 
 [lints]

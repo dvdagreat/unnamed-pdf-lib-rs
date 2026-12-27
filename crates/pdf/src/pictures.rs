@@ -1,0 +1,123 @@
+//! Stores each image once, however often it is used.
+
+use std::collections::BTreeMap;
+
+use images::{Colors, Encoding, Image, Orientation, Prepared};
+use pdf_writer::types::Predictor;
+use pdf_writer::{Filter, Finish, Name, Pdf, Ref};
+
+use crate::stream::compress;
+
+const RGB: Name = Name(b"DeviceRGB");
+const GRAY: Name = Name(b"DeviceGray");
+
+#[derive(Default)]
+pub(crate) struct UsedImages {
+    used: BTreeMap<u128, (Ref, Image)>,
+}
+
+impl UsedImages {
+    pub(crate) fn id_for(&mut self, image: &Image, next: &mut Ref) -> Ref {
+        self.used
+            .entry(image.prepared().id)
+            .or_insert_with(|| (next.bump(), image.clone()))
+            .0
+    }
+
+    pub(crate) fn write(&self, pdf: &mut Pdf, next: &mut Ref) {
+        for (id, image) in self.used.values() {
+            write_image(pdf, *id, image.prepared(), next);
+        }
+    }
+}
+
+pub(crate) fn with_name<T>(image: Ref, use_name: impl FnOnce(Name) -> T) -> T {
+    use_name(Name(format!("Image{}", image.get()).as_bytes()))
+}
+
+/// Turns the unit square, which every image fills, so that the image is the right way up.
+pub(crate) fn orientation_matrices(orientation: Orientation) -> Vec<[f32; 6]> {
+    let turn = match orientation.quarter_turns % 4 {
+        1 => Some([0.0, -1.0, 1.0, 0.0, 0.0, 1.0]),
+        2 => Some([-1.0, 0.0, 0.0, -1.0, 1.0, 1.0]),
+        3 => Some([0.0, 1.0, -1.0, 0.0, 1.0, 0.0]),
+        _ => None,
+    };
+    let mirror = orientation
+        .is_mirrored
+        .then_some([-1.0, 0.0, 0.0, 1.0, 1.0, 0.0]);
+    turn.into_iter().chain(mirror).collect()
+}
+
+fn write_image(pdf: &mut Pdf, id: Ref, image: &Prepared, next: &mut Ref) {
+    let (width, height) = (as_number(image.width), as_number(image.height));
+    let alpha_id = image.alpha.as_ref().map(|alpha| {
+        let alpha_id = next.bump();
+        let mut mask = pdf.image_xobject(alpha_id, alpha);
+        mask.filter(Filter::FlateDecode);
+        mask.decode_parms()
+            .predictor(Predictor::PngOptimum)
+            .columns(width);
+        mask.width(width)
+            .height(height)
+            .color_space_name(GRAY)
+            .bits_per_component(8);
+        alpha_id
+    });
+
+    let channels = match image.colors {
+        Colors::Gray => 1,
+        Colors::Rgb | Colors::Palette(_) => 3,
+    };
+    let profile_id = image.profile.as_ref().map(|profile| {
+        let profile_id = next.bump();
+        pdf.icc_profile(profile_id, &compress(profile.bytes()))
+            .n(channels)
+            .filter(Filter::FlateDecode);
+        profile_id
+    });
+
+    let bits = i32::from(image.bits_per_channel);
+    let mut object = pdf.image_xobject(id, &image.data);
+    match image.encoding {
+        Encoding::Jpeg => {
+            object.filter(Filter::DctDecode);
+        }
+        Encoding::Rows => {
+            let stored_channels = if matches!(image.colors, Colors::Palette(_)) {
+                1
+            } else {
+                channels
+            };
+            object.filter(Filter::FlateDecode);
+            object
+                .decode_parms()
+                .predictor(Predictor::PngOptimum)
+                .colors(stored_channels)
+                .bits_per_component(bits)
+                .columns(width);
+        }
+    }
+    object.width(width).height(height).bits_per_component(bits);
+    match (&image.colors, profile_id) {
+        (Colors::Palette(palette), _) => {
+            let last = as_number(u32::try_from(palette.len() / 3).unwrap_or(0)) - 1;
+            object.color_space().indexed(RGB, last, palette);
+        }
+        (_, Some(profile)) => object.color_space().icc_based(profile),
+        (Colors::Gray, None) => {
+            object.color_space_name(GRAY);
+        }
+        (Colors::Rgb, None) => {
+            object.color_space_name(RGB);
+        }
+    }
+    if let Some(alpha) = alpha_id {
+        object.s_mask(alpha);
+    }
+    object.finish();
+}
+
+fn as_number(value: u32) -> i32 {
+    i32::try_from(value).unwrap_or(i32::MAX)
+}

@@ -21,6 +21,9 @@ pub enum TagKind {
     TableHeader,
     TableBody,
     TableRow,
+    Figure {
+        description: Option<String>,
+    },
     TableCell {
         names: Option<CellNames>,
         column_span: usize,

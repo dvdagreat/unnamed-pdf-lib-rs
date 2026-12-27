@@ -2,8 +2,8 @@ use std::collections::BTreeSet;
 
 use document::{Color, Edges, pt};
 use layout::{
-    Page, PaintItem, PaintedBorder, PaintedBox, PaintedRun, PaintedText, Radii, Rect, RotatedItems,
-    TagId,
+    Page, PaintItem, PaintedBorder, PaintedBox, PaintedImage, PaintedRun, PaintedText, Radii, Rect,
+    RotatedItems, TagId,
 };
 use pdf_writer::types::ArtifactType;
 use pdf_writer::{Content, Name, Ref};
@@ -13,6 +13,8 @@ use crate::font::UNITS_PER_SIZE;
 use crate::glyphs::show_run;
 use crate::marks::{self, PlacedMark};
 use crate::path::add_rect;
+use crate::pictures::{self, orientation_matrices};
+use crate::tags::DrawnTag;
 use crate::{WriteError, opacity};
 
 /// Decoration is marked as an artifact so that screen readers skip it.
@@ -24,8 +26,10 @@ pub(crate) struct PageContent {
     pub(crate) alphas: BTreeSet<u8>,
     pub(crate) fonts: BTreeSet<Ref>,
     pub(crate) marks: BTreeSet<Ref>,
+    pub(crate) images: BTreeSet<Ref>,
+    pub(crate) has_transparent_image: bool,
     /// The tags in the order they are drawn, which is how the page numbers them.
-    pub(crate) tags: Vec<TagId>,
+    pub(crate) tags: Vec<DrawnTag>,
 }
 
 pub(crate) fn draw_page(
@@ -40,6 +44,8 @@ pub(crate) fn draw_page(
         alphas: BTreeSet::new(),
         fonts: BTreeSet::new(),
         marks: BTreeSet::new(),
+        images: BTreeSet::new(),
+        has_transparent_image: false,
         tags: Vec::new(),
     };
     if let Some(color) = page.background {
@@ -53,6 +59,8 @@ pub(crate) fn draw_page(
         alphas: painter.alphas,
         fonts: painter.fonts,
         marks: painter.marks,
+        images: painter.images,
+        has_transparent_image: painter.has_transparent_image,
         tags: painter.tags,
     })
 }
@@ -85,7 +93,9 @@ struct Painter {
     alphas: BTreeSet<u8>,
     fonts: BTreeSet<Ref>,
     marks: BTreeSet<Ref>,
-    tags: Vec<TagId>,
+    images: BTreeSet<Ref>,
+    has_transparent_image: bool,
+    tags: Vec<DrawnTag>,
 }
 
 /// What the viewer goes back to after a temporary change.
@@ -103,6 +113,7 @@ impl Painter {
         match item {
             PaintItem::Box(painted) => self.draw_box(painted),
             PaintItem::Text(painted) => self.draw_text(painted, shared)?,
+            PaintItem::Image(painted) => self.draw_image(painted, shared),
             PaintItem::Rotated(rotated) => self.draw_rotated(rotated, shared)?,
         }
         Ok(())
@@ -183,7 +194,7 @@ impl Painter {
         painted: &PaintedText,
         shared: &mut SharedObjects<'_>,
     ) -> Result<(), WriteError> {
-        self.begin_tagged(painted.tag, shared);
+        self.begin_tagged(painted.tag, None, shared);
         let mut marks = Vec::new();
         self.content.begin_text();
         for run in &painted.runs {
@@ -218,6 +229,45 @@ impl Painter {
         Ok(())
     }
 
+    fn draw_image(&mut self, painted: &PaintedImage, shared: &mut SharedObjects<'_>) {
+        let id = shared.images.id_for(&painted.image, &mut shared.next);
+        let prepared = painted.image.prepared();
+        self.images.insert(id);
+        self.has_transparent_image |= prepared.alpha.is_some();
+
+        self.begin_tagged(painted.tag, Some(painted.rect), shared);
+        let state = self.save_state();
+        self.set_alpha(u8::MAX);
+        let visible = painted.visible.map(|visible| (visible, Radii::default()));
+        for (area, radii) in visible.into_iter().chain(painted.shape) {
+            add_rect(&mut self.content, area, radii, self.page_height);
+            self.content.clip_nonzero().end_path();
+        }
+        let place = self.to_pdf(painted.rect);
+        self.content.transform([
+            painted.rect.width,
+            0.0,
+            0.0,
+            painted.rect.height,
+            place.x1,
+            place.y1,
+        ]);
+        for matrix in orientation_matrices(prepared.orientation) {
+            self.content.transform(matrix);
+        }
+        pictures::with_name(id, |name| {
+            self.content.x_object(name);
+        });
+        self.restore_state(&state);
+        self.content.end_marked_content();
+    }
+
+    /// PDF measures from the bottom of the page.
+    fn to_pdf(&self, rect: Rect) -> pdf_writer::Rect {
+        let top = self.page_height - rect.y;
+        pdf_writer::Rect::new(rect.x, top - rect.height, rect.x + rect.width, top)
+    }
+
     fn draw_marks(
         &mut self,
         run: &PaintedRun,
@@ -240,7 +290,7 @@ impl Painter {
     }
 
     /// Content without a tag repeats on several pages, so screen readers skip it.
-    fn begin_tagged(&mut self, tag: Option<TagId>, shared: &SharedObjects<'_>) {
+    fn begin_tagged(&mut self, tag: Option<TagId>, area: Option<Rect>, shared: &SharedObjects<'_>) {
         let Some(tag) = tag else {
             self.content
                 .begin_marked_content_with_properties(ARTIFACT)
@@ -254,7 +304,10 @@ impl Painter {
             .begin_marked_content_with_properties(shared.tags.role(tag).to_name())
             .properties()
             .identify(marker);
-        self.tags.push(tag);
+        self.tags.push(DrawnTag {
+            tag,
+            area: area.map(|rect| self.to_pdf(rect)),
+        });
     }
 
     fn fill_rect(&mut self, rect: Rect, radii: Radii, color: Color) {
