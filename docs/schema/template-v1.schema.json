@@ -2043,6 +2043,11 @@
       },
       "additionalProperties": false
     },
+    "ElementId": {
+      "description": "The #id of a component",
+      "type": "string",
+      "pattern": "^#"
+    },
     "Field": {
       "type": "string",
       "enum": [
@@ -2852,7 +2857,7 @@
       "type": "object",
       "properties": {
         "field": {
-          "description": "Shown instead of text. Works in headers, footers and watermarks.",
+          "description": "Shown instead of text. `pageNumber` works in headers, footers and watermarks.",
           "anyOf": [
             {
               "$ref": "#/$defs/Field"
@@ -2866,6 +2871,17 @@
           "anyOf": [
             {
               "$ref": "#/$defs/Link"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "pageOf": {
+          "description": "Shows the number of the page on which this component starts instead of text.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ElementId"
             },
             {
               "type": "null"
