@@ -87,7 +87,7 @@ Times are IST. Unit and integration tests are part of each feature and not liste
 | T-041 | Stress and load tests | Done | 2026-12-27 17:06 | 2026-12-28 02:03 | 2026-12-28 02:03 |
 | T-042 | WebAssembly build check | Done | 2026-12-27 17:06 | 2026-12-27 17:50 | 2026-12-27 17:50 |
 | T-053 | Compress page content | Done | 2026-12-27 17:36 | 2026-12-27 18:09 | 2026-12-27 18:09 |
-| T-055 | Check text copying in PDFium, pdf.js, Poppler and MuPDF automatically | To do | 2026-12-27 18:09 |  |  |
+| T-055 | Check text copying in PDFium, pdf.js, Poppler and MuPDF automatically | Done | 2026-12-27 18:09 | 2026-12-28 06:52 | 2026-12-28 06:52 |
 | T-057 | Lower the memory use of large documents, see L-005 | Done | 2026-12-27 19:08 | 2026-12-27 20:11 | 2026-12-27 20:11 |
 | T-058 | Compress the tags to make files with large tables smaller, see L-006 | Done | 2026-12-27 20:11 | 2026-12-27 23:14 | 2026-12-27 23:14 |
 | T-059 | Padding in the style of a table cell is ignored, only the cell padding counts | Done | 2026-12-28 04:24 | 2026-12-28 05:21 | 2026-12-28 05:21 |

@@ -555,3 +555,9 @@ Every component has an opacity from 0 to 1, as in CSS. Its parts are first drawn
 In the PDF, a faded component is a group that is drawn by itself. The tags refer to the text inside of the group, so screen readers, links and bookmarks work as usual. The files pass PDF/A-2a and PDF/UA-1.
 
 Emoji in a component with opacity fade correctly, which avoids the limit in L-007.
+
+## D-059: GitHub checks that text can be copied
+
+Decision, 2026-12-28 06:52
+
+A job copies the text of the example `languages` with Poppler, PDFium, MuPDF and pdf.js and looks for each word, on every push. The script is in Python because the four readers have packages for it. It is only a check and not part of the library.
