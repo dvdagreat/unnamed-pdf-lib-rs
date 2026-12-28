@@ -543,3 +543,13 @@ Drawing the designs for the first time showed four mistakes, which are fixed:
 Decision, 2026-12-28 04:29
 
 Accents and vowel signs are drawn as shapes, see D-022. Their outlines were read for a font size of 1, which skrifa rounds to parts of 64, so they were slightly misshapen. They are now read in the units of the font and scaled afterwards. A test compares measurements and outlines with values from fontTools.
+
+## D-058: Opacity fades a component as one picture
+
+Decision, 2026-12-28 05:30
+
+Every component has an opacity from 0 to 1, as in CSS. Its parts are first drawn over each other and then fade together, so a background does not shine through the text on it. For a single color, transparency in the color itself is enough and needs less space.
+
+In the PDF, a faded component is a group that is drawn by itself. The tags refer to the text inside of the group, so screen readers, links and bookmarks work as usual. The files pass PDF/A-2a and PDF/UA-1.
+
+Emoji in a component with opacity fade correctly, which avoids the limit in L-007.
