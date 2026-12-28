@@ -209,6 +209,9 @@ fn color_profiles_are_kept() {
     assert!(bytes.windows(profile.bytes().len()).any(is_part));
     assert_eq!(&profile.bytes()[36..40], b"acsp");
     assert!(pixels("rgb.jpg").profile.is_none());
+
+    assert_eq!(pixels("profile.png").profile, Some(profile));
+    assert!(pixels("rgb.png").profile.is_none());
 }
 
 #[test]

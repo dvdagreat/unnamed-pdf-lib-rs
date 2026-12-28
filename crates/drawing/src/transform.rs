@@ -46,3 +46,37 @@ impl Default for Transform {
         Self::IDENTITY
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::Transform;
+
+    #[test]
+    fn a_combined_transform_is_the_same_as_one_after_the_other() {
+        let inner = Transform([2.0, 3.0, 5.0, 7.0, 11.0, 13.0]);
+        let outer = Transform([17.0, 19.0, 23.0, 29.0, 31.0, 37.0]);
+        for point in [[0.0, 0.0], [1.0, 0.0], [0.0, 1.0], [3.0, 4.0]] {
+            let one_by_one = outer.apply(inner.apply(point));
+            assert_eq!(outer.after(inner).apply(point), one_by_one);
+        }
+    }
+
+    #[test]
+    fn a_transform_without_an_area_is_flat() {
+        for flat in [
+            Transform::scale(0.0, 5.0),
+            Transform::scale(5.0, 0.0),
+            Transform([2.0, 4.0, 3.0, 6.0, 1.0, 1.0]),
+        ] {
+            assert!(flat.is_flat());
+        }
+        for visible in [
+            Transform::IDENTITY,
+            Transform::scale(-1.0, 1.0),
+            Transform([0.0, 1.0, -1.0, 0.0, 0.0, 0.0]),
+            Transform([1.0, 1.0, -1.0, 1.0, 0.0, 0.0]),
+        ] {
+            assert!(!visible.is_flat());
+        }
+    }
+}
