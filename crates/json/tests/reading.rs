@@ -197,6 +197,16 @@ fn wrong_kinds_of_values_are_errors() {
             ".style.width",
             "too large",
         ),
+        (
+            r#"{"type": "container", "style": {"shrink": 1e60}}"#,
+            ".style.shrink",
+            "too large",
+        ),
+        (
+            r#"{"type": "container", "style": {"width": "3e38in"}}"#,
+            ".style.width",
+            "`3e38in` is not a length",
+        ),
     ] {
         assert_error(text, path, message);
     }
