@@ -96,7 +96,7 @@ Times are IST. Unit and integration tests are part of each feature and not liste
 
 | ID | Task | Status | Added | Updated | Completed |
 | --- | --- | --- | --- | --- | --- |
-| T-043 | One example per component | To do | 2026-12-27 17:06 |  |  |
+| T-043 | One example per component | Done | 2026-12-27 17:06 | 2026-12-28 05:35 | 2026-12-28 05:35 |
 | T-044 | API reference | To do | 2026-12-27 17:06 |  |  |
 | T-045 | Library name | To do | 2026-12-27 17:06 |  |  |
 | T-046 | Publish to crates.io | To do | 2026-12-27 17:06 |  |  |
