@@ -1,6 +1,6 @@
 use unnamed_pdf::{
     AccessibilityWarning, Color, Container, Document, Fonts, Image, LayoutError, PageSize, Picture,
-    Section, pt, render, render_strict,
+    ReadingDirection, Section, pt, render, render_strict,
 };
 
 const PDF_UA_CLAIM: &[u8] = b"<pdfuaid:part>1</pdfuaid:part>";
@@ -135,4 +135,21 @@ fn an_image_is_stored_once() {
         render(&document, &Fonts::new()).unwrap().bytes.len()
     };
     assert!(with(20) < with(1) + bytes.len());
+}
+
+#[test]
+fn viewers_know_the_reading_direction() {
+    let direction = |document: &Document| {
+        let bytes = render(document, &Fonts::new()).unwrap().bytes;
+        let file = lopdf::Document::load_mem(&bytes).unwrap();
+        let preferences = file.catalog().unwrap().get(b"ViewerPreferences").unwrap();
+        let direction = preferences.as_dict().unwrap().get(b"Direction");
+        direction
+            .map(|name| name.as_name().unwrap().to_owned())
+            .ok()
+    };
+    let document = two_pages();
+    assert_eq!(direction(&document), None);
+    let reversed = document.reading_direction(ReadingDirection::RightToLeft);
+    assert_eq!(direction(&reversed), Some(b"R2L".to_vec()));
 }

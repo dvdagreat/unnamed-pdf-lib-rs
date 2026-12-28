@@ -8,6 +8,7 @@
     "two"
   ],
   "language": "pt-BR",
+  "readingDirection": "rightToLeft",
   "bookmarks": false,
   "textStyle": {
     "fontFamily": "Inter",
