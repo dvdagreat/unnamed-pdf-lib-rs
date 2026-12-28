@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "title": "Golden",
+  "language": "en",
+  "textStyle": { "fontFamily": "Inter", "fontSize": 10 },
+  "sections": [
+    {
+      "page": { "size": { "width": 220, "height": 80 }, "margin": 10 },
+      "children": [
+        {
+          "type": "paragraph",
+          "text": "Smile 😀 and 👍🏽 done",
+          "style": { "fontSize": 20, "lineHeight": 1 }
+        },
+        {
+          "type": "paragraph",
+          "text": "❤️",
+          "style": { "fontSize": 12, "color": "#00000080", "lineHeight": 1 }
+        }
+      ]
+    }
+  ]
+}

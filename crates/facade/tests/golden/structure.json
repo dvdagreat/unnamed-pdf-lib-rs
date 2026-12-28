@@ -1,0 +1,83 @@
+{
+  "version": 1,
+  "title": "Golden",
+  "language": "en",
+  "textStyle": { "fontFamily": "Inter", "fontSize": 10 },
+  "sections": [
+    {
+      "page": { "size": { "width": 220, "height": 200 }, "margin": 10 },
+      "footer": {
+        "type": "paragraph",
+        "text": [{ "field": "pageNumber" }],
+        "style": { "lineHeight": 1 }
+      },
+      "children": [
+        {
+          "type": "list",
+          "marker": "number",
+          "items": [
+            "One",
+            {
+              "children": [
+                { "type": "paragraph", "text": "Two", "style": { "lineHeight": 1 } },
+                { "type": "list", "items": ["Nested"] }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "columns": [60, 60, 60],
+          "header": [["Name", "Value", "Note"]],
+          "rows": [
+            [
+              {
+                "children": [
+                  { "type": "paragraph", "text": "Row", "style": { "lineHeight": 1 } }
+                ],
+                "namesRow": true
+              },
+              "1",
+              {
+                "children": [
+                  { "type": "paragraph", "text": "Both", "style": { "lineHeight": 1 } }
+                ],
+                "rowSpan": 2
+              }
+            ],
+            [
+              {
+                "children": [
+                  { "type": "paragraph", "text": "Wide", "style": { "lineHeight": 1 } }
+                ],
+                "columnSpan": 2
+              }
+            ],
+            ["Last", "2", {}]
+          ]
+        },
+        {
+          "type": "container",
+          "style": { "opacity": 0.5 },
+          "children": [
+            { "type": "paragraph", "text": "Faded", "style": { "lineHeight": 1 } },
+            {
+              "type": "paragraph",
+              "text": "Linked",
+              "link": "https://example.com",
+              "style": { "lineHeight": 1 }
+            }
+          ]
+        },
+        {
+          "type": "container",
+          "link": "https://example.com/box",
+          "style": { "background": "#dcfce7" },
+          "children": [
+            { "type": "paragraph", "text": "In a linked box", "style": { "lineHeight": 1 } }
+          ]
+        }
+      ]
+    }
+  ]
+}

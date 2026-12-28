@@ -1,0 +1,82 @@
+{
+  "version": 1,
+  "title": "Golden",
+  "language": "en",
+  "textStyle": { "fontFamily": "Inter", "fontSize": 10 },
+  "watermark": {
+    "rotate": 30,
+    "children": [
+      {
+        "type": "container",
+        "style": { "width": 40, "height": 20, "background": "#00000022" }
+      }
+    ]
+  },
+  "sections": [
+    {
+      "page": { "size": { "width": 220, "height": 120 }, "margin": 10 },
+      "children": [
+        { "type": "container", "style": { "height": 10, "background": "#dcfce7" } },
+        {
+          "type": "container",
+          "style": {
+            "height": 14,
+            "width": 60,
+            "radius": 4,
+            "background": "#dbeafe",
+            "border": { "width": 3, "color": "#dc2626" }
+          }
+        },
+        {
+          "type": "container",
+          "style": {
+            "height": 14,
+            "width": 60,
+            "radius": { "topLeft": 7, "topRight": 0, "bottomRight": 3, "bottomLeft": 1 },
+            "background": "#dbeafe",
+            "border": { "width": 2, "color": "#dc262680" }
+          }
+        },
+        {
+          "type": "container",
+          "style": { "height": 4, "width": 60, "border": { "width": 3, "color": "#dc2626" } }
+        },
+        {
+          "type": "container",
+          "style": { "height": 30, "width": 4, "border": { "width": 3, "color": "#dc2626" } }
+        },
+        { "type": "divider", "thickness": 2, "pattern": "dashed", "style": { "width": 50 } },
+        {
+          "type": "divider",
+          "thickness": 2,
+          "pattern": "dotted",
+          "style": { "width": 50, "color": "#0000ff80" }
+        },
+        {
+          "type": "container",
+          "style": { "height": 20, "direction": "row", "gap": 5 },
+          "children": [
+            { "type": "divider", "vertical": true, "thickness": 2, "pattern": "dashed" },
+            { "type": "divider", "vertical": true, "thickness": 3, "pattern": "dotted" }
+          ]
+        },
+        {
+          "type": "container",
+          "style": { "height": 20, "opacity": 0.5, "background": "#fef9c3", "padding": 5 },
+          "children": [
+            { "type": "container", "style": { "height": 5, "background": "#dc2626" } }
+          ]
+        },
+        {
+          "type": "container",
+          "style": {
+            "height": 30,
+            "radius": 5,
+            "background": "#dbeafe",
+            "border": { "width": 1, "color": "#dc2626" }
+          }
+        }
+      ]
+    }
+  ]
+}

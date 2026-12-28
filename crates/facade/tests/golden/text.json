@@ -1,0 +1,95 @@
+{
+  "version": 1,
+  "title": "Golden (text) \\ ü",
+  "language": "en",
+  "textStyle": { "fontFamily": "Inter", "fontSize": 10 },
+  "author": "Ä. Author",
+  "subject": "Subject",
+  "keywords": ["one", "two"],
+  "sections": [
+    {
+      "page": { "size": { "width": 220, "height": 120 }, "margin": 10 },
+      "children": [
+        {
+          "type": "heading",
+          "level": 1,
+          "text": "Heading & more",
+          "style": { "lineHeight": 1, "fontSize": 10 }
+        },
+        {
+          "type": "heading",
+          "level": 3,
+          "text": "Below",
+          "style": { "lineHeight": 1, "fontSize": 10 }
+        },
+        {
+          "type": "paragraph",
+          "text": [
+            { "text": "Plain " },
+            { "text": "bold", "style": { "bold": true } },
+            { "text": " blue ", "style": { "color": "#1d4ed8" } },
+            { "text": "under", "style": { "underline": true } },
+            { "text": " through", "style": { "strikethrough": true, "fontSize": 14 } }
+          ],
+          "style": { "lineHeight": 1 }
+        },
+        {
+          "type": "paragraph",
+          "text": "Joined: office, AVA é x̣",
+          "style": { "lineHeight": 1 }
+        },
+        {
+          "type": "paragraph",
+          "text": [
+            { "text": "हिन्दी कूँ ", "style": { "fontFamily": "Devanagari", "fontSize": 12 } },
+            { "text": "مُّحمد", "style": { "fontFamily": "Arabic" } }
+          ],
+          "style": { "lineHeight": 1 }
+        },
+        {
+          "type": "paragraph",
+          "text": "CFF outlines",
+          "style": { "fontFamily": "Inter CFF", "lineHeight": 1 }
+        },
+        {
+          "type": "paragraph",
+          "text": [
+            { "text": "A link", "link": "https://example.com/a b?c=(d)" },
+            { "text": " and " },
+            { "text": "another", "link": "#target" }
+          ],
+          "style": { "lineHeight": 1 }
+        },
+        {
+          "type": "paragraph",
+          "text": "Clear",
+          "style": { "color": "#00000080", "lineHeight": 1 }
+        },
+        {
+          "type": "paragraph",
+          "text": "Target",
+          "id": "target",
+          "style": { "breakBefore": true, "lineHeight": 1 }
+        },
+        {
+          "type": "heading",
+          "level": 1,
+          "text": "Next chapter",
+          "style": { "lineHeight": 1, "fontSize": 10 }
+        },
+        {
+          "type": "heading",
+          "level": 4,
+          "text": "Skips a level",
+          "style": { "lineHeight": 1, "fontSize": 10 }
+        },
+        {
+          "type": "heading",
+          "level": 2,
+          "text": "Back",
+          "style": { "lineHeight": 1, "fontSize": 10 }
+        }
+      ]
+    }
+  ]
+}

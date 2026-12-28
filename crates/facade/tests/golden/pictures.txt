@@ -1,0 +1,1042 @@
+1: <</Type /Catalog /Pages 2 R /Metadata 4 R /Lang (en) /ViewerPreferences <</DisplayDocTitle true>> /MarkInfo <</Marked true>> /StructTreeRoot 6 R /OutputIntents [<</Type /OutputIntent /S /GTS_PDFA1 /OutputConditionIdentifier (sRGB) /Info (sRGB IEC61966-2.1) /DestOutputProfile 5 R>>]>>
+2: <</Type /Pages /Count 2 /Kids [8 R 17 R]>>
+3: <</Title (Golden) /Producer (unnamed-pdf)>>
+4: <</Type /Metadata /Subtype /XML>>
+  <?xpacket begin=\"\xef\xbb\xbf\" id=\"W5M0MpCehiHzreSzNTczkc9d\"?><x:xmpmeta xmlns:x=\"adobe:ns:meta/\" x:xmptk=\"xmp-writer\"><rdf:RDF xmlns:rdf=\"http://www.w3.org/1999/02/22-rdf-syntax-ns#\"><rdf:Description rdf:about=\"\" xmlns:dc=\"http://purl.org/dc/elements/1.1/\"  xmlns:pdf=\"http://ns.adobe.com/pdf/1.3/\"  xmlns:pdfaid=\"http://www.aiim.org/pdfa/ns/id/\"  xmlns:pdfuaid=\"http://www.aiim.org/pdfua/ns/id/\"  xmlns:pdfaExtension=\"http://www.aiim.org/pdfa/ns/extension/\"  xmlns:pdfaSchema=\"http://www.aiim.org/pdfa/ns/schema#\"  xmlns:pdfaProperty=\"http://www.aiim.org/pdfa/ns/property#\" ><dc:title><rdf:Alt><rdf:li xml:lang=\"x-default\">Golden</rdf:li></rdf:Alt></dc:title><dc:language><rdf:Bag><rdf:li>en</rdf:li></rdf:Bag></dc:language><pdf:Producer>unnamed-pdf</pdf:Producer><pdfaid:part>2</pdfaid:part><pdfaid:conformance>A</pdfaid:conformance><pdfuaid:part>1</pdfuaid:part><pdfaExtension:schemas><rdf:Bag><rdf:li rdf:parseType=\"Resource\"><pdfaSchema:schema>PDF/UA Identification schema</pdfaSchema:schema><pdfaSchema:namespaceURI>http://www.aiim.org/pdfua/ns/id/</pdfaSchema:namespaceURI><pdfaSchema:prefix>pdfuaid</pdfaSchema:prefix><pdfaSchema:property><rdf:Seq><rdf:li rdf:parseType=\"Resource\"><pdfaProperty:category>internal</pdfaProperty:category><pdfaProperty:description>Part Number of ISO 14289 (PDF/UA)</pdfaProperty:description><pdfaProperty:name>part</pdfaProperty:name><pdfaProperty:valueType>Integer</pdfaProperty:valueType></rdf:li><rdf:li rdf:parseType=\"Resource\"><pdfaProperty:category>internal</pdfaProperty:category><pdfaProperty:description>Amendment Number, Colon, and four-digit year of the publication of ISO 14289 (PDF/UA)</pdfaProperty:description><pdfaProperty:name>amd</pdfaProperty:name><pdfaProperty:valueType>Text</pdfaProperty:valueType></rdf:li></rdf:Seq></pdfaSchema:property></rdf:li></rdf:Bag></pdfaExtension:schemas></rdf:Description></rdf:RDF></x:xmpmeta><?xpacket end=\"r\"?>
+5: <</N 3 /Filter /FlateDecode>>
+  584 bytes
+6: <</Type /StructTreeRoot /K 7 R /ParentTreeNextKey 2 /ParentTree <</Nums [0 46 R 1 47 R]>>>>
+7: <</Type /StructElem /S /Document /P 6 R /K [44 R 45 R]>>
+8: <</Type /Page /Parent 2 R /MediaBox [0 0 220 260] /Contents 9 R /StructParents 0 /Tabs /S /Group <</Type /Group /S /Transparency /CS /DeviceRGB>> /Resources <</ExtGState <<>> /Font <<>> /XObject <</Image10 10 R /Image11 11 R /Image12 12 R /Image13 13 R /Image14 14 R /Image15 15 R /Image16 16 R>>>>>>
+9: <</Filter /FlateDecode>>
+  /Artifact <<
+    /Type /Pagination
+  >> BDC
+  q
+  30 0 0 20 10 230 cm
+  /Image10 Do
+  Q
+  EMC
+  /Artifact <<
+    /Type /Pagination
+  >> BDC
+  q
+  30 0 0 20 10 210 cm
+  /Image11 Do
+  Q
+  EMC
+  /Figure <<
+    /MCID 0
+  >> BDC
+  q
+  13 210 m
+  37 210 l
+  38.656853 210 40 208.65686 40 207 c
+  40 203 l
+  40 201.34314 38.656853 200 37 200 c
+  13 200 l
+  11.343145 200 10 201.34314 10 203 c
+  10 207 l
+  10 208.65686 11.343145 210 13 210 c
+  h
+  W
+  n
+  30 0 0 20 10 195 cm
+  0 1 -1 0 1 0 cm
+  -1 0 0 1 1 0 cm
+  /Image12 Do
+  Q
+  EMC
+  /Artifact <<
+    /Type /Pagination
+  >> BDC
+  q
+  20 0 0 13.333328 10 186.66667 cm
+  /Image13 Do
+  Q
+  EMC
+  /Artifact <<
+    /Type /Pagination
+  >> BDC
+  q
+  20 0 0 13.333328 10 173.33334 cm
+  /Image14 Do
+  Q
+  EMC
+  /Artifact <<
+    /Type /Pagination
+  >> BDC
+  q
+  20 0 0 13.333328 10 160.00002 cm
+  /Image15 Do
+  Q
+  EMC
+  /Artifact <<
+    /Type /Pagination
+  >> BDC
+  q
+  20 0 0 13.333328 10 146.66667 cm
+  /Image16 Do
+  Q
+  EMC
+10: <</Type /XObject /Subtype /Image /Filter /FlateDecode /DecodeParms <</Predictor 15 /Colors 3 /BitsPerComponent 8 /Columns 60>> /Width 60 /Height 40 /BitsPerComponent 8 /ColorSpace /DeviceRGB /SMask 42 R>>
+  7200 bytes
+11: <</Type /XObject /Subtype /Image /Filter /DCTDecode /Width 60 /Height 40 /BitsPerComponent 8 /ColorSpace /DeviceRGB>>
+  1238 bytes
+12: <</Type /XObject /Subtype /Image /Filter /DCTDecode /Width 40 /Height 60 /BitsPerComponent 8 /ColorSpace /DeviceRGB>>
+  1241 bytes
+13: <</Type /XObject /Subtype /Image /Filter /FlateDecode /DecodeParms <</Predictor 15 /Colors 1 /BitsPerComponent 4 /Columns 60>> /Width 60 /Height 40 /BitsPerComponent 4 /ColorSpace [/Indexed /DeviceRGB 15 (\x92\xe8x\xaa\xbbx1\xebx1\xc1x\xde\x8cx\x9b\x8cxZ\x8cx\x1c\x8cx\xc9Ux\xc9-x\xff\x00\x04\xc6\rxpKx)Rxg\x13x\x00\x00\xff)]>>
+  1200 bytes
+14: <</Type /XObject /Subtype /Image /Filter /FlateDecode /DecodeParms <</Predictor 15 /Colors 1 /BitsPerComponent 16 /Columns 60>> /Width 60 /Height 40 /BitsPerComponent 16 /ColorSpace /DeviceGray>>
+  4800 bytes
+15: <</Type /XObject /Subtype /Image /Filter /DCTDecode /Width 60 /Height 40 /BitsPerComponent 8 /ColorSpace [/ICCBased 43 R]>>
+  1844 bytes
+16: <</Type /XObject /Subtype /Image /Filter /FlateDecode /DecodeParms <</Predictor 15 /Colors 3 /BitsPerComponent 8 /Columns 60>> /Width 60 /Height 40 /BitsPerComponent 8 /ColorSpace /DeviceRGB>>
+  7200 bytes
+17: <</Type /Page /Parent 2 R /MediaBox [0 0 220 260] /Contents 18 R /StructParents 1 /Tabs /S /Group <</Type /Group /S /Transparency /CS /DeviceRGB>> /Resources <</ExtGState <<>> /Font <<>> /XObject <</Image19 19 R /Image20 20 R /Image21 21 R>>>>>>
+18: <</Filter /FlateDecode>>
+  /Artifact <<
+    /Type /Pagination
+  >> BDC
+  q
+  0.2 0 0 -0.2 9.999998 250 cm
+  /Image19 Do
+  Q
+  EMC
+  /Artifact <<
+    /Type /Pagination
+  >> BDC
+  q
+  0.2 0 0 -0.2 9.999998 210 cm
+  /Image19 Do
+  Q
+  EMC
+  /Artifact <<
+    /Type /Pagination
+  >> BDC
+  q
+  0.8333333 0 0 -0.8333333 10 170 cm
+  /Image20 Do
+  Q
+  EMC
+  /Figure <<
+    /MCID 0
+  >> BDC
+  q
+  0.55172414 0 0 -0.55172414 10 150 cm
+  /Image21 Do
+  Q
+  EMC
+19: <</Type /XObject /Subtype /Form /Filter /FlateDecode /BBox [0 0 300 200] /Resources <</ExtGState <</State25 25 R /State30 30 R /State34 34 R /State36 36 R /State38 38 R>> /Shading <</Shading22 22 R /Shading26 26 R /Shading27 27 R /Shading28 28 R /Shading40 40 R>> /XObject <</Form31 31 R /Form35 35 R /Form37 37 R /Form39 39 R>>>>>>
+  q
+  16 0 m
+  84 0 l
+  92.84 0 100 7.16 100 16 c
+  100 84 l
+  100 92.84 92.84 100 84 100 c
+  16 100 l
+  7.16 100 0 92.84 0 84 c
+  0 16 l
+  0 7.16 7.16 0 16 0 c
+  h
+  W
+  n
+  100 0 0 100 0 0 cm
+  /Shading22 sh
+  Q
+  q
+  /State25 gs
+  10 70 m
+  90 70 l
+  90 90 l
+  10 90 l
+  h
+  W
+  n
+  80 0 0 20 10 70 cm
+  /Shading26 sh
+  Q
+  q
+  192 50 m
+  192 73.2 173.2 92 150 92 c
+  126.8 92 108 73.2 108 50 c
+  108 26.8 126.8 8 150 8 c
+  173.2 8 192 26.8 192 50 c
+  h
+  W
+  n
+  84 0 0 84 108 8 cm
+  /Shading27 sh
+  Q
+  0.06666667 0.09411765 0.15294118 rg
+  193.5 50 m
+  193.5 55.9 192.36 61.54 190.08 66.93 c
+  187.88 72.14 184.77 76.75 180.76 80.76 c
+  176.75 84.77 172.14 87.88 166.93 90.08 c
+  161.54 92.36 155.9 93.5 150 93.5 c
+  144.1 93.5 138.46 92.36 133.07 90.08 c
+  127.86 87.88 123.25 84.77 119.24 80.76 c
+  115.23 76.75 112.12 72.14 109.92 66.93 c
+  107.64 61.54 106.5 55.9 106.5 50 c
+  106.5 44.1 107.64 38.46 109.92 33.07 c
+  112.12 27.86 115.23 23.25 119.24 19.24 c
+  123.25 15.23 127.86 12.12 133.07 9.92 c
+  138.46 7.64 144.1 6.5 150 6.5 c
+  155.9 6.5 161.54 7.64 166.93 9.92 c
+  172.14 12.12 176.75 15.23 180.76 19.24 c
+  184.77 23.25 187.88 27.86 190.08 33.07 c
+  192.36 38.46 193.5 44.1 193.5 50 c
+  h
+  190.5 50 m
+  190.5 44.51 189.44 39.25 187.32 34.24 c
+  185.27 29.39 182.38 25.1 178.64 21.36 c
+  174.9 17.62 170.61 14.73 165.76 12.68 c
+  160.75 10.56 155.49 9.5 150 9.5 c
+  144.51 9.5 139.25 10.56 134.24 12.68 c
+  129.39 14.73 125.1 17.62 121.36 21.36 c
+  117.62 25.1 114.73 29.39 112.68 34.24 c
+  110.56 39.25 109.5 44.51 109.5 50 c
+  109.5 55.49 110.56 60.75 112.68 65.76 c
+  114.73 70.61 117.62 74.9 121.36 78.64 c
+  125.1 82.38 129.39 85.27 134.24 87.32 c
+  139.25 89.44 144.51 90.5 150 90.5 c
+  155.49 90.5 160.75 89.44 165.76 87.32 c
+  170.61 85.27 174.9 82.38 178.64 78.64 c
+  182.38 74.9 185.27 70.61 187.32 65.76 c
+  189.44 60.75 190.5 55.49 190.5 50 c
+  h
+  f
+  q
+  250 5 m
+  261 39 l
+  297 39 l
+  268 60 l
+  279 95 l
+  250 74 l
+  221 95 l
+  232 60 l
+  203 39 l
+  239 39 l
+  h
+  W
+  n
+  q
+  200 0 m
+  300 0 l
+  300 100 l
+  200 100 l
+  h
+  W
+  n
+  100 0 0 100 200 0 cm
+  /Shading28 sh
+  Q
+  Q
+  q
+  /State30 gs
+  /Form31 Do
+  Q
+  q
+  /State34 gs
+  /Form35 Do
+  Q
+  q
+  /State36 gs
+  /Form37 Do
+  Q
+  q
+  /State38 gs
+  /Form39 Do
+  Q
+  q
+  209.01 189.17 m
+  212.93 187.8 216.86 186.62 220.78 185.64 c
+  222.23 191.46 l
+  218.49 192.4 214.74 193.52 210.99 194.83 c
+  209.01 189.17 l
+  h
+  225.78 184.5 m
+  229.83 183.66 233.88 183.04 237.93 182.62 c
+  238.54 188.59 l
+  234.69 188.99 230.85 189.58 227 190.38 c
+  225.78 184.5 l
+  h
+  243.04 182.21 m
+  247.14 181.96 251.24 181.93 255.34 182.12 c
+  255.07 188.12 l
+  251.18 187.94 247.29 187.97 243.39 188.2 c
+  243.04 182.21 l
+  h
+  260.47 182.47 m
+  264.52 182.83 268.58 183.4 272.63 184.18 c
+  271.5 190.08 l
+  267.64 189.33 263.79 188.79 259.93 188.44 c
+  260.47 182.47 l
+  h
+  277.64 185.26 m
+  281.58 186.19 285.51 187.31 289.45 188.64 c
+  287.53 194.32 l
+  283.77 193.06 280.02 191.98 276.26 191.1 c
+  277.64 185.26 l
+  h
+  W
+  n
+  80 0 0 7 210 185 cm
+  /Shading40 sh
+  Q
+  0 0 0 rg
+  271.79 103.45 m
+  296.54 106.93 l
+  293.06 131.68 l
+  268.31 128.2 l
+  h
+  276.89 110.22 m
+  289.77 112.03 l
+  287.96 124.91 l
+  275.08 123.1 l
+  h
+  f*
+20: <</Type /XObject /Subtype /Form /Filter /FlateDecode /BBox [0 0 24 24] /Resources <</ExtGState <</State41 41 R>> /Shading <<>> /XObject <<>>>>>>
+  q
+  /State41 gs
+  0.8627451 0.14901961 0.14901961 rg
+  23 12 m
+  23 13.492 22.712 14.919 22.135 16.282 c
+  21.578 17.598 20.793 18.764 19.778 19.778 c
+  18.764 20.793 17.598 21.578 16.282 22.135 c
+  14.919 22.712 13.492 23 12 23 c
+  10.508 23 9.081 22.712 7.718 22.135 c
+  6.402 21.578 5.236 20.793 4.222 19.778 c
+  3.207 18.764 2.422 17.598 1.865 16.282 c
+  1.288 14.919 1 13.492 1 12 c
+  1 10.508 1.288 9.081 1.865 7.718 c
+  2.422 6.402 3.207 5.236 4.222 4.222 c
+  5.236 3.207 6.402 2.422 7.718 1.865 c
+  9.081 1.288 10.508 1 12 1 c
+  13.492 1 14.919 1.288 16.282 1.865 c
+  17.598 2.422 18.764 3.207 19.778 4.222 c
+  20.793 5.236 21.578 6.402 22.135 7.718 c
+  22.712 9.081 23 10.508 23 12 c
+  h
+  21 12 m
+  21 10.779 20.764 9.611 20.293 8.497 c
+  19.838 7.42 19.195 6.467 18.364 5.636 c
+  17.533 4.805 16.58 4.162 15.503 3.707 c
+  14.389 3.236 13.221 3 12 3 c
+  10.779 3 9.611 3.236 8.497 3.707 c
+  7.42 4.162 6.467 4.805 5.636 5.636 c
+  4.805 6.467 4.162 7.42 3.707 8.497 c
+  3.236 9.611 3 10.779 3 12 c
+  3 13.221 3.236 14.389 3.707 15.503 c
+  4.162 16.58 4.805 17.533 5.636 18.364 c
+  6.467 19.195 7.42 19.838 8.497 20.293 c
+  9.611 20.764 10.779 21 12 21 c
+  13.221 21 14.389 20.764 15.503 20.293 c
+  16.58 19.838 17.533 19.195 18.364 18.364 c
+  19.195 17.533 19.838 16.58 20.293 15.503 c
+  20.764 14.389 21 13.221 21 12 c
+  h
+  f
+  Q
+  q
+  /State41 gs
+  0.8627451 0.14901961 0.14901961 rg
+  8.707 11.293 m
+  11.707 14.293 l
+  11 15 l
+  10.232 14.36 l
+  15.232 8.36 l
+  15.409 8.148 15.634 8.029 15.909 8.004 c
+  16.184 7.979 16.428 8.055 16.64 8.232 c
+  16.852 8.409 16.971 8.634 16.996 8.909 c
+  17.021 9.184 16.945 9.428 16.768 9.64 c
+  11.768 15.64 l
+  11.759 15.652 11.749 15.663 11.738 15.674 c
+  11.728 15.685 11.718 15.696 11.707 15.707 c
+  11.512 15.902 11.276 16 11 16 c
+  10.724 16 10.488 15.902 10.293 15.707 c
+  7.293 12.707 l
+  7.098 12.512 7 12.276 7 12 c
+  7 11.724 7.098 11.488 7.293 11.293 c
+  7.488 11.098 7.724 11 8 11 c
+  8.276 11 8.512 11.098 8.707 11.293 c
+  h
+  f
+  Q
+21: <</Type /XObject /Subtype /Form /Filter /FlateDecode /BBox [0 0 72.5 72.5] /Resources <</ExtGState <<>> /Shading <<>> /XObject <<>>>>>>
+  0 0 0 rg
+  10 10 m
+  27.5 10 l
+  27.5 12.5 l
+  10 12.5 l
+  h
+  32.5 10 m
+  35 10 l
+  35 12.5 l
+  32.5 12.5 l
+  h
+  37.5 10 m
+  42.5 10 l
+  42.5 12.5 l
+  37.5 12.5 l
+  h
+  45 10 m
+  62.5 10 l
+  62.5 12.5 l
+  45 12.5 l
+  h
+  10 12.5 m
+  12.5 12.5 l
+  12.5 15 l
+  10 15 l
+  h
+  25 12.5 m
+  27.5 12.5 l
+  27.5 15 l
+  25 15 l
+  h
+  30 12.5 m
+  32.5 12.5 l
+  32.5 15 l
+  30 15 l
+  h
+  35 12.5 m
+  40 12.5 l
+  40 15 l
+  35 15 l
+  h
+  45 12.5 m
+  47.5 12.5 l
+  47.5 15 l
+  45 15 l
+  h
+  60 12.5 m
+  62.5 12.5 l
+  62.5 15 l
+  60 15 l
+  h
+  10 15 m
+  12.5 15 l
+  12.5 17.5 l
+  10 17.5 l
+  h
+  15 15 m
+  22.5 15 l
+  22.5 17.5 l
+  15 17.5 l
+  h
+  25 15 m
+  27.5 15 l
+  27.5 17.5 l
+  25 17.5 l
+  h
+  30 15 m
+  35 15 l
+  35 17.5 l
+  30 17.5 l
+  h
+  37.5 15 m
+  40 15 l
+  40 17.5 l
+  37.5 17.5 l
+  h
+  45 15 m
+  47.5 15 l
+  47.5 17.5 l
+  45 17.5 l
+  h
+  50 15 m
+  57.5 15 l
+  57.5 17.5 l
+  50 17.5 l
+  h
+  60 15 m
+  62.5 15 l
+  62.5 17.5 l
+  60 17.5 l
+  h
+  10 17.5 m
+  12.5 17.5 l
+  12.5 20 l
+  10 20 l
+  h
+  15 17.5 m
+  22.5 17.5 l
+  22.5 20 l
+  15 20 l
+  h
+  25 17.5 m
+  27.5 17.5 l
+  27.5 20 l
+  25 20 l
+  h
+  30 17.5 m
+  32.5 17.5 l
+  32.5 20 l
+  30 20 l
+  h
+  35 17.5 m
+  40 17.5 l
+  40 20 l
+  35 20 l
+  h
+  45 17.5 m
+  47.5 17.5 l
+  47.5 20 l
+  45 20 l
+  h
+  50 17.5 m
+  57.5 17.5 l
+  57.5 20 l
+  50 20 l
+  h
+  60 17.5 m
+  62.5 17.5 l
+  62.5 20 l
+  60 20 l
+  h
+  10 20 m
+  12.5 20 l
+  12.5 22.5 l
+  10 22.5 l
+  h
+  15 20 m
+  22.5 20 l
+  22.5 22.5 l
+  15 22.5 l
+  h
+  25 20 m
+  27.5 20 l
+  27.5 22.5 l
+  25 22.5 l
+  h
+  32.5 20 m
+  35 20 l
+  35 22.5 l
+  32.5 22.5 l
+  h
+  40 20 m
+  42.5 20 l
+  42.5 22.5 l
+  40 22.5 l
+  h
+  45 20 m
+  47.5 20 l
+  47.5 22.5 l
+  45 22.5 l
+  h
+  50 20 m
+  57.5 20 l
+  57.5 22.5 l
+  50 22.5 l
+  h
+  60 20 m
+  62.5 20 l
+  62.5 22.5 l
+  60 22.5 l
+  h
+  10 22.5 m
+  12.5 22.5 l
+  12.5 25 l
+  10 25 l
+  h
+  25 22.5 m
+  27.5 22.5 l
+  27.5 25 l
+  25 25 l
+  h
+  35 22.5 m
+  40 22.5 l
+  40 25 l
+  35 25 l
+  h
+  45 22.5 m
+  47.5 22.5 l
+  47.5 25 l
+  45 25 l
+  h
+  60 22.5 m
+  62.5 22.5 l
+  62.5 25 l
+  60 25 l
+  h
+  10 25 m
+  27.5 25 l
+  27.5 27.5 l
+  10 27.5 l
+  h
+  30 25 m
+  32.5 25 l
+  32.5 27.5 l
+  30 27.5 l
+  h
+  35 25 m
+  37.5 25 l
+  37.5 27.5 l
+  35 27.5 l
+  h
+  40 25 m
+  42.5 25 l
+  42.5 27.5 l
+  40 27.5 l
+  h
+  45 25 m
+  62.5 25 l
+  62.5 27.5 l
+  45 27.5 l
+  h
+  30 27.5 m
+  35 27.5 l
+  35 30 l
+  30 30 l
+  h
+  10 30 m
+  12.5 30 l
+  12.5 32.5 l
+  10 32.5 l
+  h
+  25 30 m
+  27.5 30 l
+  27.5 32.5 l
+  25 32.5 l
+  h
+  30 30 m
+  32.5 30 l
+  32.5 32.5 l
+  30 32.5 l
+  h
+  35 30 m
+  40 30 l
+  40 32.5 l
+  35 32.5 l
+  h
+  42.5 30 m
+  47.5 30 l
+  47.5 32.5 l
+  42.5 32.5 l
+  h
+  52.5 30 m
+  60 30 l
+  60 32.5 l
+  52.5 32.5 l
+  h
+  10 32.5 m
+  12.5 32.5 l
+  12.5 35 l
+  10 35 l
+  h
+  17.5 32.5 m
+  22.5 32.5 l
+  22.5 35 l
+  17.5 35 l
+  h
+  37.5 32.5 m
+  45 32.5 l
+  45 35 l
+  37.5 35 l
+  h
+  47.5 32.5 m
+  55 32.5 l
+  55 35 l
+  47.5 35 l
+  h
+  60 32.5 m
+  62.5 32.5 l
+  62.5 35 l
+  60 35 l
+  h
+  15 35 m
+  17.5 35 l
+  17.5 37.5 l
+  15 37.5 l
+  h
+  20 35 m
+  27.5 35 l
+  27.5 37.5 l
+  20 37.5 l
+  h
+  32.5 35 m
+  37.5 35 l
+  37.5 37.5 l
+  32.5 37.5 l
+  h
+  40 35 m
+  42.5 35 l
+  42.5 37.5 l
+  40 37.5 l
+  h
+  45 35 m
+  50 35 l
+  50 37.5 l
+  45 37.5 l
+  h
+  12.5 37.5 m
+  15 37.5 l
+  15 40 l
+  12.5 40 l
+  h
+  17.5 37.5 m
+  20 37.5 l
+  20 40 l
+  17.5 40 l
+  h
+  22.5 37.5 m
+  25 37.5 l
+  25 40 l
+  22.5 40 l
+  h
+  27.5 37.5 m
+  32.5 37.5 l
+  32.5 40 l
+  27.5 40 l
+  h
+  37.5 37.5 m
+  50 37.5 l
+  50 40 l
+  37.5 40 l
+  h
+  52.5 37.5 m
+  55 37.5 l
+  55 40 l
+  52.5 40 l
+  h
+  57.5 37.5 m
+  60 37.5 l
+  60 40 l
+  57.5 40 l
+  h
+  10 40 m
+  15 40 l
+  15 42.5 l
+  10 42.5 l
+  h
+  17.5 40 m
+  20 40 l
+  20 42.5 l
+  17.5 42.5 l
+  h
+  25 40 m
+  35 40 l
+  35 42.5 l
+  25 42.5 l
+  h
+  37.5 40 m
+  62.5 40 l
+  62.5 42.5 l
+  37.5 42.5 l
+  h
+  30 42.5 m
+  35 42.5 l
+  35 45 l
+  30 45 l
+  h
+  40 42.5 m
+  42.5 42.5 l
+  42.5 45 l
+  40 45 l
+  h
+  55 42.5 m
+  57.5 42.5 l
+  57.5 45 l
+  55 45 l
+  h
+  60 42.5 m
+  62.5 42.5 l
+  62.5 45 l
+  60 45 l
+  h
+  10 45 m
+  27.5 45 l
+  27.5 47.5 l
+  10 47.5 l
+  h
+  32.5 45 m
+  40 45 l
+  40 47.5 l
+  32.5 47.5 l
+  h
+  42.5 45 m
+  45 45 l
+  45 47.5 l
+  42.5 47.5 l
+  h
+  50 45 m
+  60 45 l
+  60 47.5 l
+  50 47.5 l
+  h
+  10 47.5 m
+  12.5 47.5 l
+  12.5 50 l
+  10 50 l
+  h
+  25 47.5 m
+  27.5 47.5 l
+  27.5 50 l
+  25 50 l
+  h
+  35 47.5 m
+  37.5 47.5 l
+  37.5 50 l
+  35 50 l
+  h
+  45 47.5 m
+  47.5 47.5 l
+  47.5 50 l
+  45 50 l
+  h
+  55 47.5 m
+  62.5 47.5 l
+  62.5 50 l
+  55 50 l
+  h
+  10 50 m
+  12.5 50 l
+  12.5 52.5 l
+  10 52.5 l
+  h
+  15 50 m
+  22.5 50 l
+  22.5 52.5 l
+  15 52.5 l
+  h
+  25 50 m
+  27.5 50 l
+  27.5 52.5 l
+  25 52.5 l
+  h
+  32.5 50 m
+  40 50 l
+  40 52.5 l
+  32.5 52.5 l
+  h
+  42.5 50 m
+  45 50 l
+  45 52.5 l
+  42.5 52.5 l
+  h
+  50 50 m
+  57.5 50 l
+  57.5 52.5 l
+  50 52.5 l
+  h
+  10 52.5 m
+  12.5 52.5 l
+  12.5 55 l
+  10 55 l
+  h
+  15 52.5 m
+  22.5 52.5 l
+  22.5 55 l
+  15 55 l
+  h
+  25 52.5 m
+  27.5 52.5 l
+  27.5 55 l
+  25 55 l
+  h
+  32.5 52.5 m
+  35 52.5 l
+  35 55 l
+  32.5 55 l
+  h
+  37.5 52.5 m
+  50 52.5 l
+  50 55 l
+  37.5 55 l
+  h
+  52.5 52.5 m
+  55 52.5 l
+  55 55 l
+  52.5 55 l
+  h
+  10 55 m
+  12.5 55 l
+  12.5 57.5 l
+  10 57.5 l
+  h
+  15 55 m
+  22.5 55 l
+  22.5 57.5 l
+  15 57.5 l
+  h
+  25 55 m
+  27.5 55 l
+  27.5 57.5 l
+  25 57.5 l
+  h
+  32.5 55 m
+  35 55 l
+  35 57.5 l
+  32.5 57.5 l
+  h
+  37.5 55 m
+  45 55 l
+  45 57.5 l
+  37.5 57.5 l
+  h
+  47.5 55 m
+  55 55 l
+  55 57.5 l
+  47.5 57.5 l
+  h
+  57.5 55 m
+  62.5 55 l
+  62.5 57.5 l
+  57.5 57.5 l
+  h
+  10 57.5 m
+  12.5 57.5 l
+  12.5 60 l
+  10 60 l
+  h
+  25 57.5 m
+  27.5 57.5 l
+  27.5 60 l
+  25 60 l
+  h
+  35 57.5 m
+  50 57.5 l
+  50 60 l
+  35 60 l
+  h
+  52.5 57.5 m
+  55 57.5 l
+  55 60 l
+  52.5 60 l
+  h
+  10 60 m
+  27.5 60 l
+  27.5 62.5 l
+  10 62.5 l
+  h
+  30 60 m
+  32.5 60 l
+  32.5 62.5 l
+  30 62.5 l
+  h
+  35 60 m
+  37.5 60 l
+  37.5 62.5 l
+  35 62.5 l
+  h
+  40 60 m
+  42.5 60 l
+  42.5 62.5 l
+  40 62.5 l
+  h
+  47.5 60 m
+  50 60 l
+  50 62.5 l
+  47.5 62.5 l
+  h
+  55 60 m
+  60 60 l
+  60 62.5 l
+  55 62.5 l
+  h
+  f
+22: <</ShadingType 2 /Coords [0 0 1 1] /Extend [true true] /ColorSpace /DeviceRGB /Function <</FunctionType 3 /Domain [0 1] /Bounds [0.5] /Encode [0 1 0 1] /Functions [<</FunctionType 2 /Domain [0 1] /C0 [0.11372549 0.30588236 0.84705883] /C1 [0.4862745 0.22745098 0.92941177] /N 1>> <</FunctionType 2 /Domain [0 1] /C0 [0.4862745 0.22745098 0.92941177] /C1 [0.9764706 0.4509804 0.08627451] /N 1>>]>>>>
+23: <</ShadingType 2 /Coords [0 0 1 0] /Extend [true true] /ColorSpace /DeviceGray /Function <</FunctionType 2 /Domain [0 1] /C0 [1] /C1 [0] /N 1>>>>
+24: <</Type /XObject /Subtype /Form /Filter /FlateDecode /BBox [0 0 300 200] /Group <</Type /Group /S /Transparency /I true /CS /DeviceGray>> /Resources <</ExtGState <<>> /Shading <</Shading23 23 R>> /XObject <<>>>>>>
+  80 0 0 20 10 70 cm
+  /Shading23 sh
+25: <</Type /ExtGState /ca 1 /SMask <</Type /Mask /S /Luminosity /G 24 R>>>>
+26: <</ShadingType 2 /Coords [0 0 1 0] /Extend [true true] /ColorSpace /DeviceRGB /Function <</FunctionType 2 /Domain [0 1] /C0 [0.08627451 0.6392157 0.2901961] /C1 [0.08627451 0.6392157 0.2901961] /N 1>>>>
+27: <</ShadingType 3 /Coords [0.3 0.3 0 0.5 0.5 0.5] /Extend [true true] /ColorSpace /DeviceRGB /Function <</FunctionType 3 /Domain [0 1] /Bounds [0.1] /Encode [0 1 0 1] /Functions [<</FunctionType 2 /Domain [0 1] /C0 [1 1 1] /C1 [1 1 1] /N 1>> <</FunctionType 2 /Domain [0 1] /C0 [1 1 1] /C1 [0.8627451 0.14901961 0.14901961] /N 1>>]>>>>
+28: <</ShadingType 2 /Coords [0 0 1 1] /Extend [true true] /ColorSpace /DeviceRGB /Function <</FunctionType 3 /Domain [0 1] /Bounds [0.5] /Encode [0 1 0 1] /Functions [<</FunctionType 2 /Domain [0 1] /C0 [0.11372549 0.30588236 0.84705883] /C1 [0.4862745 0.22745098 0.92941177] /N 1>> <</FunctionType 2 /Domain [0 1] /C0 [0.4862745 0.22745098 0.92941177] /C1 [0.9764706 0.4509804 0.08627451] /N 1>>]>>>>
+29: <</Type /XObject /Subtype /Form /Filter /FlateDecode /BBox [0 0 300 200] /Group <</Type /Group /S /Transparency /I true /CS /DeviceRGB>> /Resources <</ExtGState <<>> /Shading <<>> /XObject <<>>>>>>
+  0 0 0 rg
+  55 130 m
+  55 143.81 43.81 155 30 155 c
+  16.19 155 5 143.81 5 130 c
+  5 116.19 16.19 105 30 105 c
+  43.81 105 55 116.19 55 130 c
+  h
+  f
+  0 0 0 rg
+  85 140 m
+  85 153.81 73.81 165 60 165 c
+  46.19 165 35 153.81 35 140 c
+  35 126.19 46.19 115 60 115 c
+  73.81 115 85 126.19 85 140 c
+  h
+  f
+30: <</Type /ExtGState /ca 1 /SMask <</Type /Mask /S /Alpha /G 29 R>>>>
+31: <</Type /XObject /Subtype /Form /Filter /FlateDecode /BBox [0 0 300 200] /Group <</Type /Group /S /Transparency /I true /CS /DeviceRGB>> /Resources <</ExtGState <<>> /Shading <<>> /XObject <<>>>>>>
+  0.03137255 0.5686275 0.69803923 rg
+  0 100 m
+  100 100 l
+  100 200 l
+  0 200 l
+  h
+  f
+32: <</Type /XObject /Subtype /Form /Filter /FlateDecode /BBox [0 0 300 200] /Group <</Type /Group /S /Transparency /I true /CS /DeviceRGB>> /Resources <</ExtGState <<>> /Shading <</Shading33 33 R>> /XObject <<>>>>>>
+  q
+  96 96 m
+  204 96 l
+  204 204 l
+  96 204 l
+  h
+  W
+  n
+  q
+  100 100 m
+  200 100 l
+  200 200 l
+  100 200 l
+  h
+  W
+  n
+  1 0 0 1 100 100 cm
+  /Shading33 sh
+  Q
+  Q
+33: <</ShadingType 2 /Coords [0 0 0 100] /Extend [true true] /ColorSpace /DeviceRGB /Function <</FunctionType 2 /Domain [0 1] /C0 [1 1 1] /C1 [0 0 0] /N 1>>>>
+34: <</Type /ExtGState /ca 1 /SMask <</Type /Mask /S /Luminosity /G 32 R>>>>
+35: <</Type /XObject /Subtype /Form /Filter /FlateDecode /BBox [0 0 300 200] /Group <</Type /Group /S /Transparency /I true /CS /DeviceRGB>> /Resources <</ExtGState <<>> /Shading <<>> /XObject <<>>>>>>
+  0.74509805 0.09411765 0.3647059 rg
+  105 105 m
+  195 105 l
+  195 195 l
+  105 195 l
+  h
+  f
+36: <</Type /ExtGState /ca 0.5>>
+37: <</Type /XObject /Subtype /Form /Filter /FlateDecode /BBox [0 0 300 200] /Group <</Type /Group /S /Transparency /I true /CS /DeviceRGB>> /Resources <</ExtGState <<>> /Shading <<>> /XObject <<>>>>>>
+  0.14509805 0.3882353 0.92156863 rg
+  260 140 m
+  260 153.81 248.81 165 235 165 c
+  221.19 165 210 153.81 210 140 c
+  210 126.19 221.19 115 235 115 c
+  248.81 115 260 126.19 260 140 c
+  h
+  f
+  0.91764706 0.7019608 0.03137255 rg
+  285 140 m
+  285 153.81 273.81 165 260 165 c
+  246.19 165 235 153.81 235 140 c
+  235 126.19 246.19 115 260 115 c
+  273.81 115 285 126.19 285 140 c
+  h
+  f
+38: <</Type /ExtGState /ca 1 /BM /Multiply>>
+39: <</Type /XObject /Subtype /Form /Filter /FlateDecode /BBox [0 0 300 200] /Group <</Type /Group /S /Transparency /I true /CS /DeviceRGB>> /Resources <</ExtGState <<>> /Shading <<>> /XObject <<>>>>>>
+  0.13333334 0.77254903 0.36862746 rg
+  267 162 m
+  267 173.05 258.05 182 247 182 c
+  235.95 182 227 173.05 227 162 c
+  227 150.95 235.95 142 247 142 c
+  258.05 142 267 150.95 267 162 c
+  h
+  f
+40: <</ShadingType 2 /Coords [0 0 1 1] /Extend [true true] /ColorSpace /DeviceRGB /Function <</FunctionType 3 /Domain [0 1] /Bounds [0.5] /Encode [0 1 0 1] /Functions [<</FunctionType 2 /Domain [0 1] /C0 [0.11372549 0.30588236 0.84705883] /C1 [0.4862745 0.22745098 0.92941177] /N 1>> <</FunctionType 2 /Domain [0 1] /C0 [0.4862745 0.22745098 0.92941177] /C1 [0.9764706 0.4509804 0.08627451] /N 1>>]>>>>
+41: <</Type /ExtGState /ca 0.502>>
+42: <</Type /XObject /Subtype /Image /Filter /FlateDecode /DecodeParms <</Predictor 15 /Columns 60>> /Width 60 /Height 40 /ColorSpace /DeviceGray /BitsPerComponent 8>>
+  2400 bytes
+43: <</N 3 /Filter /FlateDecode>>
+  588 bytes
+44: <</Type /StructElem /S /Figure /P 7 R /Alt (A photo) /A [<</O /Layout /BBox [10 195 40 215]>>] /K [<</Type /MCR /Pg 8 R /MCID 0>>]>>
+45: <</Type /StructElem /S /Figure /P 7 R /Alt (A code) /A [<</O /Layout /BBox [10 110 50 150]>>] /K [<</Type /MCR /Pg 17 R /MCID 0>>]>>
+46: [44 R]
+47: [45 R]

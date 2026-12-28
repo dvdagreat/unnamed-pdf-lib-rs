@@ -1,0 +1,214 @@
+1: <</Type /Catalog /Pages 2 R /Metadata 4 R /Lang (en) /ViewerPreferences <</DisplayDocTitle true>> /MarkInfo <</Marked true>> /StructTreeRoot 6 R /OutputIntents [<</Type /OutputIntent /S /GTS_PDFA1 /OutputConditionIdentifier (sRGB) /Info (sRGB IEC61966-2.1) /DestOutputProfile 5 R>>]>>
+2: <</Type /Pages /Count 2 /Kids [8 R 13 R]>>
+3: <</Title (Golden) /Producer (unnamed-pdf)>>
+4: <</Type /Metadata /Subtype /XML>>
+  <?xpacket begin=\"\xef\xbb\xbf\" id=\"W5M0MpCehiHzreSzNTczkc9d\"?><x:xmpmeta xmlns:x=\"adobe:ns:meta/\" x:xmptk=\"xmp-writer\"><rdf:RDF xmlns:rdf=\"http://www.w3.org/1999/02/22-rdf-syntax-ns#\"><rdf:Description rdf:about=\"\" xmlns:dc=\"http://purl.org/dc/elements/1.1/\"  xmlns:pdf=\"http://ns.adobe.com/pdf/1.3/\"  xmlns:pdfaid=\"http://www.aiim.org/pdfa/ns/id/\"  xmlns:pdfuaid=\"http://www.aiim.org/pdfua/ns/id/\"  xmlns:pdfaExtension=\"http://www.aiim.org/pdfa/ns/extension/\"  xmlns:pdfaSchema=\"http://www.aiim.org/pdfa/ns/schema#\"  xmlns:pdfaProperty=\"http://www.aiim.org/pdfa/ns/property#\" ><dc:title><rdf:Alt><rdf:li xml:lang=\"x-default\">Golden</rdf:li></rdf:Alt></dc:title><dc:language><rdf:Bag><rdf:li>en</rdf:li></rdf:Bag></dc:language><pdf:Producer>unnamed-pdf</pdf:Producer><pdfaid:part>2</pdfaid:part><pdfaid:conformance>A</pdfaid:conformance><pdfuaid:part>1</pdfuaid:part><pdfaExtension:schemas><rdf:Bag><rdf:li rdf:parseType=\"Resource\"><pdfaSchema:schema>PDF/UA Identification schema</pdfaSchema:schema><pdfaSchema:namespaceURI>http://www.aiim.org/pdfua/ns/id/</pdfaSchema:namespaceURI><pdfaSchema:prefix>pdfuaid</pdfaSchema:prefix><pdfaSchema:property><rdf:Seq><rdf:li rdf:parseType=\"Resource\"><pdfaProperty:category>internal</pdfaProperty:category><pdfaProperty:description>Part Number of ISO 14289 (PDF/UA)</pdfaProperty:description><pdfaProperty:name>part</pdfaProperty:name><pdfaProperty:valueType>Integer</pdfaProperty:valueType></rdf:li><rdf:li rdf:parseType=\"Resource\"><pdfaProperty:category>internal</pdfaProperty:category><pdfaProperty:description>Amendment Number, Colon, and four-digit year of the publication of ISO 14289 (PDF/UA)</pdfaProperty:description><pdfaProperty:name>amd</pdfaProperty:name><pdfaProperty:valueType>Text</pdfaProperty:valueType></rdf:li></rdf:Seq></pdfaSchema:property></rdf:li></rdf:Bag></pdfaExtension:schemas></rdf:Description></rdf:RDF></x:xmpmeta><?xpacket end=\"r\"?>
+5: <</N 3 /Filter /FlateDecode>>
+  584 bytes
+6: <</Type /StructTreeRoot /K 7 R /ParentTreeNextKey 0 /ParentTree <</Nums []>>>>
+7: <</Type /StructElem /S /Document /P 6 R /K []>>
+8: <</Type /Page /Parent 2 R /MediaBox [0 0 220 120] /Contents 9 R /Group <</Type /Group /S /Transparency /CS /DeviceRGB>> /Resources <</ExtGState <</Alpha34 10 R /Alpha128 11 R /Alpha255 12 R>> /Font <<>> /XObject <<>>>>>>
+9: <</Filter /FlateDecode>>
+  q
+  0.8660254 -0.5 0.5 0.8660254 -15.2627945 63.038475 cm
+  /Artifact BMC
+  /Alpha34 gs
+  0 0 0 rg
+  90 50 40 20 re
+  f
+  EMC
+  Q
+  /Artifact BMC
+  0.8627451 0.9882353 0.90588236 rg
+  10 100 200 10 re
+  f
+  EMC
+  /Artifact BMC
+  0.85882354 0.91764706 0.99607843 rg
+  14 98.5 m
+  66 98.5 l
+  67.380714 98.5 68.5 97.380714 68.5 96 c
+  68.5 90 l
+  68.5 88.619286 67.380714 87.5 66 87.5 c
+  14 87.5 l
+  12.619288 87.5 11.5 88.619286 11.5 90 c
+  11.5 96 l
+  11.5 97.380714 12.619288 98.5 14 98.5 c
+  h
+  f
+  0.8627451 0.14901961 0.14901961 rg
+  14 100 m
+  66 100 l
+  68.20914 100 70 98.20914 70 96 c
+  70 90 l
+  70 87.79086 68.20914 86 66 86 c
+  14 86 l
+  11.790861 86 10 87.79086 10 90 c
+  10 96 l
+  10 98.20914 11.790861 100 14 100 c
+  h
+  14 97 m
+  66 97 l
+  66.552284 97 67 96.552284 67 96 c
+  67 90 l
+  67 89.447716 66.552284 89 66 89 c
+  14 89 l
+  13.447715 89 13 89.447716 13 90 c
+  13 96 l
+  13 96.552284 13.447715 97 14 97 c
+  h
+  f*
+  EMC
+  /Artifact BMC
+  0.85882354 0.91764706 0.99607843 rg
+  17 86 m
+  70 86 l
+  70 86 70 86 70 86 c
+  70 75 l
+  70 73.34315 68.65685 72 67 72 c
+  11 72 l
+  10.447715 72 10 72.447716 10 73 c
+  10 79 l
+  10 82.866 13.1340065 86 17 86 c
+  h
+  f
+  /Alpha128 gs
+  0.8627451 0.14901961 0.14901961 rg
+  17 86 m
+  70 86 l
+  70 86 70 86 70 86 c
+  70 75 l
+  70 73.34315 68.65685 72 67 72 c
+  11 72 l
+  10.447715 72 10 72.447716 10 73 c
+  10 79 l
+  10 82.866 13.1340065 86 17 86 c
+  h
+  17 84 m
+  68 84 l
+  68 84 68 84 68 84 c
+  68 75 l
+  68 74.447716 67.552284 74 67 74 c
+  12 74 l
+  12 74 12 74 12 74 c
+  12 79 l
+  12 81.76142 14.238576 84 17 84 c
+  h
+  f*
+  EMC
+  /Artifact BMC
+  /Alpha255 gs
+  10 66 60 6 re
+  f*
+  EMC
+  /Artifact BMC
+  10 36 6 30 re
+  f*
+  EMC
+  /Artifact BMC
+  q
+  0.81960785 0.8352941 0.85882354 RG
+  2 w
+  [6 5] 0 d
+  10 35 m
+  60 35 l
+  S
+  Q
+  EMC
+  /Artifact BMC
+  q
+  /Alpha128 gs
+  0 0 1 RG
+  2 w
+  1 J
+  [0.1 3.9] 0 d
+  11 33 m
+  60 33 l
+  S
+  Q
+  EMC
+  /Artifact BMC
+  q
+  0.81960785 0.8352941 0.85882354 RG
+  2 w
+  [6 8] 0 d
+  11 32 m
+  11 12 l
+  S
+  Q
+  EMC
+  /Artifact BMC
+  q
+  0.81960785 0.8352941 0.85882354 RG
+  3 w
+  1 J
+  [0.1 5.566667] 0 d
+  18.5 30.5 m
+  18.5 12 l
+  S
+  Q
+  EMC
+10: <</Type /ExtGState /ca 0.13333334 /CA 0.13333334>>
+11: <</Type /ExtGState /ca 0.5019608 /CA 0.5019608>>
+12: <</Type /ExtGState /ca 1 /CA 1>>
+13: <</Type /Page /Parent 2 R /MediaBox [0 0 220 120] /Contents 14 R /Group <</Type /Group /S /Transparency /CS /DeviceRGB>> /Resources <</ExtGState <</Alpha34 10 R /Alpha128 11 R /Alpha255 12 R>> /Font <<>> /XObject <</Group15 15 R>>>>>>
+14: <</Filter /FlateDecode>>
+  q
+  0.8660254 -0.5 0.5 0.8660254 -15.2627945 63.038475 cm
+  /Artifact BMC
+  /Alpha34 gs
+  0 0 0 rg
+  90 50 40 20 re
+  f
+  EMC
+  Q
+  /Alpha128 gs
+  /Group15 Do
+  /Artifact BMC
+  /Alpha255 gs
+  0.85882354 0.91764706 0.99607843 rg
+  15 89.5 m
+  205 89.5 l
+  207.48528 89.5 209.5 87.48528 209.5 85 c
+  209.5 65 l
+  209.5 62.514717 207.48528 60.5 205 60.5 c
+  15 60.5 l
+  12.514719 60.5 10.5 62.514717 10.5 65 c
+  10.5 85 l
+  10.5 87.48528 12.514719 89.5 15 89.5 c
+  h
+  f
+  0.8627451 0.14901961 0.14901961 rg
+  15 90 m
+  205 90 l
+  207.76143 90 210 87.76142 210 85 c
+  210 65 l
+  210 62.238575 207.76143 60 205 60 c
+  15 60 l
+  12.238576 60 10 62.238575 10 65 c
+  10 85 l
+  10 87.76142 12.238576 90 15 90 c
+  h
+  15 89 m
+  205 89 l
+  207.20914 89 209 87.20914 209 85 c
+  209 65 l
+  209 62.79086 207.20914 61 205 61 c
+  15 61 l
+  12.790861 61 11 62.79086 11 65 c
+  11 85 l
+  11 87.20914 12.790861 89 15 89 c
+  h
+  f*
+  EMC
+15: <</Type /XObject /Subtype /Form /Filter /FlateDecode /BBox [-220 -120 440 240] /Group <</Type /Group /S /Transparency /I true /CS /DeviceRGB>> /Resources <</ExtGState <<>> /Font <<>> /XObject <<>>>>>>
+  /Artifact BMC
+  0.99607843 0.9764706 0.7647059 rg
+  10 90 200 20 re
+  f
+  EMC
+  /Artifact BMC
+  0.8627451 0.14901961 0.14901961 rg
+  15 100 190 5 re
+  f
+  EMC

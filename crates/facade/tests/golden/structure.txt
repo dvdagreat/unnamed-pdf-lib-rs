@@ -1,0 +1,370 @@
+1: <</Type /Catalog /Pages 2 R /Metadata 4 R /Lang (en) /ViewerPreferences <</DisplayDocTitle true>> /MarkInfo <</Marked true>> /StructTreeRoot 6 R /OutputIntents [<</Type /OutputIntent /S /GTS_PDFA1 /OutputConditionIdentifier (sRGB) /Info (sRGB IEC61966-2.1) /DestOutputProfile 5 R>>]>>
+2: <</Type /Pages /Count 1 /Kids [8 R]>>
+3: <</Title (Golden) /Producer (unnamed-pdf)>>
+4: <</Type /Metadata /Subtype /XML>>
+  <?xpacket begin=\"\xef\xbb\xbf\" id=\"W5M0MpCehiHzreSzNTczkc9d\"?><x:xmpmeta xmlns:x=\"adobe:ns:meta/\" x:xmptk=\"xmp-writer\"><rdf:RDF xmlns:rdf=\"http://www.w3.org/1999/02/22-rdf-syntax-ns#\"><rdf:Description rdf:about=\"\" xmlns:dc=\"http://purl.org/dc/elements/1.1/\"  xmlns:pdf=\"http://ns.adobe.com/pdf/1.3/\"  xmlns:pdfaid=\"http://www.aiim.org/pdfa/ns/id/\"  xmlns:pdfuaid=\"http://www.aiim.org/pdfua/ns/id/\"  xmlns:pdfaExtension=\"http://www.aiim.org/pdfa/ns/extension/\"  xmlns:pdfaSchema=\"http://www.aiim.org/pdfa/ns/schema#\"  xmlns:pdfaProperty=\"http://www.aiim.org/pdfa/ns/property#\" ><dc:title><rdf:Alt><rdf:li xml:lang=\"x-default\">Golden</rdf:li></rdf:Alt></dc:title><dc:language><rdf:Bag><rdf:li>en</rdf:li></rdf:Bag></dc:language><pdf:Producer>unnamed-pdf</pdf:Producer><pdfaid:part>2</pdfaid:part><pdfaid:conformance>A</pdfaid:conformance><pdfuaid:part>1</pdfuaid:part><pdfaExtension:schemas><rdf:Bag><rdf:li rdf:parseType=\"Resource\"><pdfaSchema:schema>PDF/UA Identification schema</pdfaSchema:schema><pdfaSchema:namespaceURI>http://www.aiim.org/pdfua/ns/id/</pdfaSchema:namespaceURI><pdfaSchema:prefix>pdfuaid</pdfaSchema:prefix><pdfaSchema:property><rdf:Seq><rdf:li rdf:parseType=\"Resource\"><pdfaProperty:category>internal</pdfaProperty:category><pdfaProperty:description>Part Number of ISO 14289 (PDF/UA)</pdfaProperty:description><pdfaProperty:name>part</pdfaProperty:name><pdfaProperty:valueType>Integer</pdfaProperty:valueType></rdf:li><rdf:li rdf:parseType=\"Resource\"><pdfaProperty:category>internal</pdfaProperty:category><pdfaProperty:description>Amendment Number, Colon, and four-digit year of the publication of ISO 14289 (PDF/UA)</pdfaProperty:description><pdfaProperty:name>amd</pdfaProperty:name><pdfaProperty:valueType>Text</pdfaProperty:valueType></rdf:li></rdf:Seq></pdfaSchema:property></rdf:li></rdf:Bag></pdfaExtension:schemas></rdf:Description></rdf:RDF></x:xmpmeta><?xpacket end=\"r\"?>
+5: <</N 3 /Filter /FlateDecode>>
+  584 bytes
+6: <</Type /StructTreeRoot /K 7 R /ParentTreeNextKey 4 /ParentTree <</Nums [0 71 R 1 72 R 2 68 R 3 69 R]>>>>
+7: <</Type /StructElem /S /Document /P 6 R /K [27 R 40 R 66 R 67 R 69 R]>>
+8: <</Type /Page /Parent 2 R /MediaBox [0 0 220 200] /Contents 9 R /StructParents 1 /Tabs /S /Annots [13 R 14 R] /Group <</Type /Group /S /Transparency /CS /DeviceRGB>> /Resources <</ExtGState <</Alpha128 15 R /Alpha255 16 R>> /Font <</Font10 10 R /Font11 11 R>> /XObject <</Group12 12 R>>>>>>
+9: <</Filter /FlateDecode>>
+  /Artifact <<
+    /Type /Pagination
+  >> BDC
+  BT
+  0 0 0 rg
+  /Font10 10 Tf
+  1 0 0 1 10 1.3623047 Tm
+  (\\000\\001) Tj
+  ET
+  EMC
+  /Lbl <<
+    /MCID 0
+  >> BDC
+  BT
+  /Font10 10 Tf
+  1 0 0 1 12.03125 180.3125 Tm
+  (\\000\\001\\000\\002) Tj
+  ET
+  EMC
+  /P <<
+    /MCID 1
+  >> BDC
+  BT
+  /Font10 10 Tf
+  1 0 0 1 23.979492 180.3125 Tm
+  (\\000\\003\\000\\004\\000\\005) Tj
+  ET
+  EMC
+  /Lbl <<
+    /MCID 2
+  >> BDC
+  BT
+  /Font10 10 Tf
+  1 0 0 1 10 169.2627 Tm
+  (\\000\\006\\000\\002) Tj
+  ET
+  EMC
+  /P <<
+    /MCID 3
+  >> BDC
+  BT
+  /Font10 10 Tf
+  1 0 0 1 23.979492 169.2627 Tm
+  [(\\000\\007) 62.5 (\\000\\b) 18.066406 (\\000\\t)] TJ
+  ET
+  EMC
+  /Artifact BMC
+  29.729492 163.16289 m
+  29.729492 163.16289 l
+  30.695992 163.16289 31.479492 162.37938 31.479492 161.41289 c
+  31.479492 161.41289 l
+  31.479492 160.4464 30.695992 159.66289 29.729492 159.66289 c
+  29.729492 159.66289 l
+  28.762993 159.66289 27.979492 160.4464 27.979492 161.41289 c
+  27.979492 161.41289 l
+  27.979492 162.37938 28.762993 163.16289 29.729492 163.16289 c
+  h
+  29.729492 162.5629 m
+  29.729494 162.5629 l
+  30.36462 162.5629 30.879494 162.04802 30.879494 161.4129 c
+  30.879494 161.41289 l
+  30.879494 160.77777 30.36462 160.2629 29.729494 160.2629 c
+  29.729492 160.2629 l
+  29.094364 160.2629 28.579493 160.77777 28.579493 161.41289 c
+  28.579493 161.4129 l
+  28.579493 162.04802 29.094364 162.5629 29.729492 162.5629 c
+  h
+  f*
+  EMC
+  /P <<
+    /MCID 4
+  >> BDC
+  BT
+  /Font10 10 Tf
+  1 0 0 1 36.479492 158.21289 Tm
+  [(\\000\\n\\000\\005\\000\\013\\000\\f) 9.765625 (\\000\\005\\000\\r)] TJ
+  ET
+  EMC
+  /P <<
+    /MCID 5
+  >> BDC
+  BT
+  /Font11 10 Tf
+  1 0 0 1 16 142.11328 Tm
+  (\\000\\001\\000\\002\\000\\003\\000\\004) Tj
+  ET
+  EMC
+  /P <<
+    /MCID 6
+  >> BDC
+  BT
+  /Font11 10 Tf
+  1 0 0 1 76 142.11328 Tm
+  [(\\000\\005) 59.08203 (\\000\\002\\000\\006\\000\\007\\000\\004)] TJ
+  ET
+  EMC
+  /P <<
+    /MCID 7
+  >> BDC
+  BT
+  /Font11 10 Tf
+  1 0 0 1 136 142.11328 Tm
+  [(\\000\\001\\000\\b\\000\\t) 9.765625 (\\000\\004)] TJ
+  ET
+  EMC
+  /P <<
+    /MCID 8
+  >> BDC
+  BT
+  /Font10 10 Tf
+  1 0 0 1 16 123.06348 Tm
+  [(\\000\\016) 14.6484375 (\\000\\t) 18.066406 (\\000\\b)] TJ
+  ET
+  EMC
+  /P <<
+    /MCID 9
+  >> BDC
+  BT
+  /Font10 10 Tf
+  1 0 0 1 76 122.01367 Tm
+  (\\000\\001) Tj
+  ET
+  EMC
+  /P <<
+    /MCID 10
+  >> BDC
+  BT
+  /Font10 10 Tf
+  1 0 0 1 136 123.06348 Tm
+  (\\000\\017\\000\\t\\000\\f\\000\\020) Tj
+  ET
+  EMC
+  /P <<
+    /MCID 11
+  >> BDC
+  BT
+  /Font10 10 Tf
+  1 0 0 1 16 102.96387 Tm
+  (\\000\\021\\000\\022\\000\\r\\000\\005) Tj
+  ET
+  EMC
+  /P <<
+    /MCID 12
+  >> BDC
+  BT
+  /Font10 10 Tf
+  1 0 0 1 16 83.91406 Tm
+  (\\000\\023\\000\\024\\000\\013\\000\\f) Tj
+  ET
+  EMC
+  /P <<
+    /MCID 13
+  >> BDC
+  BT
+  /Font10 10 Tf
+  1 0 0 1 76 83.91406 Tm
+  (\\000\\006) Tj
+  ET
+  EMC
+  /Alpha128 gs
+  /Group12 Do
+  /Artifact BMC
+  /Alpha255 gs
+  0.8627451 0.9882353 0.90588236 rg
+  10 47.501953 200 10 re
+  f
+  EMC
+  /P <<
+    /MCID 14
+  >> BDC
+  BT
+  0 0 0 rg
+  /Font10 10 Tf
+  1 0 0 1 10 48.864258 Tm
+  [(\\000\\027\\000\\004\\000\\030\\000\\024\\000\\030\\000\\031\\000\\022\\000\\004\\000\\026) 22.460938 (\\000\\005\\000\\r\\000\\030\\000\\032\\000\\t) 22.460938 (\\000\\033)] TJ
+  ET
+  EMC
+10: <</Type /Font /Subtype /Type0 /BaseFont /KECAXG+Inter-Regular /Encoding /Identity-H /DescendantFonts [18 R] /ToUnicode 21 R>>
+11: <</Type /Font /Subtype /Type0 /BaseFont /HBOJRY+Inter-Bold /Encoding /Identity-H /DescendantFonts [23 R] /ToUnicode 26 R>>
+12: <</Type /XObject /Subtype /Form /Filter /FlateDecode /BBox [-220 -200 440 400] /StructParents 0 /Group <</Type /Group /S /Transparency /I true /CS /DeviceRGB>> /Resources <</ExtGState <<>> /Font <</Font10 10 R>> /XObject <<>>>>>>
+  /P <<
+    /MCID 0
+  >> BDC
+  BT
+  0 0 0 rg
+  /Font10 10 Tf
+  1 0 0 1 10 68.86426 Tm
+  [(\\000\\025) 24.414062 (\\000\\024\\000\\r\\000\\005\\000\\r)] TJ
+  ET
+  EMC
+  /Link <<
+    /MCID 1
+  >> BDC
+  BT
+  /Font10 10 Tf
+  1 0 0 1 10 58.864258 Tm
+  [(\\000\\023\\000\\022\\000\\004\\000\\026) 22.460938 (\\000\\005\\000\\r)] TJ
+  ET
+  EMC
+13: <</Type /Annot /Subtype /Link /Rect [10 57.501953 41.20117 67.50195] /Contents (Linked) /F 4 /Border [0 0 0] /StructParent 2 /A <</Type /Action /S /URI /URI (https://example.com)>>>>
+14: <</Type /Annot /Subtype /Link /Rect [10 47.501953 210 57.501953] /Contents (https://example.com/box) /F 4 /Border [0 0 0] /StructParent 3 /A <</Type /Action /S /URI /URI (https://example.com/box)>>>>
+15: <</Type /ExtGState /ca 0.5019608 /CA 0.5019608>>
+16: <</Type /ExtGState /ca 1 /CA 1>>
+17: <</Filter /FlateDecode>>
+  56 bytes
+18: <</Type /Font /Subtype /CIDFontType2 /BaseFont /KECAXG+Inter-Regular /CIDSystemInfo <</Registry (Adobe) /Ordering (Identity) /Supplement 0>> /FontDescriptor 19 R /DW 0 /CIDToGIDMap 17 R /W [0 [656.25 406.73828 288.08594 764.64844 590.8203 583.0078 609.8633 645.5078 818.3594 599.6094 753.41797 527.83203 327.14844 612.3047 643.5547 654.2969 591.3086 985.35156 242.1875 565.4297 561.52344 590.33203 548.8281 268.5547 281.25 242.1875 612.3047 545.89844]]>>
+19: <</Type /FontDescriptor /FontName /KECAXG+Inter-Regular /Flags 4 /FontBBox [-738.76953 -322.26562 2583.0078 1107.9102] /ItalicAngle 0 /Ascent 968.75 /Descent -241.21094 /CapHeight 727.53906 /StemV 80 /FontFile2 20 R>>
+20: <</Filter /FlateDecode /Length1 4040>>
+  4040 bytes
+21: <</Filter /FlateDecode>>
+  %!PS-Adobe-3.0 Resource-CMap
+  %%DocumentNeededResources: procset CIDInit
+  %%IncludeResource: procset CIDInit
+  %%BeginResource: CMap Custom
+  %%Title: (Custom Adobe Identity 0)
+  %%Version: 1
+  %%EndComments
+  /CIDInit /ProcSet findresource begin
+  12 dict begin
+  begincmap
+  /CIDSystemInfo 3 dict dup begin
+      /Registry (Adobe) def
+      /Ordering (Identity) def
+      /Supplement 0 def
+  end def
+  /CMapName /Custom def
+  /CMapVersion 1 def
+  /CMapType 0 def
+  /WMode 0 def
+  1 begincodespacerange
+  <0000> <FFFF>
+  endcodespacerange
+  27 beginbfchar
+  <0001> <0031>
+  <0002> <002E>
+  <0003> <004F>
+  <0004> <006E>
+  <0005> <0065>
+  <0006> <0032>
+  <0007> <0054>
+  <0008> <0077>
+  <0009> <006F>
+  <000A> <004E>
+  <000B> <0073>
+  <000C> <0074>
+  <000D> <0064>
+  <000E> <0052>
+  <000F> <0042>
+  <0010> <0068>
+  <0011> <0057>
+  <0012> <0069>
+  <0013> <004C>
+  <0014> <0061>
+  <0015> <0046>
+  <0016> <006B>
+  <0017> <0049>
+  <0018> <0020>
+  <0019> <006C>
+  <001A> <0062>
+  <001B> <0078>
+  endbfchar
+  endcmap
+  CMapName currentdict /CMap defineresource pop
+  end
+  end
+  %%EndResource
+  %%EOF
+22: <</Filter /FlateDecode>>
+  20 bytes
+23: <</Type /Font /Subtype /CIDFontType2 /BaseFont /HBOJRY+Inter-Bold /CIDSystemInfo <</Registry (Adobe) /Ordering (Identity) /Supplement 0>> /FontDescriptor 24 R /DW 0 /CIDToGIDMap 22 R /W [0 [656.25 762.20703 580.5664 912.59766 595.7031 746.58203 270.9961 622.5586 613.28125 366.21094]]>>
+24: <</Type /FontDescriptor /FontName /HBOJRY+Inter-Bold /Flags 4 /FontBBox [-787.59766 -334.47266 2583.0078 1112.793] /ItalicAngle 0 /Ascent 968.75 /Descent -241.21094 /CapHeight 727.53906 /StemV 80 /FontFile2 25 R>>
+25: <</Filter /FlateDecode /Length1 2444>>
+  2444 bytes
+26: <</Filter /FlateDecode>>
+  %!PS-Adobe-3.0 Resource-CMap
+  %%DocumentNeededResources: procset CIDInit
+  %%IncludeResource: procset CIDInit
+  %%BeginResource: CMap Custom
+  %%Title: (Custom Adobe Identity 0)
+  %%Version: 1
+  %%EndComments
+  /CIDInit /ProcSet findresource begin
+  12 dict begin
+  begincmap
+  /CIDSystemInfo 3 dict dup begin
+      /Registry (Adobe) def
+      /Ordering (Identity) def
+      /Supplement 0 def
+  end def
+  /CMapName /Custom def
+  /CMapVersion 1 def
+  /CMapType 0 def
+  /WMode 0 def
+  1 begincodespacerange
+  <0000> <FFFF>
+  endcodespacerange
+  9 beginbfchar
+  <0001> <004E>
+  <0002> <0061>
+  <0003> <006D>
+  <0004> <0065>
+  <0005> <0056>
+  <0006> <006C>
+  <0007> <0075>
+  <0008> <006F>
+  <0009> <0074>
+  endbfchar
+  endcmap
+  CMapName currentdict /CMap defineresource pop
+  end
+  end
+  %%EndResource
+  %%EOF
+27: <</Type /StructElem /S /L /P 7 R /A [<</O /List /ListNumbering /Decimal>>] /K [28 R 32 R]>>
+28: <</Type /StructElem /S /LI /P 27 R /K [29 R 30 R]>>
+29: <</Type /StructElem /S /Lbl /P 28 R /K [<</Type /MCR /Pg 8 R /MCID 0>>]>>
+30: <</Type /StructElem /S /LBody /P 28 R /K [31 R]>>
+31: <</Type /StructElem /S /P /P 30 R /K [<</Type /MCR /Pg 8 R /MCID 1>>]>>
+32: <</Type /StructElem /S /LI /P 27 R /K [33 R 34 R]>>
+33: <</Type /StructElem /S /Lbl /P 32 R /K [<</Type /MCR /Pg 8 R /MCID 2>>]>>
+34: <</Type /StructElem /S /LBody /P 32 R /K [35 R 36 R]>>
+35: <</Type /StructElem /S /P /P 34 R /K [<</Type /MCR /Pg 8 R /MCID 3>>]>>
+36: <</Type /StructElem /S /L /P 34 R /A [<</O /List /ListNumbering /Circle>>] /K [37 R]>>
+37: <</Type /StructElem /S /LI /P 36 R /K [38 R]>>
+38: <</Type /StructElem /S /LBody /P 37 R /K [39 R]>>
+39: <</Type /StructElem /S /P /P 38 R /K [<</Type /MCR /Pg 8 R /MCID 4>>]>>
+40: <</Type /StructElem /S /Table /P 7 R /K [41 R 49 R]>>
+41: <</Type /StructElem /S /THead /P 40 R /K [42 R]>>
+42: <</Type /StructElem /S /TR /P 41 R /K [43 R 45 R 47 R]>>
+43: <</Type /StructElem /S /TH /P 42 R /A [<</O /Table /Scope /Column>>] /K [44 R]>>
+44: <</Type /StructElem /S /P /P 43 R /K [<</Type /MCR /Pg 8 R /MCID 5>>]>>
+45: <</Type /StructElem /S /TH /P 42 R /A [<</O /Table /Scope /Column>>] /K [46 R]>>
+46: <</Type /StructElem /S /P /P 45 R /K [<</Type /MCR /Pg 8 R /MCID 6>>]>>
+47: <</Type /StructElem /S /TH /P 42 R /A [<</O /Table /Scope /Column>>] /K [48 R]>>
+48: <</Type /StructElem /S /P /P 47 R /K [<</Type /MCR /Pg 8 R /MCID 7>>]>>
+49: <</Type /StructElem /S /TBody /P 40 R /K [50 R 57 R 60 R]>>
+50: <</Type /StructElem /S /TR /P 49 R /K [51 R 53 R 55 R]>>
+51: <</Type /StructElem /S /TH /P 50 R /A [<</O /Table /Scope /Row>>] /K [52 R]>>
+52: <</Type /StructElem /S /P /P 51 R /K [<</Type /MCR /Pg 8 R /MCID 8>>]>>
+53: <</Type /StructElem /S /TD /P 50 R /K [54 R]>>
+54: <</Type /StructElem /S /P /P 53 R /K [<</Type /MCR /Pg 8 R /MCID 9>>]>>
+55: <</Type /StructElem /S /TD /P 50 R /A [<</O /Table /RowSpan 2>>] /K [56 R]>>
+56: <</Type /StructElem /S /P /P 55 R /K [<</Type /MCR /Pg 8 R /MCID 10>>]>>
+57: <</Type /StructElem /S /TR /P 49 R /K [58 R]>>
+58: <</Type /StructElem /S /TD /P 57 R /A [<</O /Table /ColSpan 2>>] /K [59 R]>>
+59: <</Type /StructElem /S /P /P 58 R /K [<</Type /MCR /Pg 8 R /MCID 11>>]>>
+60: <</Type /StructElem /S /TR /P 49 R /K [61 R 63 R 65 R]>>
+61: <</Type /StructElem /S /TD /P 60 R /K [62 R]>>
+62: <</Type /StructElem /S /P /P 61 R /K [<</Type /MCR /Pg 8 R /MCID 12>>]>>
+63: <</Type /StructElem /S /TD /P 60 R /K [64 R]>>
+64: <</Type /StructElem /S /P /P 63 R /K [<</Type /MCR /Pg 8 R /MCID 13>>]>>
+65: <</Type /StructElem /S /TD /P 60 R /K []>>
+66: <</Type /StructElem /S /P /P 7 R /K [<</Type /MCR /Pg 8 R /Stm 12 R /MCID 0>>]>>
+67: <</Type /StructElem /S /P /P 7 R /K [68 R]>>
+68: <</Type /StructElem /S /Link /P 67 R /K [<</Type /MCR /Pg 8 R /Stm 12 R /MCID 1>> <</Type /OBJR /Pg 8 R /Obj 13 R>>]>>
+69: <</Type /StructElem /S /Link /P 7 R /K [70 R <</Type /OBJR /Pg 8 R /Obj 14 R>>]>>
+70: <</Type /StructElem /S /P /P 69 R /K [<</Type /MCR /Pg 8 R /MCID 14>>]>>
+71: [66 R 68 R]
+72: [29 R 31 R 33 R 35 R 39 R 44 R 46 R 48 R 52 R 54 R 56 R 59 R 62 R 64 R 70 R]
