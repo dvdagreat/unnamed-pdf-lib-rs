@@ -538,6 +538,8 @@ Drawing the designs for the first time showed four mistakes, which are fixed:
 - `break_before` on the first component in a box left an empty part of the box behind. Now the box moves along.
 - An absolute component with a top and a bottom kept its height when page breaks made its parent taller.
 
+`crates/facade/tests/golden` does the same for the PDF itself. Its text files list every object of five small files, with the drawing instructions line by line. The files were checked with veraPDF and looked at in Poppler, PDFium and MuPDF before they were saved.
+
 ## D-057: Outlines are read in the units of the font
 
 Decision, 2026-12-28 04:29
