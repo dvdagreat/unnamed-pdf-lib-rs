@@ -561,3 +561,11 @@ Emoji in a component with opacity fade correctly, which avoids the limit in L-00
 Decision, 2026-12-28 06:52
 
 A job copies the text of the example `languages` with Poppler, PDFium, MuPDF and pdf.js and looks for each word, on every push. The script is in Python because the four readers have packages for it. It is only a check and not part of the library.
+
+## D-060: Mutation tests show what the tests miss
+
+Decision, 2026-12-28 07:30
+
+cargo-mutants changes the code in about 3,300 small ways, such as a plus into a minus, and runs the tests for each. A change that no test notices points to a missing test. The settings are in `.cargo/mutants.toml`, and the weekly run does all of them in eight parts and lists what was missed.
+
+The first runs led to the golden tests of D-056 and to comparisons with Pillow, fontTools, HarfBuzz and LittleCMS, and these found several mistakes in the library. Not every missed change matters: many only turn `>` into `>=` at a limit that is a tolerance anyway. So a missed change does not fail the run.

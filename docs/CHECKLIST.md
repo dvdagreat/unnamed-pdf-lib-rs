@@ -82,7 +82,7 @@ Times are IST. Unit and integration tests are part of each feature and not liste
 | T-036 | Contract tests for the public API and JSON format | Done | 2026-12-27 17:06 | 2026-12-28 01:13 | 2026-12-28 01:13 |
 | T-037 | Property tests | Done | 2026-12-27 17:06 | 2026-12-28 01:09 | 2026-12-28 01:09 |
 | T-038 | Fuzz tests | Done | 2026-12-27 17:06 | 2026-12-28 02:03 | 2026-12-28 02:03 |
-| T-039 | Mutation tests | To do | 2026-12-27 17:06 |  |  |
+| T-039 | Mutation tests | Done | 2026-12-27 17:06 | 2026-12-28 07:30 | 2026-12-28 07:30 |
 | T-040 | Benchmarks for speed and memory | Done | 2026-12-27 17:06 | 2026-12-28 02:03 | 2026-12-28 02:03 |
 | T-041 | Stress and load tests | Done | 2026-12-27 17:06 | 2026-12-28 02:03 | 2026-12-28 02:03 |
 | T-042 | WebAssembly build check | Done | 2026-12-27 17:06 | 2026-12-27 17:50 | 2026-12-27 17:50 |
