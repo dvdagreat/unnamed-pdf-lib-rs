@@ -64,3 +64,30 @@ jobs:
       - uses: Swatinem/rust-cache@v2
       - run: cargo run --locked --release -p unnamed-pdf-benchmarks --bin stress
       - run: cargo run --locked --release -p unnamed-pdf-benchmarks --bin load -- 16 60
+
+  mutations:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [0, 1, 2, 3, 4, 5, 6, 7]
+    steps:
+      - uses: actions/checkout@v7
+      - run: rustup toolchain install stable --profile minimal && rustup default stable
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo install cargo-mutants --locked
+      - name: Change the code in small ways and see if a test fails
+        run: |
+          code=0
+          cargo mutants --jobs 2 --shard ${{ matrix.part }}/8 || code=$?
+          {
+            echo "### Changes that no test noticed"
+            echo '```'
+            cat mutants.out/missed.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          # 2 means that some were not noticed. Many of those change nothing that can be seen.
+          [ "$code" -eq 0 ] || [ "$code" -eq 2 ] || exit "$code"
+        env:
+          CARGO_PROFILE_DEV_DEBUG: 0
+          PROPTEST_CASES: 4

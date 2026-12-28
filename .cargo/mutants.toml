@@ -1,0 +1,18 @@
+# Examples, fonts and tools are not part of the library.
+exclude_globs = [
+    "crates/benchmarks/**",
+    "crates/facade/examples/**",
+    "crates/fonts/**",
+    "crates/testing/**",
+]
+
+# Some mistakes in one crate are only noticed by the tests of another.
+test_workspace = true
+timeout_multiplier = 5.0
+minimum_test_timeout = 30
+
+# Tests spend most of their time in the libraries, which never change here.
+additional_cargo_args = ["--config", 'profile.dev.package."*".opt-level=2']
+
+# Measuring memory is slow and finds no mistakes of this kind.
+additional_cargo_test_args = ["--lib", "--tests", "--", "--skip", "memory_grows"]
