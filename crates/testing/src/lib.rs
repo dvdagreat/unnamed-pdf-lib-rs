@@ -4,6 +4,7 @@
 //! person would not choose. Numbers are valid, so every document has to render.
 
 mod components;
+mod references;
 mod styles;
 mod texts;
 
@@ -16,6 +17,7 @@ use proptest::option;
 use proptest::prelude::*;
 
 pub use components::component;
+pub use references::referring_document;
 pub use texts::text;
 
 /// The name of the image that pictures can show.

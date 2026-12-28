@@ -41,16 +41,26 @@ pub fn text() -> impl Strategy<Value = String> {
     vec(piece, 0..5).prop_map(|pieces| pieces.concat())
 }
 
-/// Text without page numbers, which are only allowed in repeated content.
+/// The number of the current page is left out, because it is only allowed in
+/// repeated content.
+fn span_content() -> impl Strategy<Value = SpanContent> {
+    let targets = vec!["first", "second", "missing"];
+    prop_oneof![
+        12 => text().prop_map(SpanContent::Text),
+        1 => prop::sample::select(targets).prop_map(|id| SpanContent::PageOf(id.to_owned())),
+        1 => Just(SpanContent::PageCount),
+    ]
+}
+
 pub(crate) fn spans(sizes: TextSizes) -> impl Strategy<Value = Vec<Span>> {
     vec(
         (
-            text(),
+            span_content(),
             styles::text_style(sizes),
             option::weighted(0.1, styles::link()),
         )
-            .prop_map(|(text, style, link)| Span {
-                content: SpanContent::Text(text),
+            .prop_map(|(content, style, link)| Span {
+                content,
                 style,
                 link: link.map(Box::new),
             }),

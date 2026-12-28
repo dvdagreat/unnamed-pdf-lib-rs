@@ -9,7 +9,7 @@ use proptest::prelude::*;
 use proptest::sample::select;
 
 use crate::styles::{
-    TextSizes, any_box, direction, flex, growing_box, length, text_align, text_style,
+    TextSizes, any_box, direction, flex, growing_box, length, named_box, text_align, text_style,
 };
 use crate::texts::spans;
 use crate::{IMAGE_NAME, color, text};
@@ -177,15 +177,18 @@ fn list(
     style: BoxedStrategy<BoxStyle>,
     sizes: TextSizes,
 ) -> impl Strategy<Value = Component> {
-    let item =
-        (vec(inner, 0..3), option::weighted(0.1, marker())).prop_map(|(children, marker)| {
-            ListItem {
-                content: Container {
-                    children,
-                    ..Container::default()
-                },
-                marker,
-            }
+    let item = (
+        vec(inner, 0..3),
+        named_box(),
+        option::weighted(0.1, marker()),
+    )
+        .prop_map(|(children, style, marker)| ListItem {
+            content: Container {
+                style,
+                children,
+                ..Container::default()
+            },
+            marker,
         });
     let start = prop_oneof![Just(0), Just(1), Just(u32::MAX), any::<u32>()];
     let indent = option::weighted(0.2, (0.0..30.0_f32).prop_map(pt));
@@ -271,17 +274,26 @@ fn cell(inner: impl Strategy<Value = Component>) -> impl Strategy<Value = Cell> 
             VerticalAlign::Bottom,
         ]),
     );
-    (vec(inner, 0..3), span(), span(), align, any::<bool>()).prop_map(
-        |(children, column_span, row_span, vertical_align, names_row)| Cell {
-            content: Container {
-                children,
-                ..Container::default()
-            },
-            column_span,
-            row_span,
-            vertical_align,
-            names_row,
-            ..Cell::default()
-        },
+    (
+        vec(inner, 0..3),
+        named_box(),
+        span(),
+        span(),
+        align,
+        any::<bool>(),
     )
+        .prop_map(
+            |(children, style, column_span, row_span, vertical_align, names_row)| Cell {
+                content: Container {
+                    style,
+                    children,
+                    ..Container::default()
+                },
+                column_span,
+                row_span,
+                vertical_align,
+                names_row,
+                ..Cell::default()
+            },
+        )
 }

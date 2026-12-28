@@ -131,6 +131,10 @@ fn text_is_kept() {
         .span(Span::new("linked").link("https://example.com"))
         .span(Span::new("").italic(true));
     assert_kept(&with(paragraph));
+    let reference = Span::page_of("chapter-2").bold(true).link("#chapter-2");
+    let text = assert_kept(&with(Paragraph::new("page ").span(reference)));
+    assert!(text.contains(r##""pageOf": "#chapter-2""##), "{text}");
+    assert_kept(&with(Paragraph::new(Span::page_count())));
     assert_kept(&with(Paragraph::default()));
     assert_kept(&with(Paragraph::new("\"quotes\" \\ \n emoji 🎉 \u{0}")));
 }

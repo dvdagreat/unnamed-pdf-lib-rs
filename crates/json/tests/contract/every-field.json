@@ -297,6 +297,13 @@
                 "underline": true,
                 "strikethrough": true
               }
+            },
+            {
+              "pageOf": "#title",
+              "link": "#title",
+              "style": {
+                "bold": true
+              }
             }
           ],
           "id": "text",

@@ -165,7 +165,22 @@ fn wrong_kinds_of_values_are_errors() {
         (
             r#"{"type": "paragraph", "text": [{"text": "a", "field": "pageNumber"}]}"#,
             ".text[0]",
-            "expected either `text` or `field`",
+            "expected exactly one of `text`, `field` and `pageOf`",
+        ),
+        (
+            r##"{"type": "paragraph", "text": [{"text": "a", "pageOf": "#a"}]}"##,
+            ".text[0]",
+            "expected exactly one of `text`, `field` and `pageOf`",
+        ),
+        (
+            r#"{"type": "paragraph", "text": [{}]}"#,
+            ".text[0]",
+            "expected exactly one of `text`, `field` and `pageOf`",
+        ),
+        (
+            r#"{"type": "paragraph", "text": [{"pageOf": "chapter-2"}]}"#,
+            ".text[0].pageOf",
+            "`chapter-2` is not the `#id` of a component",
         ),
         (
             r#"{"type": "heading", "level": 7, "text": "a"}"#,

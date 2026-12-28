@@ -152,6 +152,19 @@ pub(crate) fn link() -> impl Strategy<Value = Link> {
     .prop_map(Link::from)
 }
 
+pub(crate) fn id() -> impl Strategy<Value = String> {
+    select(vec!["first", "second"]).prop_map(str::to_owned)
+}
+
+/// A box that has nothing but an id and a link, and usually not even these.
+pub(crate) fn named_box() -> impl Strategy<Value = BoxStyle> {
+    (option::weighted(0.1, id()), option::weighted(0.05, link())).prop_map(|(id, link)| BoxStyle {
+        id,
+        link: link.map(Box::new),
+        ..BoxStyle::default()
+    })
+}
+
 /// Any style of a box. Most of it is not set, as in real designs.
 pub(crate) fn any_box() -> impl Strategy<Value = BoxStyle> {
     let sizes = (size(), size(), size(), size(), size(), size());
@@ -174,7 +187,7 @@ pub(crate) fn any_box() -> impl Strategy<Value = BoxStyle> {
     );
     let identity = (
         prop_oneof![9 => Just(1.0), 1 => 0.0..1.0_f32],
-        option::weighted(0.1, select(vec!["first", "second"])),
+        option::weighted(0.1, id()),
         option::weighted(0.05, link()),
     );
     (sizes, look, place, flex, breaks(), identity).prop_map(
@@ -204,7 +217,7 @@ pub(crate) fn any_box() -> impl Strategy<Value = BoxStyle> {
                     align_self: flex.3,
                 },
                 breaks,
-                id: id.map(str::to_owned),
+                id,
                 link: link.map(Box::new),
             }
         },
