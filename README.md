@@ -66,6 +66,17 @@ let name = Paragraph::new(customer_name).height(mm(10.0)).id("customer-name");
 - Low memory use and fast start, for small servers and serverless functions. An invoice takes about 1.3 ms, see [Benchmarks](docs/BENCHMARKS.md).
 - Documents built in Rust or loaded from JSON.
 
+## Tests
+
+| Command | What it does |
+| --- | --- |
+| `cargo test --workspace` | All tests, with a few hundred random documents |
+| `cargo fuzz run design` | Feeds damaged designs to the library, needs nightly Rust. Other targets are `font` and `image` |
+| `cargo mutants -p unnamed-pdf-layout` | Changes the code and lists changes that no test notices |
+| `cargo bench -p unnamed-pdf-benchmarks` | Speed of single documents |
+
+GitHub checks every commit. The long tests run there once a week.
+
 ## Documents
 
 - [Architecture](docs/ARCHITECTURE.md)
