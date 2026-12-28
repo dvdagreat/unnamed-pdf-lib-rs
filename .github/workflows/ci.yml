@@ -63,3 +63,16 @@ jobs:
           for standard in 2a ua1; do
             docker run --rm -v "$PWD:/data" verapdf/cli --format text --flavour "$standard" *.pdf
           done
+
+  copying:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: rustup toolchain install stable --profile minimal && rustup default stable
+      - uses: Swatinem/rust-cache@v2
+      - run: sudo apt-get install --yes --no-install-recommends poppler-utils
+      - run: python3 -m venv venv && venv/bin/pip install pypdfium2 pymupdf
+      - run: npm install --no-save pdfjs-dist
+      - run: cargo run --locked --example languages
+      - name: Copy the text in four readers
+        run: venv/bin/python .github/scripts/check_copying.py
