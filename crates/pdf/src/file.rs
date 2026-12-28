@@ -1,6 +1,6 @@
-use document::Metadata;
+use document::{Metadata, ReadingDirection};
 use layout::{Page, Size, Tags};
-use pdf_writer::types::{OutputIntentSubtype, TabOrder};
+use pdf_writer::types::{Direction, OutputIntentSubtype, TabOrder};
 use pdf_writer::writers::{Catalog, DocumentInfo, Resources};
 use pdf_writer::{Filter, Finish, Name, Rect, Ref, TextStr};
 use text::Fonts;
@@ -262,7 +262,12 @@ fn write_catalog(pdf: &mut ObjectWriter, metadata: &Metadata, outline: Option<Re
     if let Some(outline) = outline {
         catalog.outlines(outline);
     }
-    catalog.viewer_preferences().display_doc_title(true);
+    let mut preferences = catalog.viewer_preferences();
+    preferences.display_doc_title(true);
+    if metadata.reading_direction == ReadingDirection::RightToLeft {
+        preferences.direction(Direction::R2L);
+    }
+    preferences.finish();
     catalog.mark_info().marked(true);
     catalog.pair(Name(b"StructTreeRoot"), TAG_TREE);
     catalog

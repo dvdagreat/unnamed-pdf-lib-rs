@@ -1,6 +1,6 @@
 //! Measures and places components with Taffy as if the page had no end.
 
-use document::{Component, Container, Dimension, List};
+use document::{Component, Container, Dimension, List, ReadingDirection};
 use taffy::{
     AvailableSpace, Baselines, Display, FlexDirection, LayoutInput, LayoutOutput, LengthPercentage,
     NodeId, Style, TaffyTree, TraversePartialTree, compute_leaf_layout,
@@ -22,18 +22,25 @@ pub(crate) type Tree<'a> = TaffyTree<Option<Leaf<'a>>>;
 pub(crate) fn add_nodes<'a>(
     tree: &mut Tree<'a>,
     components: &'a [Component],
+    direction: ReadingDirection,
     leaves: &mut impl Iterator<Item = Leaf<'a>>,
 ) -> Result<Vec<NodeId>, LayoutError> {
     components
         .iter()
         .map(|component| {
             if let Component::Container(container) = component {
-                return add_container(tree, container, container_style(container)?, leaves);
+                return add_container(
+                    tree,
+                    container,
+                    container_style(container, direction)?,
+                    direction,
+                    leaves,
+                );
             }
             if let Component::List(list) = component {
-                return add_list(tree, list, leaves);
+                return add_list(tree, list, direction, leaves);
             }
-            let mut style = box_style(component.box_style())?;
+            let mut style = box_style(component.box_style(), direction)?;
             if let Component::Divider(divider) = component {
                 set_thickness(&mut style, divider)?;
                 return Ok(tree.new_leaf(style)?);
@@ -51,15 +58,17 @@ pub(crate) fn add_container<'a>(
     tree: &mut Tree<'a>,
     container: &'a Container,
     style: Style,
+    direction: ReadingDirection,
     leaves: &mut impl Iterator<Item = Leaf<'a>>,
 ) -> Result<NodeId, LayoutError> {
-    let children = add_nodes(tree, &container.children, leaves)?;
+    let children = add_nodes(tree, &container.children, direction, leaves)?;
     Ok(tree.new_with_children(style, &children)?)
 }
 
 fn add_list<'a>(
     tree: &mut Tree<'a>,
     list: &'a List,
+    direction: ReadingDirection,
     leaves: &mut impl Iterator<Item = Leaf<'a>>,
 ) -> Result<NodeId, LayoutError> {
     let leaf = leaves.next();
@@ -69,7 +78,7 @@ fn add_list<'a>(
     };
     let mut items = Vec::with_capacity(list.items.len());
     for (index, item) in list.items.iter().enumerate() {
-        let mut style = container_style(&item.content)?;
+        let mut style = container_style(&item.content, direction)?;
         if let Some(Leaf::List(prepared)) = &leaf
             && item.content.style.min_height == Dimension::Auto
             && !starts_with_text(&item.content.children)
@@ -83,7 +92,13 @@ fn add_list<'a>(
         } else {
             style.padding.left = LengthPercentage::length(padding.left.points() + indent);
         }
-        items.push(add_container(tree, &item.content, style, leaves)?);
+        items.push(add_container(
+            tree,
+            &item.content,
+            style,
+            direction,
+            leaves,
+        )?);
     }
     let style = Style {
         display: Display::Flex,
@@ -92,7 +107,7 @@ fn add_list<'a>(
             width: LengthPercentage::length(0.0),
             height: LengthPercentage::length(list.gap.points()),
         },
-        ..box_style(&list.style)?
+        ..box_style(&list.style, direction)?
     };
     let node = tree.new_with_children(style, &items)?;
     tree.set_node_context(node, Some(leaf))?;

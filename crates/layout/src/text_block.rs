@@ -6,7 +6,8 @@ use std::ops::Range;
 use std::sync::Arc;
 
 use document::{
-    Bookmarks, Color, HeadingLevel, Length, Link, SpanContent, TextAlign, TextBlock, TextStyle, pt,
+    Bookmarks, Color, HeadingLevel, Length, Link, ReadingDirection, SpanContent, TextAlign,
+    TextBlock, TextStyle, pt,
 };
 use images::Image;
 use text::{
@@ -32,6 +33,7 @@ pub(crate) struct TextContext<'a> {
     pub(crate) fonts: &'a Fonts,
     pub(crate) style: &'a TextStyle,
     pub(crate) language: Option<&'a str>,
+    pub(crate) direction: ReadingDirection,
     /// Set for components that repeat on every page. Screen readers skip them.
     pub(crate) repeated: Option<PageNumbers>,
     pub(crate) links: &'a LinkTargets<'a>,
@@ -175,6 +177,7 @@ impl<'a> PreparedText<'a> {
         let options = TextOptions {
             language: context.language,
             line_height: block.line_height,
+            is_right_to_left: context.direction == ReadingDirection::RightToLeft,
         };
         let shaped = ShapedText::new(&spans, context.fonts, options)?;
         let (links, links_of_spans) = find_links(block, &texts, context.links, tags, tag);

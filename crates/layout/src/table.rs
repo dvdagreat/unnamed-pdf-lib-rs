@@ -6,7 +6,9 @@
 use std::ops::Range;
 use std::sync::LazyLock;
 
-use document::{Cell, Color, ColumnWidth, Edges, Row, Table, TextStyle, VerticalAlign};
+use document::{
+    Cell, Color, ColumnWidth, Edges, ReadingDirection, Row, Table, TextStyle, VerticalAlign,
+};
 use taffy::{AvailableSpace, LengthPercentage, NodeId, TaffyTree};
 use text::TextSize;
 
@@ -29,6 +31,7 @@ static EMPTY_CELL: LazyLock<Cell> = LazyLock::new(Cell::default);
 
 pub(crate) struct PreparedTable<'a> {
     table: &'a Table,
+    direction: ReadingDirection,
     /// Holds one cell at a time.
     workspace: Tree<'a>,
     /// Ordered by row.
@@ -50,18 +53,19 @@ impl<'a> PlacedCell<'a> {
     fn enter(
         &mut self,
         table: &Table,
+        direction: ReadingDirection,
         workspace: &mut Tree<'a>,
         width: taffy::Dimension,
     ) -> Result<NodeId, LayoutError> {
         let content = &self.place.cell.content;
-        let mut style = container_style(content)?;
+        let mut style = container_style(content, direction)?;
         style.padding = padding_of(self.place.cell.padding_in(table))?;
         if width != taffy::Dimension::auto() {
             style.size.width = width;
         }
         workspace.clear();
         let mut leaves = std::mem::take(&mut self.leaves).into_iter();
-        add_container(workspace, content, style, &mut leaves)
+        add_container(workspace, content, style, direction, &mut leaves)
     }
 
     fn leave(&mut self, workspace: &mut Tree<'a>, node: NodeId) -> Result<(), LayoutError> {
@@ -96,6 +100,7 @@ impl<'a> PreparedTable<'a> {
         let places = place_cells(table);
         let mut prepared = Self {
             table,
+            direction: preparer.context.direction,
             workspace: TaffyTree::new(),
             row_count: table.header.len() + table.rows.len(),
             columns: column_ranges(table, places.column_count)?,
@@ -118,7 +123,12 @@ impl<'a> PreparedTable<'a> {
                 continue;
             }
             let workspace = &mut self.workspace;
-            let node = cell.enter(self.table, workspace, taffy::Dimension::auto())?;
+            let node = cell.enter(
+                self.table,
+                self.direction,
+                workspace,
+                taffy::Dimension::auto(),
+            )?;
             let narrowest = width_at(workspace, node, AvailableSpace::MinContent)?;
             let widest = width_at(workspace, node, AvailableSpace::MaxContent)?;
             cell.leave(workspace, node)?;
@@ -177,6 +187,7 @@ impl<'a> PreparedTable<'a> {
             let width = column_widths[cell.place.column_range()].iter().sum();
             let node = cell.enter(
                 self.table,
+                self.direction,
                 &mut self.workspace,
                 taffy::Dimension::length(width),
             )?;
@@ -218,7 +229,14 @@ impl<'a> PreparedTable<'a> {
         else {
             return Err(LayoutError::NoRoomForContent);
         };
-        let column_starts = running_totals(around.origin.x, &column_widths);
+        let table_width = column_widths.iter().sum::<f32>();
+        let is_reversed = self.direction == ReadingDirection::RightToLeft;
+        let table_x = if is_reversed {
+            around.origin.x + width - table_width
+        } else {
+            around.origin.x
+        };
+        let column_starts = running_totals(0.0, &column_widths);
         let row_tops = running_totals(around.origin.y, &row_heights);
         let mut rows: Vec<TableRow> = (0..self.row_count)
             .map(|index| TableRow {
@@ -234,6 +252,7 @@ impl<'a> PreparedTable<'a> {
             let width = column_widths[cell.place.column_range()].iter().sum();
             let node = cell.enter(
                 self.table,
+                self.direction,
                 &mut self.workspace,
                 taffy::Dimension::length(width),
             )?;
@@ -241,7 +260,12 @@ impl<'a> PreparedTable<'a> {
 
             let place = &cell.place;
             let origin = Origin {
-                x: column_starts[place.column],
+                x: table_x
+                    + if is_reversed {
+                        table_width - column_starts[place.column + place.columns]
+                    } else {
+                        column_starts[place.column]
+                    },
                 y: row_tops[place.row],
             };
             let inside = Surroundings {
@@ -272,8 +296,8 @@ impl<'a> PreparedTable<'a> {
         }
 
         Ok(TableRows {
-            x: around.origin.x,
-            width: column_widths.iter().sum(),
+            x: table_x,
+            width: table_width,
             header_count: self.table.header.len(),
             rows,
             lines: self.table.lines,

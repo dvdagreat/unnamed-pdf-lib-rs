@@ -2,7 +2,7 @@
 
 use std::collections::VecDeque;
 
-use document::{BoxStyle, Color, Component, Divider, Position};
+use document::{BoxStyle, Color, Component, Divider, Position, ReadingDirection};
 use taffy::{AvailableSpace, Display, Style, TaffyTree};
 use text::Line;
 
@@ -13,6 +13,7 @@ use crate::nodes::{add_nodes, compute};
 use crate::picture::PlacedPicture;
 use crate::prepare::{Around, Preparer};
 use crate::problem::Problems;
+use crate::style::taffy_direction;
 use crate::tags::{TagId, Tags};
 use crate::text_block::{TextContext, TextLooks};
 
@@ -218,8 +219,13 @@ pub(crate) fn measure<'a>(
     preparer.prepare(components, Around::nothing(context), &mut leaves)?;
 
     let mut tree = TaffyTree::new();
-    let nodes = add_nodes(&mut tree, components, &mut leaves.into_iter())?;
-    let root = tree.new_with_children(root_style(room), &nodes)?;
+    let nodes = add_nodes(
+        &mut tree,
+        components,
+        context.direction,
+        &mut leaves.into_iter(),
+    )?;
+    let root = tree.new_with_children(root_style(room, context.direction), &nodes)?;
     compute(&mut tree, root, AvailableSpace::Definite(room.width))?;
 
     let height = tree.layout(root)?.size.height;
@@ -232,10 +238,11 @@ pub(crate) fn measure<'a>(
     Ok(Measured { blocks, height })
 }
 
-fn root_style(room: Room) -> Style {
+fn root_style(room: Room, direction: ReadingDirection) -> Style {
     let length = taffy::Dimension::length;
     Style {
         display: Display::Block,
+        direction: taffy_direction(direction),
         size: taffy::Size {
             width: length(room.width),
             height: room.height.map_or(taffy::Dimension::auto(), length),

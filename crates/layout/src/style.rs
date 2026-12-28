@@ -1,15 +1,19 @@
 //! Translates box styles for the layout engine and rejects values that make no sense.
 
 use document::{
-    Align, BoxStyle, Container, Corners, Dimension, Edges, FlexDirection, Justify, Length, Position,
+    Align, BoxStyle, Container, Corners, Dimension, Edges, FlexDirection, Justify, Length,
+    Position, ReadingDirection,
 };
 use taffy::{Display, LengthPercentage, LengthPercentageAuto, Style, style_helpers};
 
 use crate::LayoutError;
 use crate::geometry::{require_finite, require_valid, require_valid_edges};
 
-pub(crate) fn container_style(container: &Container) -> Result<Style, LayoutError> {
-    let style = box_style(&container.style)?;
+pub(crate) fn container_style(
+    container: &Container,
+    reading: ReadingDirection,
+) -> Result<Style, LayoutError> {
+    let style = box_style(&container.style, reading)?;
     let Some(direction) = container.direction else {
         return Ok(style);
     };
@@ -47,7 +51,7 @@ pub(crate) fn container_style(container: &Container) -> Result<Style, LayoutErro
     })
 }
 
-pub(crate) fn box_style(style: &BoxStyle) -> Result<Style, LayoutError> {
+pub(crate) fn box_style(style: &BoxStyle, reading: ReadingDirection) -> Result<Style, LayoutError> {
     let border = style.border.map_or(Length::ZERO, |border| border.width);
     require_valid("border width", border)?;
     require_valid_radius(style.radius)?;
@@ -63,6 +67,7 @@ pub(crate) fn box_style(style: &BoxStyle) -> Result<Style, LayoutError> {
 
     Ok(Style {
         display: Display::Block,
+        direction: taffy_direction(reading),
         size: taffy::Size {
             width: size("width", style.width)?,
             height: size("height", style.height)?,
@@ -95,6 +100,13 @@ pub(crate) fn box_style(style: &BoxStyle) -> Result<Style, LayoutError> {
         align_self: style.flex.align_self.map(align),
         ..Style::default()
     })
+}
+
+pub(crate) const fn taffy_direction(reading: ReadingDirection) -> taffy::Direction {
+    match reading {
+        ReadingDirection::LeftToRight => taffy::Direction::Ltr,
+        ReadingDirection::RightToLeft => taffy::Direction::Rtl,
+    }
 }
 
 fn align(align: Align) -> taffy::AlignItems {

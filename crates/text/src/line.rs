@@ -26,6 +26,8 @@ pub struct TextOptions<'a> {
     pub language: Option<&'a str>,
     /// Line height as a multiple of the font size. Without it, the font decides.
     pub line_height: Option<f32>,
+    /// Whether every line reads from right to left. Otherwise the first letter decides.
+    pub is_right_to_left: bool,
 }
 
 /// The space that text needs.
@@ -119,7 +121,7 @@ impl<'a> ShapedText<'a> {
         options: TextOptions<'a>,
     ) -> Result<Self, TextError> {
         let (text, styles) = join_spans(spans, fonts)?;
-        let bidi = BidiInfo::new(&text, None);
+        let bidi = BidiInfo::new(&text, options.is_right_to_left.then(Level::rtl));
         let segmenter = LineSegmenter::new_auto(LineBreakOptions::default());
         let mut shaper = Shaper::new(options.language);
         let mut problems = Vec::new();

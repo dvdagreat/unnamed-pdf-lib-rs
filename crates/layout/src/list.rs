@@ -4,8 +4,8 @@
 //! page together.
 
 use document::{
-    Color, Component, Heading, List, ListMarker, Paragraph, Position, SpanContent, TextAlign,
-    TextBlock, TextStyle,
+    Color, Component, Heading, List, ListMarker, Paragraph, Position, ReadingDirection,
+    SpanContent, TextAlign, TextBlock, TextStyle,
 };
 use text::{Line, is_right_to_left};
 
@@ -81,7 +81,8 @@ impl<'a> Preparer<'a, '_, '_> {
 
         let mut contents = list.items.iter().flat_map(|item| &item.content.children);
         let first = contents.find_map(first_text);
-        let is_reversed = is_right_to_left(first.unwrap_or_default());
+        let is_reversed = self.context.direction == ReadingDirection::RightToLeft
+            || is_right_to_left(first.unwrap_or_default());
 
         let place = leaves.len();
         leaves.push(Leaf::List(PreparedList {

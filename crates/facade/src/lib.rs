@@ -31,9 +31,9 @@ pub use document::{
     ColumnWidth, Component, Container, Corners, Description, Dimension, Divider, Document, Edges,
     Fit, FlexDirection, FlexItemStyle, FlexStyle, Heading, HeadingLevel, ImageSource, Justify,
     Layer, Length, LinePattern, Link, List, ListItem, ListMarker, Metadata, PageSize, PageStyle,
-    Paragraph, ParseColorError, Picture, Position, Row, Section, Span, SpanContent, Table,
-    TableLines, TextAlign, TextBlock, TextStyle, VerticalAlign, Watermark, cm, inch, mm, percent,
-    pt, px,
+    Paragraph, ParseColorError, Picture, Position, ReadingDirection, Row, Section, Span,
+    SpanContent, Table, TableLines, TextAlign, TextBlock, TextStyle, VerticalAlign, Watermark, cm,
+    inch, mm, percent, pt, px,
 };
 pub use images::{ErrorCorrection, Image, ImageError};
 #[cfg(feature = "json")]

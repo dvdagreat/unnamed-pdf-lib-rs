@@ -19,6 +19,9 @@ pub(crate) struct Document {
     /// A language tag such as `en`, `hi` or `pt-BR`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     language: Option<String>,
+    /// The side on which lines, rows and tables start.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    reading_direction: Option<ReadingDirection>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     author: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -34,6 +37,14 @@ pub(crate) struct Document {
     #[serde(default = "yes", skip_serializing_if = "is_true")]
     bookmarks: bool,
     sections: Vec<Section>,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
+#[serde(rename_all = "camelCase")]
+enum ReadingDirection {
+    LeftToRight,
+    RightToLeft,
 }
 
 const fn yes() -> bool {
@@ -117,6 +128,12 @@ impl From<Document> for model::Document {
                 subject: document.subject,
                 keywords: document.keywords,
                 language: document.language,
+                reading_direction: match document.reading_direction {
+                    None | Some(ReadingDirection::LeftToRight) => {
+                        model::ReadingDirection::LeftToRight
+                    }
+                    Some(ReadingDirection::RightToLeft) => model::ReadingDirection::RightToLeft,
+                },
             },
             text_style: document.text_style.into(),
             watermark: document.watermark.map(|watermark| model::Watermark {
@@ -176,6 +193,8 @@ impl TryFrom<&model::Document> for Document {
             version: VERSION,
             title: metadata.title.clone(),
             language: metadata.language.clone(),
+            reading_direction: (metadata.reading_direction == model::ReadingDirection::RightToLeft)
+                .then_some(ReadingDirection::RightToLeft),
             author: metadata.author.clone(),
             subject: metadata.subject.clone(),
             keywords: metadata.keywords.clone(),

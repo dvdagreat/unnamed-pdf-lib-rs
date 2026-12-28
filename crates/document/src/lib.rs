@@ -39,7 +39,7 @@ pub use layer::Layer;
 pub use length::{Length, cm, inch, mm, pt, px};
 pub use link::Link;
 pub use list::{List, ListItem, ListMarker};
-pub use metadata::Metadata;
+pub use metadata::{Metadata, ReadingDirection};
 pub use page::{PageSize, PageStyle};
 pub use picture::{Description, Fit, ImageSource, Picture};
 pub use section::Section;

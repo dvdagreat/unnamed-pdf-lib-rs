@@ -401,6 +401,10 @@ fn areas_of_cells(cells: &[Block<'_>]) -> Vec<Rect> {
         };
         match areas.last_mut() {
             Some(last) if last.is_beside(area) => last.width = area.right() - last.x,
+            Some(last) if area.is_beside(*last) => {
+                last.width = last.right() - area.x;
+                last.x = area.x;
+            }
             _ => areas.push(area),
         }
     }

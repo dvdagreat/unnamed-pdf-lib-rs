@@ -8,8 +8,8 @@ mod styles;
 mod texts;
 
 use document::{
-    Bookmarks, Color, Document, Edges, Layer, Length, Metadata, PageSize, PageStyle, Section,
-    Watermark, pt,
+    Bookmarks, Color, Document, Edges, Layer, Length, Metadata, PageSize, PageStyle,
+    ReadingDirection, Section, Watermark, pt,
 };
 use proptest::collection::vec;
 use proptest::option;
@@ -61,14 +61,22 @@ fn metadata() -> impl Strategy<Value = Metadata> {
         option::of(text()),
         vec(text(), 0..3),
         option::of(language),
+        any::<bool>(),
     )
-        .prop_map(|(title, author, subject, keywords, language)| Metadata {
-            title,
-            author,
-            subject,
-            keywords,
-            language: language.map(str::to_owned),
-        })
+        .prop_map(
+            |(title, author, subject, keywords, language, is_reversed)| Metadata {
+                title,
+                author,
+                subject,
+                keywords,
+                language: language.map(str::to_owned),
+                reading_direction: if is_reversed {
+                    ReadingDirection::RightToLeft
+                } else {
+                    ReadingDirection::LeftToRight
+                },
+            },
+        )
 }
 
 fn watermark() -> impl Strategy<Value = Watermark> {

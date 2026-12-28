@@ -2,7 +2,7 @@ use std::collections::BTreeMap;
 
 use images::Image;
 
-use crate::{Metadata, Section, TextStyle, Watermark};
+use crate::{Metadata, ReadingDirection, Section, TextStyle, Watermark};
 
 #[derive(Clone, Debug, Default, PartialEq)]
 #[must_use]
@@ -39,6 +39,12 @@ impl Document {
     /// Sets the main language as a tag such as `en`, `hi` or `pt-BR`.
     pub fn language(mut self, language: impl Into<String>) -> Self {
         self.metadata.language = Some(language.into());
+        self
+    }
+
+    /// Sets the side on which lines, rows and tables start. `left` and `right` stay as they are.
+    pub const fn reading_direction(mut self, direction: ReadingDirection) -> Self {
+        self.metadata.reading_direction = direction;
         self
     }
 

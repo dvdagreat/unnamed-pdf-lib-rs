@@ -65,6 +65,7 @@ pub fn layout(document: &Document, fonts: &Fonts) -> Result<Layout, LayoutError>
         fonts,
         style: &document.text_style,
         language: document.metadata.language.as_deref(),
+        direction: document.metadata.reading_direction,
         repeated: None,
         links: &links,
         images: &document.images,

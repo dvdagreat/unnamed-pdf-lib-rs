@@ -27,6 +27,17 @@
         "null"
       ]
     },
+    "readingDirection": {
+      "description": "The side on which lines, rows and tables start.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ReadingDirection"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
     "sections": {
       "type": "array",
       "items": {
@@ -2395,6 +2406,13 @@
         "static",
         "relative",
         "absolute"
+      ]
+    },
+    "ReadingDirection": {
+      "type": "string",
+      "enum": [
+        "leftToRight",
+        "rightToLeft"
       ]
     },
     "RowDetails": {
