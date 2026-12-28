@@ -36,6 +36,16 @@ const EXTENT: &str = "a length such as `20mm`, a percentage such as `50%`, or `a
 const COLUMN_WIDTH: &str = "a length such as `20mm`, a percentage such as `30%`, a share such as \
     `2fr`, or `auto`";
 
+#[allow(clippy::cast_possible_truncation)]
+fn finite<E: Error>(number: f64) -> Result<f32, E> {
+    let number = number as f32;
+    if number.is_finite() {
+        Ok(number)
+    } else {
+        Err(E::custom("the number is too large"))
+    }
+}
+
 /// Splits a number from the unit behind it.
 fn split_unit(text: &str) -> Option<(f32, &str)> {
     let end = text
@@ -47,14 +57,15 @@ fn split_unit(text: &str) -> Option<(f32, &str)> {
 
 fn parse_length(text: &str) -> Option<Length> {
     let (number, unit) = split_unit(text.trim())?;
-    Some(match unit {
+    let length = match unit {
         "" | "pt" => pt(number),
         "mm" => mm(number),
         "cm" => cm(number),
         "in" => inch(number),
         "px" => px(number),
         _ => return None,
-    })
+    };
+    length.points().is_finite().then_some(length)
 }
 
 fn parse_extent(text: &str) -> Option<Dimension> {
@@ -96,14 +107,8 @@ impl<T> Visitor<'_> for UnitVisitor<T> {
         (self.parse)(text).ok_or_else(|| E::custom(format!("`{text}` is not {}", self.expected)))
     }
 
-    #[allow(clippy::cast_possible_truncation)]
     fn visit_f64<E: Error>(self, number: f64) -> Result<T, E> {
-        let points = number as f32;
-        if points.is_finite() {
-            Ok((self.from_points)(pt(points)))
-        } else {
-            Err(E::custom("the number is too large"))
-        }
+        finite(number).map(|points| (self.from_points)(pt(points)))
     }
 
     #[allow(clippy::cast_precision_loss)]
@@ -203,10 +208,16 @@ pub(crate) fn write_number<S: Serializer>(number: f32, serializer: S) -> Result<
 }
 
 /// A plain number that is not a length.
-#[derive(Clone, Copy, Debug, Default, PartialEq, Deserialize)]
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
-#[serde(transparent)]
+#[cfg_attr(feature = "schema", schemars(transparent))]
 pub(crate) struct Number(pub(crate) f32);
+
+impl<'de> Deserialize<'de> for Number {
+    fn deserialize<D: Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        f64::deserialize(deserializer).and_then(finite).map(Self)
+    }
+}
 
 impl Serialize for Number {
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
