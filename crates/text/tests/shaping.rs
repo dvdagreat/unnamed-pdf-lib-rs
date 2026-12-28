@@ -224,3 +224,67 @@ fn invisible_characters_need_no_glyph() {
     let line = first_line("zero\u{200B}width\u{FEFF}", &fonts);
     assert!((line.width - first_line("zerowidth", &fonts).width).abs() < 0.5);
 }
+
+/// Glyph number, advance and offset in units of the font, as `HarfBuzz` gives them.
+type Placed = (u16, f32, f32, f32);
+
+#[test]
+fn marks_are_placed_as_in_harfbuzz() {
+    const UNITS_PER_POINT: f32 = 100.0;
+
+    let cases: [(&str, [Placed; 3]); 3] = [
+        (
+            "مُّ",
+            [
+                (370, 0.0, 72.0, 124.0),
+                (366, 0.0, 92.0, -76.0),
+                (74, 484.0, 0.0, 0.0),
+            ],
+        ),
+        (
+            "कूँ",
+            [
+                (56, 768.0, 0.0, 0.0),
+                (35, 0.0, -221.0, 0.0),
+                (101, 0.0, -208.0, 0.0),
+            ],
+        ),
+        (
+            "שָׁ",
+            [
+                (79, 0.0, 227.0, 0.0),
+                (100, 0.0, 539.0, 0.0),
+                (96, 730.0, 0.0, 0.0),
+            ],
+        ),
+    ];
+    let fonts = all_scripts();
+    for (text, expected) in cases {
+        let line = first_line(text, &fonts);
+        let glyphs = &line.runs[0].glyphs;
+        assert_eq!(glyphs.len(), expected.len(), "{text}");
+        for (glyph, (id, advance, x, y)) in glyphs.iter().zip(expected) {
+            assert_eq!(glyph.id, id, "{text}");
+            let differences = [
+                glyph.advance * UNITS_PER_POINT - advance,
+                glyph.x_offset * UNITS_PER_POINT - x,
+                glyph.y_offset * UNITS_PER_POINT - y,
+            ];
+            assert!(
+                differences.iter().all(|difference| difference.abs() < 0.01),
+                "{text}: {glyph:?}"
+            );
+        }
+    }
+}
+
+#[test]
+fn letters_stay_joined_where_a_word_is_split() {
+    let fonts = all_scripts();
+    let shaped = ShapedText::new(&[span("محمد")], &fonts, TextOptions::default()).unwrap();
+    let ids = |line: &Line| glyph_ids(&line.runs[0]);
+    let split: Vec<u16> = shaped.lines(1.0).unwrap().iter().flat_map(ids).collect();
+    let mut whole = ids(&shaped.lines(WIDE).unwrap()[0]);
+    whole.reverse();
+    assert_eq!(split, whole);
+}
