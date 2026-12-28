@@ -587,3 +587,13 @@ Text in Arabic or Hebrew was already set from right to left, but rows and tables
 `Document::reading_direction` (`readingDirection` in JSON) now starts rows, tables, lists, boxes with a fixed width and all lines on the right. This includes lines that begin with a number or a Latin word, as with `direction: rtl` in CSS. The content keeps its order. Viewers are told as well, so that they show facing pages in the right order.
 
 `left` and `right` in margins, padding and positions stay as they are, as in CSS. The direction is not taken from the language, so a change of the language never moves anything.
+
+## D-063: An absolute component stays whole on its page
+
+Decision, 2026-12-28 12:29
+
+An absolute component was cut at the end of the content area and continued on the next page. A strip along the edge of a page was missing its upper part and made an extra page, and a picture in the same place did not show at all. Text placed in the lower margin moved to the next page.
+
+Now it is drawn in one piece on the page it belongs to, and it can cover the margins. That is the page where it starts, or with only a `bottom` distance the page of the edge it is measured from. If it is too tall for the rest of the page, it still continues and is reported as before.
+
+A component with both `top` and `bottom` and no height is different. It fills the box around it, so it continues on other pages together with that box.
