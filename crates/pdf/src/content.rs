@@ -3,8 +3,8 @@ use std::collections::BTreeSet;
 use document::{Color, Edges, pt};
 use images::ImageData;
 use layout::{
-    Page, PaintItem, PaintedBookmark, PaintedBorder, PaintedBox, PaintedDashes, PaintedImage,
-    PaintedLink, PaintedRun, PaintedText, Radii, Rect, RotatedItems, TagId,
+    FadedItems, Page, PaintItem, PaintedBookmark, PaintedBorder, PaintedBox, PaintedDashes,
+    PaintedImage, PaintedLink, PaintedRun, PaintedText, Radii, Rect, RotatedItems, TagId,
 };
 use pdf_writer::types::{ArtifactType, LineCapStyle};
 use pdf_writer::{Content, Name, Ref, Str};
@@ -24,7 +24,8 @@ const SHORTEST_DASH: f32 = 0.1;
 /// Decoration is marked as an artifact so that screen readers skip it.
 const ARTIFACT: Name = Name(b"Artifact");
 
-/// The drawing instructions of one page and what they refer to.
+/// The drawing instructions of a page or a group and what they refer to.
+#[derive(Default)]
 pub(crate) struct PageContent {
     pub(crate) instructions: Vec<u8>,
     pub(crate) alphas: BTreeSet<u8>,
@@ -32,6 +33,8 @@ pub(crate) struct PageContent {
     pub(crate) marks: BTreeSet<Ref>,
     pub(crate) images: BTreeSet<Ref>,
     pub(crate) has_transparent_image: bool,
+    /// Parts that are drawn by themselves and then shown as one picture.
+    pub(crate) groups: Vec<(Ref, PageContent)>,
     /// The tags in the order they are drawn, which is how the page numbers them.
     pub(crate) tags: Vec<DrawnTag>,
     pub(crate) links: Vec<(pdf_writer::Rect, PaintedLink)>,
@@ -41,43 +44,25 @@ pub(crate) struct PageContent {
     pub(crate) bookmarks: Vec<(PaintedBookmark, f32)>,
 }
 
+impl PageContent {
+    pub(crate) fn has_transparency(&self) -> bool {
+        !self.alphas.is_empty() || self.has_transparent_image
+    }
+}
+
 pub(crate) fn draw_page(
     page: &Page,
     shared: &mut SharedObjects<'_>,
 ) -> Result<PageContent, WriteError> {
-    let mut painter = Painter {
-        content: Content::new(),
-        page_height: page.size.height,
-        fill: None,
-        alpha: u8::MAX,
-        alphas: BTreeSet::new(),
-        fonts: BTreeSet::new(),
-        marks: BTreeSet::new(),
-        images: BTreeSet::new(),
-        has_transparent_image: false,
-        tags: Vec::new(),
-        links: Vec::new(),
-        link_targets: Vec::new(),
-        bookmarks: Vec::new(),
-    };
+    let mut painter = Painter::new(page.size.height);
     if let Some(color) = page.background {
         painter.draw_background(Rect::covering(page.size), color);
     }
-    for item in &page.items {
-        painter.draw_item(item, shared)?;
-    }
-    Ok(PageContent {
-        instructions: painter.content.finish().to_vec(),
-        alphas: painter.alphas,
-        fonts: painter.fonts,
-        marks: painter.marks,
-        images: painter.images,
-        has_transparent_image: painter.has_transparent_image,
-        tags: painter.tags,
-        links: painter.links,
-        link_targets: painter.link_targets,
-        bookmarks: painter.bookmarks,
-    })
+    painter.finish(&page.items, shared)
+}
+
+pub(crate) fn with_group_name<T>(group: Ref, use_name: impl FnOnce(Name) -> T) -> T {
+    use_name(Name(format!("Group{}", group.get()).as_bytes()))
 }
 
 pub(crate) fn with_font_name<T>(font: Ref, use_name: impl FnOnce(Name) -> T) -> T {
@@ -105,15 +90,7 @@ struct Painter {
     page_height: f32,
     fill: Option<Color>,
     alpha: u8,
-    alphas: BTreeSet<u8>,
-    fonts: BTreeSet<Ref>,
-    marks: BTreeSet<Ref>,
-    images: BTreeSet<Ref>,
-    has_transparent_image: bool,
-    tags: Vec<DrawnTag>,
-    links: Vec<(pdf_writer::Rect, PaintedLink)>,
-    link_targets: Vec<(String, f32, f32)>,
-    bookmarks: Vec<(PaintedBookmark, f32)>,
+    drawn: PageContent,
 }
 
 /// What the viewer goes back to after a temporary change.
@@ -123,6 +100,28 @@ struct SavedState {
 }
 
 impl Painter {
+    fn new(page_height: f32) -> Self {
+        Self {
+            content: Content::new(),
+            page_height,
+            fill: None,
+            alpha: u8::MAX,
+            drawn: PageContent::default(),
+        }
+    }
+
+    fn finish(
+        mut self,
+        items: &[PaintItem],
+        shared: &mut SharedObjects<'_>,
+    ) -> Result<PageContent, WriteError> {
+        for item in items {
+            self.draw_item(item, shared)?;
+        }
+        self.drawn.instructions = self.content.finish().to_vec();
+        Ok(self.drawn)
+    }
+
     fn draw_item(
         &mut self,
         item: &PaintItem,
@@ -134,13 +133,15 @@ impl Painter {
             PaintItem::Image(painted) => self.draw_image(painted, shared),
             PaintItem::Dashes(painted) => self.draw_dashes(painted),
             PaintItem::Rotated(rotated) => self.draw_rotated(rotated, shared)?,
+            PaintItem::Faded(faded) => self.draw_faded(faded, shared)?,
             PaintItem::Link(link) => self.add_link(link),
             PaintItem::Bookmark(bookmark) => {
                 let y = self.page_height - bookmark.y;
-                self.bookmarks.push((bookmark.clone(), y));
+                self.drawn.bookmarks.push((bookmark.clone(), y));
             }
             PaintItem::LinkTarget { id, x, y } => {
-                self.link_targets
+                self.drawn
+                    .link_targets
                     .push((id.clone(), *x, self.page_height - y));
             }
         }
@@ -164,14 +165,34 @@ impl Painter {
             x - x * cos + y * sin,
             y - x * sin - y * cos,
         ]);
-        let links = (self.links.len(), self.link_targets.len());
+        let links = (self.drawn.links.len(), self.drawn.link_targets.len());
         for item in &rotated.items {
             self.draw_item(item, shared)?;
         }
         // Viewers do not turn clickable areas.
-        self.links.truncate(links.0);
-        self.link_targets.truncate(links.1);
+        self.drawn.links.truncate(links.0);
+        self.drawn.link_targets.truncate(links.1);
         self.restore_state(&state);
+        Ok(())
+    }
+
+    #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+    fn draw_faded(
+        &mut self,
+        faded: &FadedItems,
+        shared: &mut SharedObjects<'_>,
+    ) -> Result<(), WriteError> {
+        let mut group = Self::new(self.page_height).finish(&faded.items, shared)?;
+        self.drawn.links.append(&mut group.links);
+        self.drawn.link_targets.append(&mut group.link_targets);
+        self.drawn.bookmarks.append(&mut group.bookmarks);
+
+        let id = shared.next.bump();
+        self.set_alpha((faded.opacity * f32::from(u8::MAX)).round() as u8);
+        with_group_name(id, |name| {
+            self.content.x_object(name);
+        });
+        self.drawn.groups.push((id, group));
         Ok(())
     }
 
@@ -302,7 +323,7 @@ impl Painter {
                 continue;
             }
             let font = shared.fonts.get(run.font, &mut shared.next)?;
-            self.fonts.insert(font.reference);
+            self.drawn.fonts.insert(font.reference);
             with_font_name(font.reference, |name| {
                 self.content.set_font(name, run.size);
             });
@@ -316,7 +337,9 @@ impl Painter {
     }
 
     fn add_link(&mut self, link: &PaintedLink) {
-        self.links.push((self.to_pdf(link.rect), link.clone()));
+        self.drawn
+            .links
+            .push((self.to_pdf(link.rect), link.clone()));
     }
 
     fn show_color_run(
@@ -331,7 +354,7 @@ impl Painter {
                 shared
                     .color_fonts
                     .glyph_for(run.font, placed.glyph, placed.text, &mut shared.next);
-            self.fonts.insert(glyph.font);
+            self.drawn.fonts.insert(glyph.font);
             with_font_name(glyph.font, |name| {
                 self.content.set_font(name, run.size);
             });
@@ -343,8 +366,8 @@ impl Painter {
 
     fn draw_image(&mut self, painted: &PaintedImage, shared: &mut SharedObjects<'_>) {
         let id = shared.images.id_for(painted, &mut shared.next);
-        self.images.insert(id);
-        self.has_transparent_image |= match painted.image.data() {
+        self.drawn.images.insert(id);
+        self.drawn.has_transparent_image |= match painted.image.data() {
             ImageData::Pixels(pixels) => pixels.alpha.is_some(),
             ImageData::Drawing(_) => true,
         };
@@ -382,7 +405,7 @@ impl Painter {
         let scale = run.size / UNITS_PER_SIZE;
         for mark in marks {
             let shape = shared.marks.id_for(run.font, mark.glyph, &mut shared.next);
-            self.marks.insert(shape);
+            self.drawn.marks.insert(shape);
             self.set_fill(run.color);
             self.content
                 .save_state()
@@ -395,7 +418,12 @@ impl Painter {
     }
 
     /// Content without a tag repeats on several pages, so screen readers skip it.
-    fn begin_tagged(&mut self, tag: Option<TagId>, area: Option<Rect>, shared: &SharedObjects<'_>) {
+    fn begin_tagged(
+        &mut self,
+        tag: Option<TagId>,
+        area: Option<Rect>,
+        shared: &mut SharedObjects<'_>,
+    ) {
         let Some(tag) = tag else {
             self.content
                 .begin_marked_content_with_properties(ARTIFACT)
@@ -404,14 +432,15 @@ impl Painter {
                 .kind(ArtifactType::Pagination);
             return;
         };
-        let marker = i32::try_from(self.tags.len()).unwrap_or(i32::MAX);
+        let marker = i32::try_from(self.drawn.tags.len()).unwrap_or(i32::MAX);
         self.content
             .begin_marked_content_with_properties(shared.tags.role(tag).to_name())
             .properties()
             .identify(marker);
-        self.tags.push(DrawnTag {
+        self.drawn.tags.push(DrawnTag {
             tag,
             area: area.map(|rect| self.to_pdf(rect)),
+            order: shared.tags.next_order(),
         });
     }
 
@@ -451,7 +480,7 @@ impl Painter {
         opacity::with_name(alpha, |name| {
             self.content.set_parameters(name);
         });
-        self.alphas.insert(alpha);
+        self.drawn.alphas.insert(alpha);
         self.alpha = alpha;
     }
 }

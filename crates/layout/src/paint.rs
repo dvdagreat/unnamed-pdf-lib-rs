@@ -15,6 +15,7 @@ pub enum PaintItem {
     Image(PaintedImage),
     Dashes(PaintedDashes),
     Rotated(RotatedItems),
+    Faded(FadedItems),
     Link(PaintedLink),
     Bookmark(PaintedBookmark),
     /// The top left corner of a component that links lead to.
@@ -23,6 +24,14 @@ pub enum PaintItem {
         x: f32,
         y: f32,
     },
+}
+
+/// Items that are transparent as one picture, so that they do not shine through each other.
+#[derive(Clone, Debug, PartialEq)]
+pub struct FadedItems {
+    /// From 0 to 1.
+    pub opacity: f32,
+    pub items: Vec<PaintItem>,
 }
 
 /// Items that turn together around a point.

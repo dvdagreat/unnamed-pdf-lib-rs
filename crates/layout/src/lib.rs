@@ -37,7 +37,7 @@ pub use error::LayoutError;
 pub use geometry::{Rect, Size};
 pub use page::Page;
 pub use paint::{
-    PaintItem, PaintedBookmark, PaintedBorder, PaintedBox, PaintedDashes, PaintedImage,
+    FadedItems, PaintItem, PaintedBookmark, PaintedBorder, PaintedBox, PaintedDashes, PaintedImage,
     PaintedLine, PaintedLink, PaintedRun, PaintedText, Radii, RotatedItems,
 };
 pub use problem::{ContentProblem, ProblemKind};

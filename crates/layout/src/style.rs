@@ -52,6 +52,12 @@ pub(crate) fn box_style(style: &BoxStyle) -> Result<Style, LayoutError> {
     require_valid("border width", border)?;
     require_valid_radius(style.radius)?;
     require_valid_edges("padding", style.padding)?;
+    if !(0.0..=1.0).contains(&style.opacity) {
+        return Err(LayoutError::InvalidLength {
+            property: "opacity",
+            points: style.opacity,
+        });
+    }
     require_valid("flex grow", document::pt(style.flex.grow))?;
     require_valid("flex shrink", document::pt(style.flex.shrink))?;
 

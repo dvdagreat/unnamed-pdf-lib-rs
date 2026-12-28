@@ -6,7 +6,9 @@ use crate::divider;
 use crate::fragment::{PAGE_LIMIT, Pages, translate};
 use crate::link::LinkTargets;
 use crate::list::Marker;
-use crate::paint::{PaintItem, PaintedBorder, PaintedBox, PaintedImage, PaintedLink, Radii};
+use crate::paint::{
+    FadedItems, PaintItem, PaintedBorder, PaintedBox, PaintedImage, PaintedLink, Radii,
+};
 use crate::picture::PlacedPicture;
 use crate::text_block::PlacedLine;
 use crate::tree::{Block, BlockContent, TableRow, TableRows, TextLines};
@@ -49,27 +51,49 @@ impl<'l> Canvas<'l> {
 
     /// Paints blocks and frees their memory along the way.
     pub(crate) fn paint(&mut self, blocks: Vec<Block<'_>>) -> Result<(), LayoutError> {
-        for mut block in blocks {
-            let rect = self.on_canvas(block.x, block.y, block.width, block.height);
-            if let Some(painted) = visible_box(block.style, rect) {
-                self.paint_box(&painted)?;
-            }
-            self.paint_link(&block)?;
-            for marker in std::mem::take(&mut block.markers) {
-                let (top, baseline) = block
-                    .first_line()
-                    .unwrap_or((block.y, block.y + marker.ascent()));
-                self.paint_marker(marker, top, baseline)?;
-            }
-            match block.content {
-                BlockContent::Children(children) => self.paint(children)?,
-                BlockContent::Text(text) => self.paint_text(*text)?,
-                BlockContent::Table(table) => self.paint_table(*table)?,
-                BlockContent::Picture(picture) => self.paint_picture(&picture)?,
-                BlockContent::Divider(divider) => self.paint_divider(divider, rect)?,
+        for block in blocks {
+            let opacity = block.style.opacity;
+            if opacity < 1.0 {
+                let counts: Vec<usize> = self.items.iter().map(Vec::len).collect();
+                self.paint_block(block)?;
+                self.fade(opacity, &counts);
+            } else {
+                self.paint_block(block)?;
             }
         }
         Ok(())
+    }
+
+    fn paint_block(&mut self, mut block: Block<'_>) -> Result<(), LayoutError> {
+        let rect = self.on_canvas(block.x, block.y, block.width, block.height);
+        if let Some(painted) = visible_box(block.style, rect) {
+            self.paint_box(&painted)?;
+        }
+        self.paint_link(&block)?;
+        for marker in std::mem::take(&mut block.markers) {
+            let (top, baseline) = block
+                .first_line()
+                .unwrap_or((block.y, block.y + marker.ascent()));
+            self.paint_marker(marker, top, baseline)?;
+        }
+        match block.content {
+            BlockContent::Children(children) => self.paint(children),
+            BlockContent::Text(text) => self.paint_text(*text),
+            BlockContent::Table(table) => self.paint_table(*table),
+            BlockContent::Picture(picture) => self.paint_picture(&picture),
+            BlockContent::Divider(divider) => self.paint_divider(divider, rect),
+        }
+    }
+
+    /// Fades what was painted on each page since it had the given number of items.
+    fn fade(&mut self, opacity: f32, counts: &[usize]) {
+        let counts = counts.iter().copied().chain(std::iter::repeat(0));
+        for (page, count) in self.items.iter_mut().zip(counts) {
+            if page.len() > count {
+                let items = page.split_off(count);
+                page.push(PaintItem::Faded(FadedItems { opacity, items }));
+            }
+        }
     }
 
     /// The part of a rectangle on each page, in the coordinates of the page.

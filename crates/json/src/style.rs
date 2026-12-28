@@ -37,6 +37,9 @@ pub(crate) struct Style {
     radius: Option<Radius>,
     #[serde(skip_serializing_if = "Option::is_none")]
     background: Option<Paint>,
+    /// From 0, which is invisible, to 1. The component fades as a whole.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    opacity: Option<Number>,
     #[serde(skip_serializing_if = "Option::is_none")]
     position: Option<Position>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -477,6 +480,7 @@ impl Style {
             }),
             radius: changed(style.radius, usual.radius).map(Into::into),
             background: style.background.map(Paint),
+            opacity: changed(style.opacity, usual.opacity).map(Number),
             position: changed(style.position, usual.position).map(Into::into),
             top: extent(style.inset.top, usual.inset.top),
             right: extent(style.inset.right, usual.inset.right),
@@ -523,6 +527,7 @@ impl Style {
         if let Some(background) = self.background {
             target.background = Some(background.0);
         }
+        set(&mut target.opacity, self.opacity.map(|number| number.0));
         set(&mut target.position, self.position.map(Into::into));
         set_extent(&mut target.inset.top, self.top);
         set_extent(&mut target.inset.right, self.right);

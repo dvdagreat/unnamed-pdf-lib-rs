@@ -1,5 +1,5 @@
 use document::Metadata;
-use layout::{Page, Tags};
+use layout::{Page, Size, Tags};
 use pdf_writer::types::{OutputIntentSubtype, TabOrder};
 use pdf_writer::writers::{Catalog, DocumentInfo, Resources};
 use pdf_writer::{Filter, Finish, Name, Rect, Ref, TextStr};
@@ -7,7 +7,7 @@ use text::Fonts;
 
 use crate::bookmarks::Bookmarks;
 use crate::color_font::UsedColorFonts;
-use crate::content::{PageContent, draw_page, with_font_name};
+use crate::content::{PageContent, draw_page, with_font_name, with_group_name};
 use crate::drawings::GraphicsStates;
 use crate::font::UsedFonts;
 use crate::links::{LinkArea, Links};
@@ -111,8 +111,10 @@ fn write_page(
 
     let mut content = draw_page(page, shared)?;
     compressed_stream(pdf.object(), content_id, &compress(&content.instructions));
+    let has_transparency = content.has_transparency();
+    write_groups(pdf, page_id, page.size, &mut content, shared);
     let tags = std::mem::take(&mut content.tags);
-    let tag_list = (!tags.is_empty()).then(|| shared.tags.add_page(page_id, tags));
+    let tag_list = (!tags.is_empty()).then(|| shared.tags.add_content(page_id, None, tags));
     let links = add_links(page_id, &mut content, shared);
 
     let mut dictionary = pdf.object().page(page_id);
@@ -129,12 +131,44 @@ fn write_page(
     if !links.is_empty() {
         dictionary.annotations(links);
     }
-    if !content.alphas.is_empty() || content.has_transparent_image {
+    if has_transparency {
         dictionary.group().transparency().color_space().device_rgb();
     }
     write_resources(&mut dictionary.resources(), content, shared);
     dictionary.finish();
     Ok(page_id)
+}
+
+/// Writes the parts of a page that are shown as one picture.
+fn write_groups(
+    pdf: &mut ObjectWriter,
+    page: Ref,
+    size: Size,
+    content: &mut PageContent,
+    shared: &mut SharedObjects<'_>,
+) {
+    for (id, group) in &mut content.groups {
+        write_groups(pdf, page, size, group, shared);
+        let tags = std::mem::take(&mut group.tags);
+        let tag_list = (!tags.is_empty()).then(|| shared.tags.add_content(page, Some(*id), tags));
+
+        let instructions = compress(&group.instructions);
+        let mut form = pdf.object().form_xobject(*id, &instructions);
+        // Parts of a turned group can lie outside of the page before they are turned.
+        let (width, height) = (size.width, size.height);
+        form.filter(Filter::FlateDecode);
+        form.bbox(Rect::new(-width, -height, 2.0 * width, 2.0 * height));
+        if let Some(tag_list) = tag_list {
+            form.struct_parents(tag_list);
+        }
+        form.group()
+            .transparency()
+            .isolated(true)
+            .color_space()
+            .device_rgb();
+        write_resources(&mut form.resources(), std::mem::take(group), shared);
+        form.finish();
+    }
 }
 
 /// Registers the links and bookmarks of a page. Returns the numbers of its clickable areas.
@@ -192,6 +226,11 @@ fn write_resources(
     for image in content.images {
         pictures::with_name(image, |name| {
             shapes.pair(name, image);
+        });
+    }
+    for (group, _) in content.groups {
+        with_group_name(group, |name| {
+            shapes.pair(name, group);
         });
     }
     shapes.finish();

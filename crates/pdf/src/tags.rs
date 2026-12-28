@@ -15,23 +15,28 @@ pub(crate) struct TagWriter<'a> {
     parts: Vec<(TagId, TagPart)>,
     /// What the numbers that pages and links refer to stand for.
     owners: Vec<Owner>,
+    /// How many parts were drawn so far.
+    drawn: u32,
 }
 
 enum Owner {
-    /// The tags on a page, by the number that the page gives them.
-    Page(Vec<TagId>),
+    /// The tags on a page or in a group, by the number that it gives them.
+    Content(Vec<TagId>),
     Link(TagId),
 }
 
 struct TagPart {
     page: Ref,
+    /// Sorts parts in the order in which they are drawn.
+    order: u32,
     content: PartContent,
 }
 
 enum PartContent {
     Drawn {
-        /// Number of the part on its page.
+        /// Number of the part on its page or in its group.
         marker: i32,
+        group: Option<Ref>,
         area: Option<Rect>,
     },
     /// The clickable area of a link.
@@ -43,6 +48,7 @@ pub(crate) struct DrawnTag {
     pub(crate) tag: TagId,
     /// Where an image is.
     pub(crate) area: Option<Rect>,
+    pub(crate) order: u32,
 }
 
 impl<'a> TagWriter<'a> {
@@ -51,6 +57,7 @@ impl<'a> TagWriter<'a> {
             tags,
             parts: Vec::new(),
             owners: Vec::new(),
+            drawn: 0,
         }
     }
 
@@ -58,26 +65,40 @@ impl<'a> TagWriter<'a> {
         struct_role(&self.tags[id].kind)
     }
 
-    /// Adds the content of one page and returns the number that the page refers to it by.
-    pub(crate) fn add_page(&mut self, page: Ref, content: Vec<DrawnTag>) -> i32 {
+    pub(crate) fn next_order(&mut self) -> u32 {
+        self.drawn += 1;
+        self.drawn
+    }
+
+    /// Adds the content of a page, or of a group on it, and returns the number
+    /// that the page or group refers to it by.
+    pub(crate) fn add_content(
+        &mut self,
+        page: Ref,
+        group: Option<Ref>,
+        content: Vec<DrawnTag>,
+    ) -> i32 {
         for (marker, drawn) in (0..).zip(&content) {
             let part = TagPart {
                 page,
+                order: drawn.order,
                 content: PartContent::Drawn {
                     marker,
+                    group,
                     area: drawn.area,
                 },
             };
             self.parts.push((drawn.tag, part));
         }
         let tags = content.into_iter().map(|drawn| drawn.tag).collect();
-        self.add_owner(Owner::Page(tags))
+        self.add_owner(Owner::Content(tags))
     }
 
     /// Adds a clickable area and returns the number that it refers to its tag by.
     pub(crate) fn add_link(&mut self, tag: TagId, page: Ref, area: Ref) -> i32 {
         let part = TagPart {
             page,
+            order: self.next_order(),
             content: PartContent::Link(area),
         };
         self.parts.push((tag, part));
@@ -96,13 +117,13 @@ impl<'a> TagWriter<'a> {
         document: Ref,
         next: &mut Ref,
     ) {
-        self.parts.sort_by_key(|&(tag, _)| tag);
+        self.parts.sort_by_key(|(tag, part)| (*tag, part.order));
         let (ids, children) = self.used_tags(next);
         let owners: Vec<Ref> = self
             .owners
             .iter()
             .map(|owner| match owner {
-                Owner::Page(tags) => {
+                Owner::Content(tags) => {
                     let list = next.bump();
                     let elements = tags.iter().filter_map(|tag| ids[tag.index()]);
                     pdf.object().indirect(list).array().items(elements);
@@ -154,12 +175,12 @@ impl<'a> TagWriter<'a> {
         if parts.is_empty() || children.is_empty() {
             return items;
         }
-        let places = parts.iter().map(|(_, part)| part.place());
+        let places = parts.iter().map(|(_, part)| part.order);
         let places_of_children = children.iter().map(|(_, child)| {
             let first = entries_of(&self.parts, child.tag).first();
-            first.map_or((i32::MAX, i32::MAX), |(_, part)| part.place())
+            first.map_or(u32::MAX, |(_, part)| part.order)
         });
-        let places: Vec<(i32, i32)> = places.chain(places_of_children).collect();
+        let places: Vec<u32> = places.chain(places_of_children).collect();
         let mut order: Vec<usize> = (0..items.len()).collect();
         order.sort_by_key(|&index| places[index]);
         order.into_iter().map(|index| items[index]).collect()
@@ -227,24 +248,15 @@ enum Item<'a> {
     Part(&'a TagPart),
 }
 
-impl TagPart {
-    /// Sorts parts in the order in which they are drawn.
-    fn place(&self) -> (i32, i32) {
-        let marker = match self.content {
-            PartContent::Drawn { marker, .. } => marker,
-            PartContent::Link(_) => i32::MAX,
-        };
-        (self.page.get(), marker)
-    }
-}
-
 fn write_part(inside: &mut StructChildren<'_>, part: &TagPart) {
     match part.content {
-        PartContent::Drawn { marker, .. } => {
-            inside
-                .marked_content_ref()
-                .page(part.page)
-                .marked_content_id(marker);
+        PartContent::Drawn { marker, group, .. } => {
+            let mut reference = inside.marked_content_ref();
+            reference.page(part.page);
+            if let Some(group) = group {
+                reference.stream(group);
+            }
+            reference.marked_content_id(marker);
         }
         PartContent::Link(area) => {
             inside.object_ref().page(part.page).object(area);

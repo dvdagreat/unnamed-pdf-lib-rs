@@ -284,6 +284,17 @@
             }
           ]
         },
+        "opacity": {
+          "description": "From 0, which is invisible, to 1. The component fades as a whole.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
         "padding": {
           "anyOf": [
             {
@@ -1365,6 +1376,17 @@
             }
           ]
         },
+        "opacity": {
+          "description": "From 0, which is invisible, to 1. The component fades as a whole.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
         "padding": {
           "anyOf": [
             {
@@ -1667,6 +1689,17 @@
           "anyOf": [
             {
               "$ref": "#/$defs/Size"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "opacity": {
+          "description": "From 0, which is invisible, to 1. The component fades as a whole.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Number"
             },
             {
               "type": "null"
@@ -1980,6 +2013,17 @@
           "anyOf": [
             {
               "$ref": "#/$defs/Size"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "opacity": {
+          "description": "From 0, which is invisible, to 1. The component fades as a whole.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Number"
             },
             {
               "type": "null"
@@ -2805,6 +2849,17 @@
           "anyOf": [
             {
               "$ref": "#/$defs/Size"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "opacity": {
+          "description": "From 0, which is invisible, to 1. The component fades as a whole.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Number"
             },
             {
               "type": "null"

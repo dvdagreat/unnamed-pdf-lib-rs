@@ -18,6 +18,9 @@ pub struct BoxStyle {
     pub border: Option<Border>,
     pub radius: Corners,
     pub background: Option<Color>,
+    /// From 0, which is invisible, to 1. The component fades as a whole, with
+    /// everything inside it.
+    pub opacity: f32,
     pub position: Position,
     /// Distance from each side, for components that are not static.
     pub inset: Edges<Dimension>,
@@ -42,6 +45,7 @@ impl Default for BoxStyle {
             border: None,
             radius: Corners::default(),
             background: None,
+            opacity: 1.0,
             position: Position::Static,
             inset: Edges::all(Dimension::Auto),
             flex: FlexItemStyle::default(),
@@ -160,6 +164,12 @@ macro_rules! box_style_methods {
 
         pub fn radius(mut self, radius: impl Into<$crate::Corners>) -> Self {
             self.$($style).+.radius = radius.into();
+            self
+        }
+
+        /// From 0, which is invisible, to 1.
+        pub fn opacity(mut self, opacity: f32) -> Self {
+            self.$($style).+.opacity = opacity;
             self
         }
 
