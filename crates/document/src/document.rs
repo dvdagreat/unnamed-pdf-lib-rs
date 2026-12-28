@@ -2,7 +2,7 @@ use std::collections::BTreeMap;
 
 use images::Image;
 
-use crate::{Metadata, ReadingDirection, Section, TextStyle, Watermark};
+use crate::{DataProblem, Metadata, ReadingDirection, Section, TextStyle, Watermark};
 
 #[derive(Clone, Debug, Default, PartialEq)]
 #[must_use]
@@ -15,6 +15,9 @@ pub struct Document {
     pub bookmarks: Bookmarks,
     /// Images that pictures refer to by name.
     pub images: BTreeMap<String, Image>,
+    /// What a template did not find in its data. It becomes part of the
+    /// problems that rendering reports.
+    pub data_problems: Vec<DataProblem>,
 }
 
 /// The outline that viewers show beside the pages.

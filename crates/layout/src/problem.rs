@@ -1,3 +1,4 @@
+use document::DataProblem;
 use text::{FontStyle, TextProblem};
 
 /// Something that does not fit or cannot be shown as the document asks.
@@ -50,6 +51,9 @@ pub enum ProblemKind {
 
     #[error("`{family}` has no {style} font, so another style is shown")]
     MissingStyle { family: String, style: FontStyle },
+
+    #[error(transparent)]
+    Data(#[from] DataProblem),
 }
 
 fn describe_element(element: Option<&str>) -> String {

@@ -8,15 +8,21 @@ mod component;
 mod document;
 mod style;
 mod tagged;
+mod template;
 mod value;
 
 use serde::Deserialize;
+
+pub use template::{FillError, Template};
 
 /// The version of the format that this library reads and writes.
 pub const VERSION: u32 = 1;
 
 /// The JSON schema of the format, for editors and other programs.
 pub const SCHEMA: &str = include_str!("../../../docs/schema/document-v1.schema.json");
+
+/// The JSON schema of a [`Template`].
+pub const TEMPLATE_SCHEMA: &str = include_str!("../../../docs/schema/template-v1.schema.json");
 
 /// Why a document cannot be loaded.
 #[derive(Clone, Debug, PartialEq, Eq, thiserror::Error)]
@@ -68,7 +74,7 @@ pub fn read(text: &str) -> Result<::document::Document, ReadError> {
     let document: document::Document = serde_path_to_error::deserialize(&mut deserializer)
         .map_err(|error| {
             let path = error.path().to_string();
-            invalid(path, &error.into_inner())
+            name_template(invalid(path, &error.into_inner()))
         })?;
     deserializer
         .end()
@@ -86,8 +92,19 @@ pub fn write(document: &::document::Document) -> Result<String, WriteError> {
 /// Generates the content of [`SCHEMA`] from the types of the format.
 #[cfg(feature = "schema")]
 pub fn generate_schema() -> String {
+    pretty(&schemars::schema_for!(document::Document))
+}
+
+/// Generates the content of [`TEMPLATE_SCHEMA`] from the types of the format.
+#[cfg(feature = "schema")]
+pub fn generate_template_schema() -> String {
     let schema = schemars::schema_for!(document::Document);
-    let mut text = serde_json::to_string_pretty(&schema).unwrap_or_default();
+    pretty(&template::schema::extend(schema))
+}
+
+#[cfg(feature = "schema")]
+fn pretty(schema: &impl serde::Serialize) -> String {
+    let mut text = serde_json::to_string_pretty(schema).unwrap_or_default();
     text.push('\n');
     text
 }
@@ -105,6 +122,17 @@ fn check_version(text: &str) -> Result<(), ReadError> {
         Some(VERSION) => Ok(()),
         Some(version) => Err(ReadError::UnknownVersion(version)),
     }
+}
+
+/// Explains the fields that only templates have.
+fn name_template(mut error: ReadError) -> ReadError {
+    if let ReadError::Invalid { message, .. } = &mut error {
+        let is_unknown = |field: &&str| message.contains(&format!("unknown field `{field}`"));
+        if let Some(field) = template::RULES.into_iter().find(|field| is_unknown(field)) {
+            *message = format!("`{field}` works only in a template, use `Template::read`");
+        }
+    }
+    error
 }
 
 fn invalid(path: String, error: &serde_json::Error) -> ReadError {

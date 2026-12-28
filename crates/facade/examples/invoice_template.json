@@ -1,0 +1,96 @@
+{
+  "version": 1,
+  "title": "Invoice {{number}}",
+  "author": "Example Studio",
+  "language": "en",
+  "textStyle": { "fontSize": "10pt", "color": "#1f2937" },
+  "watermark": {
+    "showIf": "isDraft",
+    "children": [{ "type": "paragraph", "text": "DRAFT", "style": { "fontSize": "110pt", "bold": true, "color": "#1d4ed818" } }],
+    "rotate": -45
+  },
+  "sections": [
+    {
+      "page": { "size": "A4", "margin": "18mm" },
+      "footer": {
+        "type": "container",
+        "style": { "direction": "row", "justify": "spaceBetween", "fontSize": "8pt", "color": "#6b7280" },
+        "children": [
+          { "type": "paragraph", "text": "Invoice {{number}} for {{customer.name}}" },
+          { "type": "paragraph", "text": ["Page ", { "field": "pageNumber" }, " of ", { "field": "pageCount" }] }
+        ]
+      },
+      "children": [
+        { "type": "heading", "text": "Invoice {{number}}", "style": { "fontSize": "22pt", "margin": { "bottom": "6mm" } } },
+        {
+          "type": "container",
+          "style": { "direction": "row", "justify": "spaceBetween", "margin": { "bottom": "8mm" } },
+          "children": [
+            {
+              "type": "container",
+              "children": [
+                { "type": "paragraph", "text": "{{customer.name}}", "style": { "bold": true } },
+                { "type": "paragraph", "repeat": "line in customer.address", "text": "{{line}}" },
+                { "type": "paragraph", "showIf": "customer.vatNumber", "text": "VAT number {{customer.vatNumber}}" }
+              ]
+            },
+            {
+              "type": "container",
+              "children": [
+                { "type": "paragraph", "text": "Date: {{date}}" },
+                { "type": "paragraph", "text": "Due: {{due}}" },
+                { "type": "paragraph", "text": "Reference: {{customer.reference}}" }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "id": "items",
+          "columns": ["1fr", { "width": "25mm", "align": "end" }, { "width": "30mm", "align": "end" }],
+          "header": [{ "cells": ["Item", "Quantity", "Amount"], "background": "#1d4ed8", "style": { "color": "#ffffff" } }],
+          "rows": [
+            {
+              "repeat": "item in items",
+              "cells": [
+                {
+                  "children": [
+                    { "type": "paragraph", "text": "{{item.name}}" },
+                    { "type": "paragraph", "showIf": "item.note", "text": "{{item.note}}", "style": { "fontSize": "8pt", "color": "#6b7280" } }
+                  ]
+                },
+                "{{item.quantity}}",
+                "{{item.amount}}"
+              ]
+            },
+            {
+              "showIf": "discount",
+              "style": { "color": "#15803d" },
+              "cells": [{ "columnSpan": 2, "children": [{ "type": "paragraph", "text": "Discount for {{discount.reason}}" }] }, "-{{discount.amount}}"]
+            },
+            {
+              "style": { "bold": true },
+              "cells": [{ "columnSpan": 2, "children": [{ "type": "paragraph", "text": "Total" }] }, "{{total}}"]
+            }
+          ],
+          "lines": { "width": 0.5, "color": "#d1d5db", "betweenColumns": false }
+        },
+        {
+          "type": "container",
+          "style": { "direction": "row", "gap": "6mm", "align": "center", "keepTogether": true, "margin": { "top": "8mm" } },
+          "children": [
+            { "type": "qrCode", "text": "{{paymentLink}}", "description": "Code with the payment address", "link": "{{paymentLink}}", "style": { "width": "28mm" } },
+            {
+              "type": "paragraph",
+              "text": [
+                { "text": "Dear {{customer.name}}, please pay {{total}} by {{due}}. " },
+                { "showUnless": "customer.vatNumber", "text": "The amount includes VAT." }
+              ],
+              "style": { "shrink": 1 }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

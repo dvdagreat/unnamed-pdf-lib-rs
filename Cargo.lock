@@ -1664,6 +1664,7 @@ dependencies = [
  "dhat",
  "lopdf",
  "proptest",
+ "serde_json",
  "thiserror",
  "unnamed-pdf",
  "unnamed-pdf-document",
@@ -1682,6 +1683,7 @@ version = "0.0.0"
 dependencies = [
  "criterion",
  "lopdf",
+ "serde",
  "unnamed-pdf",
 ]
 

@@ -1,0 +1,3388 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Template",
+  "description": "A design in version 1 of the format with places for data, such as `{{customer.name}}` in text.",
+  "type": "object",
+  "properties": {
+    "author": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "bookmarks": {
+      "description": "Shows the headings as an outline beside the pages.",
+      "type": "boolean"
+    },
+    "keywords": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "language": {
+      "description": "A language tag such as `en`, `hi` or `pt-BR`.",
+      "type": [
+        "string",
+        "null"
+      ],
+      "not": {
+        "pattern": "\\{\\{"
+      }
+    },
+    "readingDirection": {
+      "description": "The side on which lines, rows and tables start.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ReadingDirection"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "sections": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Section"
+      }
+    },
+    "subject": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "textStyle": {
+      "description": "The style of all text that does not set its own.",
+      "$ref": "#/$defs/TextLook"
+    },
+    "title": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "version": {
+      "description": "The version of the format.",
+      "type": "integer",
+      "format": "uint32",
+      "maximum": 1,
+      "minimum": 1
+    },
+    "watermark": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Watermark"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "sections"
+  ],
+  "$defs": {
+    "Align": {
+      "type": "string",
+      "enum": [
+        "stretch",
+        "start",
+        "center",
+        "end",
+        "baseline"
+      ]
+    },
+    "BlockStyle": {
+      "description": "Everything that is not set has its default or comes from the component around it.",
+      "type": "object",
+      "properties": {
+        "alignSelf": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Align"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "background": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Color"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "basis": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Size"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "bold": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "border": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Border"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "bottom": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Size"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "breakBefore": {
+          "description": "Starts the component on a new page.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "color": {
+          "description": "The color of text, or of the parts of an SVG image that use `currentColor`.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Color"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "fontFamily": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "not": {
+            "pattern": "\\{\\{"
+          }
+        },
+        "fontSize": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Length"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "grow": {
+          "description": "The share of free space that the component takes in a row or column.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "height": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Size"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "italic": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "keepTogether": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "keepWithNext": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "left": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Size"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "margin": {
+          "anyOf": [
+            {
+              "description": "Text or a number, or else a list or an object with more detail.",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Size"
+                },
+                {
+                  "$ref": "#/$defs/SizeForEachSide"
+                }
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "maxHeight": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Size"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "maxWidth": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Size"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "minHeight": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Size"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "minWidth": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Size"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "opacity": {
+          "description": "From 0, which is invisible, to 1. The component fades as a whole.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "padding": {
+          "anyOf": [
+            {
+              "description": "Text or a number, or else a list or an object with more detail.",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Length"
+                },
+                {
+                  "$ref": "#/$defs/LengthForEachSide"
+                }
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "position": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Position"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "radius": {
+          "anyOf": [
+            {
+              "description": "Text or a number, or else a list or an object with more detail.",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Length"
+                },
+                {
+                  "$ref": "#/$defs/EachCorner"
+                }
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "right": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Size"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "shrink": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "strikethrough": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "top": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Size"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "underline": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "width": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Size"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "Border": {
+      "type": "object",
+      "properties": {
+        "color": {
+          "$ref": "#/$defs/Color"
+        },
+        "width": {
+          "$ref": "#/$defs/Length"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "width",
+        "color"
+      ]
+    },
+    "CellDetails": {
+      "type": "object",
+      "properties": {
+        "cellPadding": {
+          "description": "Overrides the cell padding of the table.",
+          "anyOf": [
+            {
+              "description": "Text or a number, or else a list or an object with more detail.",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Length"
+                },
+                {
+                  "$ref": "#/$defs/LengthForEachSide"
+                }
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "children": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Component"
+          }
+        },
+        "columnSpan": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint16",
+          "maximum": 65535,
+          "minimum": 0
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "link": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Link"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "namesRow": {
+          "description": "The cell names its row. Screen readers read it before each value.",
+          "type": "boolean"
+        },
+        "rowSpan": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint16",
+          "maximum": 65535,
+          "minimum": 0
+        },
+        "style": {
+          "$ref": "#/$defs/ContainerStyle"
+        },
+        "verticalAlign": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/VerticalAlign"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "Color": {
+      "type": "string",
+      "examples": [
+        "#1d4ed8"
+      ],
+      "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+    },
+    "ColumnDetails": {
+      "type": "object",
+      "properties": {
+        "align": {
+          "description": "The alignment of text that does not set its own.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/TextAlign"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "width": {
+          "$ref": "#/$defs/ColumnWidth",
+          "default": "auto"
+        }
+      },
+      "additionalProperties": false
+    },
+    "ColumnWidth": {
+      "description": "A length, a percentage of the table, a share of the free width, or auto",
+      "type": [
+        "number",
+        "string"
+      ],
+      "examples": [
+        "2fr",
+        "30%",
+        "20mm",
+        "auto"
+      ],
+      "pattern": "^ *[-+]?([0-9]+\\.?[0-9]*|\\.[0-9]+) *(fr|%|pt|mm|cm|in|px)? *$|^ *auto *$"
+    },
+    "Component": {
+      "description": "Anything that can be placed on a page. `type` says what it is.",
+      "oneOf": [
+        {
+          "description": "A box with other components inside.",
+          "type": "object",
+          "properties": {
+            "children": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Component"
+              }
+            },
+            "id": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "link": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Link"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "repeat": {
+              "description": "Shows this once for each item of a list in the data.",
+              "type": "string",
+              "examples": [
+                "item in items"
+              ],
+              "pattern": "^\\s*[^\\s!-,./:-@\\[-^`{-~]+\\s+in\\s+[^\\s!-,./:-@\\[-^`{-~]+(\\.[^\\s!-,./:-@\\[-^`{-~]+)*\\s*$"
+            },
+            "showIf": {
+              "description": "Shows this only if the data has the value.",
+              "type": "string",
+              "examples": [
+                "customer.vatNumber"
+              ],
+              "pattern": "^\\s*[^\\s!-,./:-@\\[-^`{-~]+(\\.[^\\s!-,./:-@\\[-^`{-~]+)*\\s*$"
+            },
+            "showUnless": {
+              "description": "Shows this only if the data does not have the value.",
+              "type": "string",
+              "examples": [
+                "customer.vatNumber"
+              ],
+              "pattern": "^\\s*[^\\s!-,./:-@\\[-^`{-~]+(\\.[^\\s!-,./:-@\\[-^`{-~]+)*\\s*$"
+            },
+            "style": {
+              "$ref": "#/$defs/ContainerStyle"
+            },
+            "type": {
+              "type": "string",
+              "const": "container"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "type"
+          ]
+        },
+        {
+          "description": "A line that separates content.",
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "link": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Link"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "pattern": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/LinePattern"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "repeat": {
+              "description": "Shows this once for each item of a list in the data.",
+              "type": "string",
+              "examples": [
+                "item in items"
+              ],
+              "pattern": "^\\s*[^\\s!-,./:-@\\[-^`{-~]+\\s+in\\s+[^\\s!-,./:-@\\[-^`{-~]+(\\.[^\\s!-,./:-@\\[-^`{-~]+)*\\s*$"
+            },
+            "showIf": {
+              "description": "Shows this only if the data has the value.",
+              "type": "string",
+              "examples": [
+                "customer.vatNumber"
+              ],
+              "pattern": "^\\s*[^\\s!-,./:-@\\[-^`{-~]+(\\.[^\\s!-,./:-@\\[-^`{-~]+)*\\s*$"
+            },
+            "showUnless": {
+              "description": "Shows this only if the data does not have the value.",
+              "type": "string",
+              "examples": [
+                "customer.vatNumber"
+              ],
+              "pattern": "^\\s*[^\\s!-,./:-@\\[-^`{-~]+(\\.[^\\s!-,./:-@\\[-^`{-~]+)*\\s*$"
+            },
+            "style": {
+              "$ref": "#/$defs/DividerStyle"
+            },
+            "thickness": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Length"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "type": {
+              "type": "string",
+              "const": "divider"
+            },
+            "vertical": {
+              "description": "From top to bottom, for use in a row.",
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "type"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "level": {
+              "description": "From 1 to 6. Screen readers use it to show the outline of the document.",
+              "$ref": "#/$defs/Level",
+              "default": 1
+            },
+            "link": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Link"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "repeat": {
+              "description": "Shows this once for each item of a list in the data.",
+              "type": "string",
+              "examples": [
+                "item in items"
+              ],
+              "pattern": "^\\s*[^\\s!-,./:-@\\[-^`{-~]+\\s+in\\s+[^\\s!-,./:-@\\[-^`{-~]+(\\.[^\\s!-,./:-@\\[-^`{-~]+)*\\s*$"
+            },
+            "showIf": {
+              "description": "Shows this only if the data has the value.",
+              "type": "string",
+              "examples": [
+                "customer.vatNumber"
+              ],
+              "pattern": "^\\s*[^\\s!-,./:-@\\[-^`{-~]+(\\.[^\\s!-,./:-@\\[-^`{-~]+)*\\s*$"
+            },
+            "showUnless": {
+              "description": "Shows this only if the data does not have the value.",
+              "type": "string",
+              "examples": [
+                "customer.vatNumber"
+              ],
+              "pattern": "^\\s*[^\\s!-,./:-@\\[-^`{-~]+(\\.[^\\s!-,./:-@\\[-^`{-~]+)*\\s*$"
+            },
+            "style": {
+              "$ref": "#/$defs/TextStyle"
+            },
+            "text": {
+              "description": "Text or a number, or else a list or an object with more detail.",
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "array",
+                  "items": {
+                    "description": "Text or a number, or else a list or an object with more detail.",
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "$ref": "#/$defs/SpanDetails"
+                      }
+                    ]
+                  }
+                }
+              ]
+            },
+            "type": {
+              "type": "string",
+              "const": "heading"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "text"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "link": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Link"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "repeat": {
+              "description": "Shows this once for each item of a list in the data.",
+              "type": "string",
+              "examples": [
+                "item in items"
+              ],
+              "pattern": "^\\s*[^\\s!-,./:-@\\[-^`{-~]+\\s+in\\s+[^\\s!-,./:-@\\[-^`{-~]+(\\.[^\\s!-,./:-@\\[-^`{-~]+)*\\s*$"
+            },
+            "showIf": {
+              "description": "Shows this only if the data has the value.",
+              "type": "string",
+              "examples": [
+                "customer.vatNumber"
+              ],
+              "pattern": "^\\s*[^\\s!-,./:-@\\[-^`{-~]+(\\.[^\\s!-,./:-@\\[-^`{-~]+)*\\s*$"
+            },
+            "showUnless": {
+              "description": "Shows this only if the data does not have the value.",
+              "type": "string",
+              "examples": [
+                "customer.vatNumber"
+              ],
+              "pattern": "^\\s*[^\\s!-,./:-@\\[-^`{-~]+(\\.[^\\s!-,./:-@\\[-^`{-~]+)*\\s*$"
+            },
+            "style": {
+              "$ref": "#/$defs/TextStyle"
+            },
+            "text": {
+              "description": "Text or a number, or else a list or an object with more detail.",
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "array",
+                  "items": {
+                    "description": "Text or a number, or else a list or an object with more detail.",
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "$ref": "#/$defs/SpanDetails"
+                      }
+                    ]
+                  }
+                }
+              ]
+            },
+            "type": {
+              "type": "string",
+              "const": "paragraph"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "text"
+          ]
+        },
+        {
+          "description": "Shows an image that the program adds to the document under this name.",
+          "type": "object",
+          "properties": {
+            "decorative": {
+              "description": "The image adds nothing to the content, so screen readers skip it.",
+              "type": "boolean"
+            },
+            "description": {
+              "description": "What screen readers say about the image.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "fit": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Fit"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "id": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "link": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Link"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "name": {
+              "type": "string"
+            },
+            "repeat": {
+              "description": "Shows this once for each item of a list in the data.",
+              "type": "string",
+              "examples": [
+                "item in items"
+              ],
+              "pattern": "^\\s*[^\\s!-,./:-@\\[-^`{-~]+\\s+in\\s+[^\\s!-,./:-@\\[-^`{-~]+(\\.[^\\s!-,./:-@\\[-^`{-~]+)*\\s*$"
+            },
+            "showIf": {
+              "description": "Shows this only if the data has the value.",
+              "type": "string",
+              "examples": [
+                "customer.vatNumber"
+              ],
+              "pattern": "^\\s*[^\\s!-,./:-@\\[-^`{-~]+(\\.[^\\s!-,./:-@\\[-^`{-~]+)*\\s*$"
+            },
+            "showUnless": {
+              "description": "Shows this only if the data does not have the value.",
+              "type": "string",
+              "examples": [
+                "customer.vatNumber"
+              ],
+              "pattern": "^\\s*[^\\s!-,./:-@\\[-^`{-~]+(\\.[^\\s!-,./:-@\\[-^`{-~]+)*\\s*$"
+            },
+            "style": {
+              "$ref": "#/$defs/ImageStyle"
+            },
+            "type": {
+              "type": "string",
+              "const": "image"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "name"
+          ]
+        },
+        {
+          "description": "A code that phones can read. It needs a light background.",
+          "type": "object",
+          "properties": {
+            "correction": {
+              "description": "How much of the code can be dirty or covered. `medium` unless it is set.",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Correction"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "decorative": {
+              "description": "The code adds nothing to the content, so screen readers skip it.",
+              "type": "boolean"
+            },
+            "description": {
+              "description": "What screen readers say. Without it, they say the text.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "fit": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Fit"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "id": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "link": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Link"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "repeat": {
+              "description": "Shows this once for each item of a list in the data.",
+              "type": "string",
+              "examples": [
+                "item in items"
+              ],
+              "pattern": "^\\s*[^\\s!-,./:-@\\[-^`{-~]+\\s+in\\s+[^\\s!-,./:-@\\[-^`{-~]+(\\.[^\\s!-,./:-@\\[-^`{-~]+)*\\s*$"
+            },
+            "showIf": {
+              "description": "Shows this only if the data has the value.",
+              "type": "string",
+              "examples": [
+                "customer.vatNumber"
+              ],
+              "pattern": "^\\s*[^\\s!-,./:-@\\[-^`{-~]+(\\.[^\\s!-,./:-@\\[-^`{-~]+)*\\s*$"
+            },
+            "showUnless": {
+              "description": "Shows this only if the data does not have the value.",
+              "type": "string",
+              "examples": [
+                "customer.vatNumber"
+              ],
+              "pattern": "^\\s*[^\\s!-,./:-@\\[-^`{-~]+(\\.[^\\s!-,./:-@\\[-^`{-~]+)*\\s*$"
+            },
+            "style": {
+              "$ref": "#/$defs/ImageStyle"
+            },
+            "text": {
+              "description": "What the code contains, usually a web address.",
+              "type": "string"
+            },
+            "type": {
+              "type": "string",
+              "const": "qrCode"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "text"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "gap": {
+              "description": "The space between items.",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Length"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "id": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "indent": {
+              "description": "The space in front of the items, which holds the markers.",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Length"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "items": {
+              "type": "array",
+              "items": {
+                "description": "Text or a number, or else a list or an object with more detail.",
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "$ref": "#/$defs/ItemDetails"
+                  }
+                ]
+              }
+            },
+            "link": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Link"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "marker": {
+              "anyOf": [
+                {
+                  "description": "Text or a number, or else a list or an object with more detail.",
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/MarkerName"
+                    },
+                    {
+                      "$ref": "#/$defs/MarkerText"
+                    }
+                  ]
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "markerStyle": {
+              "$ref": "#/$defs/TextLook"
+            },
+            "repeat": {
+              "description": "Shows this once for each item of a list in the data.",
+              "type": "string",
+              "examples": [
+                "item in items"
+              ],
+              "pattern": "^\\s*[^\\s!-,./:-@\\[-^`{-~]+\\s+in\\s+[^\\s!-,./:-@\\[-^`{-~]+(\\.[^\\s!-,./:-@\\[-^`{-~]+)*\\s*$"
+            },
+            "showIf": {
+              "description": "Shows this only if the data has the value.",
+              "type": "string",
+              "examples": [
+                "customer.vatNumber"
+              ],
+              "pattern": "^\\s*[^\\s!-,./:-@\\[-^`{-~]+(\\.[^\\s!-,./:-@\\[-^`{-~]+)*\\s*$"
+            },
+            "showUnless": {
+              "description": "Shows this only if the data does not have the value.",
+              "type": "string",
+              "examples": [
+                "customer.vatNumber"
+              ],
+              "pattern": "^\\s*[^\\s!-,./:-@\\[-^`{-~]+(\\.[^\\s!-,./:-@\\[-^`{-~]+)*\\s*$"
+            },
+            "start": {
+              "description": "The number of the first item.",
+              "type": [
+                "integer",
+                "null"
+              ],
+              "format": "uint32",
+              "minimum": 0
+            },
+            "style": {
+              "$ref": "#/$defs/BlockStyle"
+            },
+            "type": {
+              "type": "string",
+              "const": "list"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "items"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "cellPadding": {
+              "anyOf": [
+                {
+                  "description": "Text or a number, or else a list or an object with more detail.",
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/Length"
+                    },
+                    {
+                      "$ref": "#/$defs/LengthForEachSide"
+                    }
+                  ]
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "columns": {
+              "description": "Columns without an entry size themselves to their content.",
+              "type": "array",
+              "items": {
+                "description": "Text or a number, or else a list or an object with more detail.",
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/ColumnWidth"
+                  },
+                  {
+                    "$ref": "#/$defs/ColumnDetails"
+                  }
+                ]
+              }
+            },
+            "header": {
+              "description": "Rows that name the columns. They appear again on every page.",
+              "type": "array",
+              "items": {
+                "description": "A list, or an object that has the list and more detail.",
+                "anyOf": [
+                  {
+                    "type": "array",
+                    "items": {
+                      "description": "Text or a number, or else a list or an object with more detail.",
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "$ref": "#/$defs/CellDetails"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "$ref": "#/$defs/RowDetails"
+                  }
+                ]
+              }
+            },
+            "id": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "lines": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/TableLines"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "link": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Link"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "repeat": {
+              "description": "Shows this once for each item of a list in the data.",
+              "type": "string",
+              "examples": [
+                "item in items"
+              ],
+              "pattern": "^\\s*[^\\s!-,./:-@\\[-^`{-~]+\\s+in\\s+[^\\s!-,./:-@\\[-^`{-~]+(\\.[^\\s!-,./:-@\\[-^`{-~]+)*\\s*$"
+            },
+            "rows": {
+              "type": "array",
+              "items": {
+                "description": "A list, or an object that has the list and more detail.",
+                "anyOf": [
+                  {
+                    "type": "array",
+                    "items": {
+                      "description": "Text or a number, or else a list or an object with more detail.",
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "$ref": "#/$defs/CellDetails"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "$ref": "#/$defs/RowDetails"
+                  }
+                ]
+              }
+            },
+            "showIf": {
+              "description": "Shows this only if the data has the value.",
+              "type": "string",
+              "examples": [
+                "customer.vatNumber"
+              ],
+              "pattern": "^\\s*[^\\s!-,./:-@\\[-^`{-~]+(\\.[^\\s!-,./:-@\\[-^`{-~]+)*\\s*$"
+            },
+            "showUnless": {
+              "description": "Shows this only if the data does not have the value.",
+              "type": "string",
+              "examples": [
+                "customer.vatNumber"
+              ],
+              "pattern": "^\\s*[^\\s!-,./:-@\\[-^`{-~]+(\\.[^\\s!-,./:-@\\[-^`{-~]+)*\\s*$"
+            },
+            "stripes": {
+              "description": "The background of every second row.",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Color"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "style": {
+              "$ref": "#/$defs/BlockStyle"
+            },
+            "type": {
+              "type": "string",
+              "const": "table"
+            },
+            "verticalAlign": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/VerticalAlign"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "type"
+          ]
+        }
+      ]
+    },
+    "ContainerStyle": {
+      "description": "Everything that is not set has its default or comes from the component around it.",
+      "type": "object",
+      "properties": {
+        "align": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Align"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "alignSelf": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Align"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "background": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Color"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "basis": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Size"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "bold": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "border": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Border"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "bottom": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Size"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "breakBefore": {
+          "description": "Starts the component on a new page.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "color": {
+          "description": "The color of text, or of the parts of an SVG image that use `currentColor`.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Color"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "direction": {
+          "description": "Places children in a row or column. Without it, they are below each other.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Direction"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "fontFamily": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "not": {
+            "pattern": "\\{\\{"
+          }
+        },
+        "fontSize": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Length"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "gap": {
+          "anyOf": [
+            {
+              "description": "Text or a number, or else a list or an object with more detail.",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Length"
+                },
+                {
+                  "$ref": "#/$defs/EachGap"
+                }
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "grow": {
+          "description": "The share of free space that the component takes in a row or column.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "height": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Size"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "italic": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "justify": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Justify"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "keepTogether": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "keepWithNext": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "left": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Size"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "margin": {
+          "anyOf": [
+            {
+              "description": "Text or a number, or else a list or an object with more detail.",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Size"
+                },
+                {
+                  "$ref": "#/$defs/SizeForEachSide"
+                }
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "maxHeight": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Size"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "maxWidth": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Size"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "minHeight": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Size"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "minWidth": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Size"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "opacity": {
+          "description": "From 0, which is invisible, to 1. The component fades as a whole.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "padding": {
+          "anyOf": [
+            {
+              "description": "Text or a number, or else a list or an object with more detail.",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Length"
+                },
+                {
+                  "$ref": "#/$defs/LengthForEachSide"
+                }
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "position": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Position"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "radius": {
+          "anyOf": [
+            {
+              "description": "Text or a number, or else a list or an object with more detail.",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Length"
+                },
+                {
+                  "$ref": "#/$defs/EachCorner"
+                }
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "right": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Size"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "shrink": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "strikethrough": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "textAlign": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/TextAlign"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "top": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Size"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "underline": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "width": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Size"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "wrap": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "Correction": {
+      "type": "string",
+      "enum": [
+        "low",
+        "medium",
+        "quartile",
+        "high"
+      ]
+    },
+    "Direction": {
+      "type": "string",
+      "enum": [
+        "row",
+        "column",
+        "rowReverse",
+        "columnReverse"
+      ]
+    },
+    "DividerStyle": {
+      "description": "Everything that is not set has its default or comes from the component around it.",
+      "type": "object",
+      "properties": {
+        "alignSelf": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Align"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "background": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Color"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "basis": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Size"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "border": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Border"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "bottom": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Size"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "breakBefore": {
+          "description": "Starts the component on a new page.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "color": {
+          "description": "The color of text, or of the parts of an SVG image that use `currentColor`.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Color"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "grow": {
+          "description": "The share of free space that the component takes in a row or column.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "height": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Size"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "keepTogether": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "keepWithNext": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "left": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Size"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "margin": {
+          "anyOf": [
+            {
+              "description": "Text or a number, or else a list or an object with more detail.",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Size"
+                },
+                {
+                  "$ref": "#/$defs/SizeForEachSide"
+                }
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "maxHeight": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Size"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "maxWidth": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Size"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "minHeight": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Size"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "minWidth": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Size"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "opacity": {
+          "description": "From 0, which is invisible, to 1. The component fades as a whole.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "padding": {
+          "anyOf": [
+            {
+              "description": "Text or a number, or else a list or an object with more detail.",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Length"
+                },
+                {
+                  "$ref": "#/$defs/LengthForEachSide"
+                }
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "position": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Position"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "radius": {
+          "anyOf": [
+            {
+              "description": "Text or a number, or else a list or an object with more detail.",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Length"
+                },
+                {
+                  "$ref": "#/$defs/EachCorner"
+                }
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "right": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Size"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "shrink": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "top": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Size"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "width": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Size"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "EachCorner": {
+      "type": "object",
+      "properties": {
+        "bottomLeft": {
+          "$ref": "#/$defs/Length",
+          "default": 0
+        },
+        "bottomRight": {
+          "$ref": "#/$defs/Length",
+          "default": 0
+        },
+        "topLeft": {
+          "$ref": "#/$defs/Length",
+          "default": 0
+        },
+        "topRight": {
+          "$ref": "#/$defs/Length",
+          "default": 0
+        }
+      },
+      "additionalProperties": false
+    },
+    "EachGap": {
+      "type": "object",
+      "properties": {
+        "column": {
+          "$ref": "#/$defs/Length",
+          "default": 0
+        },
+        "row": {
+          "$ref": "#/$defs/Length",
+          "default": 0
+        }
+      },
+      "additionalProperties": false
+    },
+    "Field": {
+      "type": "string",
+      "enum": [
+        "pageNumber",
+        "pageCount"
+      ]
+    },
+    "Fit": {
+      "type": "string",
+      "enum": [
+        "contain",
+        "cover",
+        "stretch"
+      ]
+    },
+    "ImageStyle": {
+      "description": "Everything that is not set has its default or comes from the component around it.",
+      "type": "object",
+      "properties": {
+        "alignSelf": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Align"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "background": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Color"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "basis": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Size"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "border": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Border"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "bottom": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Size"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "breakBefore": {
+          "description": "Starts the component on a new page.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "color": {
+          "description": "The color of text, or of the parts of an SVG image that use `currentColor`.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Color"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "grow": {
+          "description": "The share of free space that the component takes in a row or column.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "height": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Size"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "keepTogether": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "keepWithNext": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "left": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Size"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "margin": {
+          "anyOf": [
+            {
+              "description": "Text or a number, or else a list or an object with more detail.",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Size"
+                },
+                {
+                  "$ref": "#/$defs/SizeForEachSide"
+                }
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "maxHeight": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Size"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "maxWidth": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Size"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "minHeight": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Size"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "minWidth": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Size"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "opacity": {
+          "description": "From 0, which is invisible, to 1. The component fades as a whole.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "padding": {
+          "anyOf": [
+            {
+              "description": "Text or a number, or else a list or an object with more detail.",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Length"
+                },
+                {
+                  "$ref": "#/$defs/LengthForEachSide"
+                }
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "position": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Position"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "radius": {
+          "anyOf": [
+            {
+              "description": "Text or a number, or else a list or an object with more detail.",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Length"
+                },
+                {
+                  "$ref": "#/$defs/EachCorner"
+                }
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "right": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Size"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "shrink": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "top": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Size"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "width": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Size"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "ItemDetails": {
+      "type": "object",
+      "properties": {
+        "children": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Component"
+          }
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "link": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Link"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "marker": {
+          "description": "Shown instead of the marker of the list.",
+          "anyOf": [
+            {
+              "description": "Text or a number, or else a list or an object with more detail.",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/MarkerName"
+                },
+                {
+                  "$ref": "#/$defs/MarkerText"
+                }
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "repeat": {
+          "description": "Shows this once for each item of a list in the data.",
+          "type": "string",
+          "examples": [
+            "item in items"
+          ],
+          "pattern": "^\\s*[^\\s!-,./:-@\\[-^`{-~]+\\s+in\\s+[^\\s!-,./:-@\\[-^`{-~]+(\\.[^\\s!-,./:-@\\[-^`{-~]+)*\\s*$"
+        },
+        "showIf": {
+          "description": "Shows this only if the data has the value.",
+          "type": "string",
+          "examples": [
+            "customer.vatNumber"
+          ],
+          "pattern": "^\\s*[^\\s!-,./:-@\\[-^`{-~]+(\\.[^\\s!-,./:-@\\[-^`{-~]+)*\\s*$"
+        },
+        "showUnless": {
+          "description": "Shows this only if the data does not have the value.",
+          "type": "string",
+          "examples": [
+            "customer.vatNumber"
+          ],
+          "pattern": "^\\s*[^\\s!-,./:-@\\[-^`{-~]+(\\.[^\\s!-,./:-@\\[-^`{-~]+)*\\s*$"
+        },
+        "style": {
+          "$ref": "#/$defs/ContainerStyle"
+        }
+      },
+      "additionalProperties": false
+    },
+    "Justify": {
+      "type": "string",
+      "enum": [
+        "start",
+        "center",
+        "end",
+        "spaceBetween",
+        "spaceAround",
+        "spaceEvenly"
+      ]
+    },
+    "Layer": {
+      "description": "Components above or below the content of a section.",
+      "type": "object",
+      "properties": {
+        "children": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Component"
+          }
+        },
+        "name": {
+          "type": "string",
+          "not": {
+            "pattern": "\\{\\{"
+          }
+        },
+        "order": {
+          "description": "Higher layers cover lower ones. The content of the section has order 0.",
+          "type": "integer",
+          "format": "int32",
+          "default": 1
+        },
+        "repeat": {
+          "description": "Shows this once for each item of a list in the data.",
+          "type": "string",
+          "examples": [
+            "item in items"
+          ],
+          "pattern": "^\\s*[^\\s!-,./:-@\\[-^`{-~]+\\s+in\\s+[^\\s!-,./:-@\\[-^`{-~]+(\\.[^\\s!-,./:-@\\[-^`{-~]+)*\\s*$"
+        },
+        "showIf": {
+          "description": "Shows this only if the data has the value.",
+          "type": "string",
+          "examples": [
+            "customer.vatNumber"
+          ],
+          "pattern": "^\\s*[^\\s!-,./:-@\\[-^`{-~]+(\\.[^\\s!-,./:-@\\[-^`{-~]+)*\\s*$"
+        },
+        "showUnless": {
+          "description": "Shows this only if the data does not have the value.",
+          "type": "string",
+          "examples": [
+            "customer.vatNumber"
+          ],
+          "pattern": "^\\s*[^\\s!-,./:-@\\[-^`{-~]+(\\.[^\\s!-,./:-@\\[-^`{-~]+)*\\s*$"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "children"
+      ]
+    },
+    "Length": {
+      "description": "A number of points or text with a unit",
+      "type": [
+        "number",
+        "string"
+      ],
+      "examples": [
+        "20mm",
+        "12pt",
+        12
+      ],
+      "pattern": "^ *[-+]?([0-9]+\\.?[0-9]*|\\.[0-9]+) *(pt|mm|cm|in|px)? *$"
+    },
+    "LengthForEachSide": {
+      "type": "object",
+      "properties": {
+        "bottom": {
+          "$ref": "#/$defs/Length",
+          "default": 0
+        },
+        "left": {
+          "$ref": "#/$defs/Length",
+          "default": 0
+        },
+        "right": {
+          "$ref": "#/$defs/Length",
+          "default": 0
+        },
+        "top": {
+          "$ref": "#/$defs/Length",
+          "default": 0
+        }
+      },
+      "additionalProperties": false
+    },
+    "Level": {
+      "type": "integer",
+      "format": "uint8",
+      "maximum": 6,
+      "minimum": 1
+    },
+    "LinePattern": {
+      "type": "string",
+      "enum": [
+        "solid",
+        "dashed",
+        "dotted"
+      ]
+    },
+    "Link": {
+      "description": "A web address or the #id of a component",
+      "type": "string"
+    },
+    "MarkerName": {
+      "type": "string",
+      "enum": [
+        "bullet",
+        "disc",
+        "circle",
+        "square",
+        "number",
+        "lowerLetter",
+        "upperLetter",
+        "lowerRoman",
+        "upperRoman",
+        "none"
+      ]
+    },
+    "MarkerText": {
+      "type": "object",
+      "properties": {
+        "text": {
+          "type": "string",
+          "not": {
+            "pattern": "\\{\\{"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "text"
+      ]
+    },
+    "Number": {
+      "description": "A plain number that is not a length.",
+      "type": "number",
+      "format": "float"
+    },
+    "Page": {
+      "type": "object",
+      "properties": {
+        "background": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Color"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "margin": {
+          "anyOf": [
+            {
+              "description": "Text or a number, or else a list or an object with more detail.",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Length"
+                },
+                {
+                  "$ref": "#/$defs/LengthForEachSide"
+                }
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "padding": {
+          "anyOf": [
+            {
+              "description": "Text or a number, or else a list or an object with more detail.",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Length"
+                },
+                {
+                  "$ref": "#/$defs/LengthForEachSide"
+                }
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "size": {
+          "description": "Text or a number, or else a list or an object with more detail.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PageSizeName"
+            },
+            {
+              "$ref": "#/$defs/PaperSize"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "size"
+      ]
+    },
+    "PageSizeName": {
+      "enum": [
+        "A3",
+        "A3 landscape",
+        "A4",
+        "A4 landscape",
+        "A5",
+        "A5 landscape",
+        "A6",
+        "A6 landscape",
+        "Letter",
+        "Letter landscape",
+        "Legal",
+        "Legal landscape"
+      ]
+    },
+    "PaperSize": {
+      "type": "object",
+      "properties": {
+        "height": {
+          "$ref": "#/$defs/Length"
+        },
+        "width": {
+          "$ref": "#/$defs/Length"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "width",
+        "height"
+      ]
+    },
+    "Position": {
+      "type": "string",
+      "enum": [
+        "static",
+        "relative",
+        "absolute"
+      ]
+    },
+    "ReadingDirection": {
+      "type": "string",
+      "enum": [
+        "leftToRight",
+        "rightToLeft"
+      ]
+    },
+    "RowDetails": {
+      "type": "object",
+      "properties": {
+        "background": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Color"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "cells": {
+          "type": "array",
+          "items": {
+            "description": "Text or a number, or else a list or an object with more detail.",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "$ref": "#/$defs/CellDetails"
+              }
+            ]
+          }
+        },
+        "repeat": {
+          "description": "Shows this once for each item of a list in the data.",
+          "type": "string",
+          "examples": [
+            "item in items"
+          ],
+          "pattern": "^\\s*[^\\s!-,./:-@\\[-^`{-~]+\\s+in\\s+[^\\s!-,./:-@\\[-^`{-~]+(\\.[^\\s!-,./:-@\\[-^`{-~]+)*\\s*$"
+        },
+        "showIf": {
+          "description": "Shows this only if the data has the value.",
+          "type": "string",
+          "examples": [
+            "customer.vatNumber"
+          ],
+          "pattern": "^\\s*[^\\s!-,./:-@\\[-^`{-~]+(\\.[^\\s!-,./:-@\\[-^`{-~]+)*\\s*$"
+        },
+        "showUnless": {
+          "description": "Shows this only if the data does not have the value.",
+          "type": "string",
+          "examples": [
+            "customer.vatNumber"
+          ],
+          "pattern": "^\\s*[^\\s!-,./:-@\\[-^`{-~]+(\\.[^\\s!-,./:-@\\[-^`{-~]+)*\\s*$"
+        },
+        "style": {
+          "$ref": "#/$defs/TextLook"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "cells"
+      ]
+    },
+    "Section": {
+      "description": "Pages that share one page style.",
+      "type": "object",
+      "properties": {
+        "children": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Component"
+          }
+        },
+        "footer": {
+          "description": "Repeated in the bottom margin of every page.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Component"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "not": {
+            "type": "object",
+            "required": [
+              "repeat"
+            ]
+          }
+        },
+        "header": {
+          "description": "Repeated in the top margin of every page.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Component"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "not": {
+            "type": "object",
+            "required": [
+              "repeat"
+            ]
+          }
+        },
+        "layers": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Layer"
+          }
+        },
+        "page": {
+          "$ref": "#/$defs/Page"
+        },
+        "repeat": {
+          "description": "Shows this once for each item of a list in the data.",
+          "type": "string",
+          "examples": [
+            "item in items"
+          ],
+          "pattern": "^\\s*[^\\s!-,./:-@\\[-^`{-~]+\\s+in\\s+[^\\s!-,./:-@\\[-^`{-~]+(\\.[^\\s!-,./:-@\\[-^`{-~]+)*\\s*$"
+        },
+        "showIf": {
+          "description": "Shows this only if the data has the value.",
+          "type": "string",
+          "examples": [
+            "customer.vatNumber"
+          ],
+          "pattern": "^\\s*[^\\s!-,./:-@\\[-^`{-~]+(\\.[^\\s!-,./:-@\\[-^`{-~]+)*\\s*$"
+        },
+        "showUnless": {
+          "description": "Shows this only if the data does not have the value.",
+          "type": "string",
+          "examples": [
+            "customer.vatNumber"
+          ],
+          "pattern": "^\\s*[^\\s!-,./:-@\\[-^`{-~]+(\\.[^\\s!-,./:-@\\[-^`{-~]+)*\\s*$"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "page"
+      ]
+    },
+    "Size": {
+      "description": "A length, a percentage of the surrounding box, or auto",
+      "type": [
+        "number",
+        "string"
+      ],
+      "examples": [
+        "50%",
+        "20mm",
+        "auto"
+      ],
+      "pattern": "^ *[-+]?([0-9]+\\.?[0-9]*|\\.[0-9]+) *(%|pt|mm|cm|in|px)? *$|^ *auto *$"
+    },
+    "SizeForEachSide": {
+      "type": "object",
+      "properties": {
+        "bottom": {
+          "$ref": "#/$defs/Size",
+          "default": 0
+        },
+        "left": {
+          "$ref": "#/$defs/Size",
+          "default": 0
+        },
+        "right": {
+          "$ref": "#/$defs/Size",
+          "default": 0
+        },
+        "top": {
+          "$ref": "#/$defs/Size",
+          "default": 0
+        }
+      },
+      "additionalProperties": false
+    },
+    "SpanDetails": {
+      "type": "object",
+      "properties": {
+        "field": {
+          "description": "Shown instead of text. Works in headers, footers and watermarks.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Field"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "link": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Link"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "repeat": {
+          "description": "Shows this once for each item of a list in the data.",
+          "type": "string",
+          "examples": [
+            "item in items"
+          ],
+          "pattern": "^\\s*[^\\s!-,./:-@\\[-^`{-~]+\\s+in\\s+[^\\s!-,./:-@\\[-^`{-~]+(\\.[^\\s!-,./:-@\\[-^`{-~]+)*\\s*$"
+        },
+        "showIf": {
+          "description": "Shows this only if the data has the value.",
+          "type": "string",
+          "examples": [
+            "customer.vatNumber"
+          ],
+          "pattern": "^\\s*[^\\s!-,./:-@\\[-^`{-~]+(\\.[^\\s!-,./:-@\\[-^`{-~]+)*\\s*$"
+        },
+        "showUnless": {
+          "description": "Shows this only if the data does not have the value.",
+          "type": "string",
+          "examples": [
+            "customer.vatNumber"
+          ],
+          "pattern": "^\\s*[^\\s!-,./:-@\\[-^`{-~]+(\\.[^\\s!-,./:-@\\[-^`{-~]+)*\\s*$"
+        },
+        "style": {
+          "$ref": "#/$defs/TextLook"
+        },
+        "text": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "TableLines": {
+      "type": "object",
+      "properties": {
+        "betweenColumns": {
+          "type": "boolean",
+          "default": true
+        },
+        "betweenRows": {
+          "type": "boolean",
+          "default": true
+        },
+        "color": {
+          "$ref": "#/$defs/Color"
+        },
+        "width": {
+          "$ref": "#/$defs/Length"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "width",
+        "color"
+      ]
+    },
+    "TextAlign": {
+      "type": "string",
+      "enum": [
+        "start",
+        "end",
+        "left",
+        "center",
+        "right",
+        "justify"
+      ]
+    },
+    "TextLook": {
+      "description": "The part of a style that belongs to text.",
+      "type": "object",
+      "properties": {
+        "bold": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "color": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Color"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "fontFamily": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "not": {
+            "pattern": "\\{\\{"
+          }
+        },
+        "fontSize": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Length"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "italic": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "strikethrough": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "underline": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "TextStyle": {
+      "description": "Everything that is not set has its default or comes from the component around it.",
+      "type": "object",
+      "properties": {
+        "alignSelf": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Align"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "background": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Color"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "basis": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Size"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "bold": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "border": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Border"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "bottom": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Size"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "breakBefore": {
+          "description": "Starts the component on a new page.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "color": {
+          "description": "The color of text, or of the parts of an SVG image that use `currentColor`.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Color"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "fontFamily": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "not": {
+            "pattern": "\\{\\{"
+          }
+        },
+        "fontSize": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Length"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "grow": {
+          "description": "The share of free space that the component takes in a row or column.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "height": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Size"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "italic": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "keepTogether": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "keepWithNext": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "left": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Size"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "lineHeight": {
+          "description": "A multiple of the font size.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "margin": {
+          "anyOf": [
+            {
+              "description": "Text or a number, or else a list or an object with more detail.",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Size"
+                },
+                {
+                  "$ref": "#/$defs/SizeForEachSide"
+                }
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "maxHeight": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Size"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "maxWidth": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Size"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "minHeight": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Size"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "minWidth": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Size"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "opacity": {
+          "description": "From 0, which is invisible, to 1. The component fades as a whole.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "padding": {
+          "anyOf": [
+            {
+              "description": "Text or a number, or else a list or an object with more detail.",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Length"
+                },
+                {
+                  "$ref": "#/$defs/LengthForEachSide"
+                }
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "position": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Position"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "radius": {
+          "anyOf": [
+            {
+              "description": "Text or a number, or else a list or an object with more detail.",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Length"
+                },
+                {
+                  "$ref": "#/$defs/EachCorner"
+                }
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "right": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Size"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "shrink": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "strikethrough": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "textAlign": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/TextAlign"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "top": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Size"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "underline": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "width": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Size"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "VerticalAlign": {
+      "type": "string",
+      "enum": [
+        "top",
+        "middle",
+        "bottom"
+      ]
+    },
+    "Watermark": {
+      "description": "Components in the background of every page.",
+      "type": "object",
+      "properties": {
+        "children": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Component"
+          }
+        },
+        "rotate": {
+          "description": "Degrees, clockwise.",
+          "$ref": "#/$defs/Number"
+        },
+        "showIf": {
+          "description": "Shows this only if the data has the value.",
+          "type": "string",
+          "examples": [
+            "customer.vatNumber"
+          ],
+          "pattern": "^\\s*[^\\s!-,./:-@\\[-^`{-~]+(\\.[^\\s!-,./:-@\\[-^`{-~]+)*\\s*$"
+        },
+        "showUnless": {
+          "description": "Shows this only if the data does not have the value.",
+          "type": "string",
+          "examples": [
+            "customer.vatNumber"
+          ],
+          "pattern": "^\\s*[^\\s!-,./:-@\\[-^`{-~]+(\\.[^\\s!-,./:-@\\[-^`{-~]+)*\\s*$"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "children"
+      ]
+    }
+  }
+}

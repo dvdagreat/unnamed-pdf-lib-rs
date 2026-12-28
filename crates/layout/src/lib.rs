@@ -62,6 +62,9 @@ pub fn layout(document: &Document, fonts: &Fonts) -> Result<Layout, LayoutError>
         return Err(LayoutError::NoSections);
     }
     let mut problems = Problems::default();
+    for problem in &document.data_problems {
+        problems.add(None, problem.clone().into());
+    }
     let links = LinkTargets::find(document, &mut problems);
     let context = TextContext {
         fonts,

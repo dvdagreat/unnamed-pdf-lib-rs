@@ -39,6 +39,7 @@ testing.workspace = true
 layout.workspace = true
 dhat.workspace = true
 lopdf.workspace = true
+serde_json.workspace = true
 unnamed-pdf = { path = ".", features = ["inter", "noto-sans", "svg", "emoji"] }
 
 [lints]
