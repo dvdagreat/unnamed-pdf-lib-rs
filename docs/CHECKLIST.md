@@ -55,6 +55,7 @@ Times are IST. Unit and integration tests are part of each feature and not liste
 | T-052 | Opacity for a whole component | Done | 2026-12-27 17:36 | 2026-12-28 05:30 | 2026-12-28 05:30 |
 | T-056 | Report content that does not fit, and strict rendering | Done | 2026-12-27 19:00 | 2026-12-27 19:00 | 2026-12-27 19:00 |
 | T-060 | Rows, tables and lists that start on the right for Arabic and Hebrew, see D-062 | Done | 2026-12-28 12:10 | 2026-12-28 12:10 | 2026-12-28 12:10 |
+| T-062 | Page references such as "see page 5", and page numbers in a table of contents | Done | 2026-12-29 01:29 | 2026-12-29 01:29 | 2026-12-29 01:29 |
 
 ## Components
 

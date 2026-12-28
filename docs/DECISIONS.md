@@ -234,6 +234,8 @@ Decision, 2026-12-27 18:36
 
 The number of pages is known only after the content is laid out. A page number inside the content could change that layout again, so it is an error there.
 
+Replaced by D-065 for the number of pages. The number of the current page is still an error in the content.
+
 ## D-029: Content that does not fit never stops rendering
 
 Decision, 2026-12-27 19:00
@@ -607,3 +609,37 @@ The weekly tests stopped at an assertion in Taffy. The cause was in our own tabl
 Taffy checks this only in debug builds. In a release build the layout is often still right, because the bad width was only used while measuring. Otherwise the PDF contains `NaN`, and the columns after that one are missing. Of 9,000 random tables with fixed boxes inside rows and other tables, 6 had such a width and 2 of them gave a broken PDF.
 
 Such columns now keep the width of their content. All other widths are computed as before.
+
+## D-065: Text can show the page of another component
+
+Decision, 2026-12-29 01:20
+
+`Span::page_of("chapter-2")`, or `"pageOf": "#chapter-2"` in JSON, shows the number of the page on which a component starts, for a table of contents or "see page 5". It works in the content and in headers, footers and watermarks. The number of pages now works in the content too. A reference is not a link, because the design decides whether the number, the whole line or nothing can be clicked.
+
+A number can need more or less room than the one assumed before, which can move its target. So the layout is repeated until all numbers are right:
+
+- Only sections that show a wrong number are laid out again. A table of contents in a section of its own costs almost nothing. In the same section as the chapters, all of them are laid out twice.
+- Between the passes, only the page of each component that is referred to is kept. The old pages are freed before the new ones are made.
+- The first pass assumes numbers with two digits, unless the target comes in an earlier section.
+- Documents without references in the content are laid out once, as before. In headers and footers, references do not need another pass, because their height is always measured with four digits.
+- After five passes, the last result is used and each wrong number is reported. In 40,000 random documents, no layout that settled needed more than four passes, and 117 never settled. One such case is a longer number that moves its target back to a page with a shorter number.
+
+Which page counts:
+
+- It is the first page on which something of the component can be seen. Empty space at its top does not count, and neither do absolute components inside of it. A link to the same component leads to that page as well.
+- An empty component counts where it is placed. It does not add a page.
+- A component in a header or footer starts on the first page of its section, and one in the watermark on page 1.
+- If an id is used twice, the first one counts, as for links.
+
+An unknown id shows `?` and is reported like a link to an unknown id.
+
+Links to and from table cells and list items did not work, because their ids were not looked at. They do now, so a contents page can refer to them in both ways.
+
+Time for a report with 201 pages and 40 chapters, on one core:
+
+| Contents | With written numbers | With references |
+| --- | --- | --- |
+| In a section of their own | 321 ms | 326 ms |
+| In the same section | 321 ms | 523 ms |
+
+The highest memory use was 37 MB in all four cases.

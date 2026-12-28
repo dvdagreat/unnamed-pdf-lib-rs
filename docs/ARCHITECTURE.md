@@ -43,7 +43,8 @@ Tests and examples live in the crate that they belong to. Fuzz targets are in `f
 1. Taffy measures and places components as if the page had no end. Results match CSS.
 2. Page breaks move content that would be cut to the next page. Everything below moves along. The rules are in D-026.
 3. The result is painted on as many pages as it needs.
-4. The number of pages is now known, so headers, footers and the watermark are laid out for each page.
+4. The page of each component is now known. If text in the content shows another number than that, the section with the text is laid out again. This ends when all numbers are right, and after five passes at the latest. See D-065.
+5. Headers, footers and the watermark are laid out for each page.
 
 Table cells are laid out one by one and not by Taffy. See D-031.
 
@@ -55,7 +56,7 @@ From bottom to top: page background, watermark, header and footer, layers by the
 
 ## Accessibility
 
-The layout builds a tree of tags, such as a table with its rows and cells, and each draw command refers to one of them. Headings, paragraphs, tables, lists and figures are tagged in reading order. Headers, footers, watermarks and page numbers are marked as decoration so screen readers skip them.
+The layout builds a tree of tags, such as a table with its rows and cells, and each draw command refers to one of them. Headings, paragraphs, tables, lists and figures are tagged in reading order. Headers, footers and watermarks, with the page numbers in them, are marked as decoration so screen readers skip them.
 
 Rendering returns the PDF and a list of warnings. A warning means that information needed for accessibility is missing, such as the document title, the language, or alternative text for an image. See D-011 and D-012.
 
