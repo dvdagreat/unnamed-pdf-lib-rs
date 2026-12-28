@@ -1,0 +1,83 @@
+{
+  "version": 1,
+  "title": "{{title}}",
+  "language": "en",
+  "author": "{{nothing}}",
+  "subject": "{{empty}}",
+  "keywords": ["{{words.0}}", "{{nothing}}", "plain"],
+  "watermark": {
+    "showIf": "yes",
+    "showUnless": "no",
+    "children": [{ "type": "paragraph", "text": "{{customer.name}}" }],
+    "rotate": -45
+  },
+  "sections": [
+    {
+      "page": { "size": "A4" },
+      "header": { "type": "paragraph", "text": "{{title}}", "showUnless": "yes" },
+      "footer": { "type": "paragraph", "text": "{{title}}", "showIf": "zero" },
+      "children": [
+        { "type": "heading", "id": "{{customer.id}}", "text": "{{ title }} for {{customer.name}}" },
+        {
+          "type": "paragraph",
+          "link": "{{link}}",
+          "text": [
+            "{{amount}} {{small}} {{zero}} {{yes}} {{no}} {{nothing}}{{empty}}.",
+            { "text": "{{braces}}", "link": "{{link}}?from={{customer.id}}" },
+            { "text": "hidden", "showIf": "none" },
+            { "text": "{{word}} ", "repeat": "word in words", "showIf": "word", "showUnless": "no" }
+          ]
+        },
+        { "type": "paragraph", "id": "{{nothing}}", "link": "{{empty}}", "text": "{{{{title}} }} {" },
+        { "type": "paragraph", "text": "hidden", "showIf": "yes", "showUnless": "customer" },
+        {
+          "type": "container",
+          "repeat": "order in orders",
+          "showIf": "order",
+          "showUnless": "no",
+          "id": "order-{{order.id}}",
+          "children": [
+            { "type": "heading", "level": 2, "text": "{{order.name}}", "repeat": "word in words", "showIf": "order.lines", "showUnless": "no" },
+            { "type": "paragraph", "text": "{{order.id}}: {{line.text}}", "repeat": "line in order.lines", "showIf": "yes", "showUnless": "line.note" }
+          ]
+        },
+        { "type": "divider", "repeat": "word in words", "showIf": "yes", "showUnless": "no", "id": "line-{{word}}" },
+        { "type": "image", "repeat": "word in words", "showIf": "yes", "showUnless": "no", "name": "{{word}}", "description": "Picture {{word}}" },
+        { "type": "image", "name": "logo", "description": "{{nothing}}" },
+        { "type": "qrCode", "repeat": "word in words", "showIf": "yes", "showUnless": "no", "text": "{{link}}/{{word}}", "description": "{{word}}" },
+        {
+          "type": "list",
+          "repeat": "word in words",
+          "showIf": "yes",
+          "showUnless": "no",
+          "items": [
+            "{{word}}",
+            { "repeat": "order in orders", "showIf": "order.lines", "showUnless": "no", "id": "{{word}}-{{order.id}}", "link": "#order-{{order.id}}", "children": [{ "type": "paragraph", "text": "{{order.name}}" }] }
+          ]
+        },
+        {
+          "type": "table",
+          "repeat": "order in orders",
+          "showIf": "yes",
+          "showUnless": "no",
+          "header": [["{{order.name}}", "Note"], { "cells": ["hidden"], "showIf": "no" }],
+          "rows": [
+            { "repeat": "line in order.lines", "showIf": "yes", "showUnless": "no", "cells": ["{{line.text}}", { "id": "{{line.text}}", "link": "{{line.note}}", "children": [{ "type": "paragraph", "text": "{{line.note}}" }] }] },
+            { "showUnless": "order.lines", "cells": [{ "columnSpan": 2, "children": [{ "type": "paragraph", "text": "No lines" }] }] },
+            ["{{orders.1.name}}", "end"]
+          ]
+        }
+      ],
+      "layers": [
+        { "name": "Stamp", "repeat": "word in words", "showIf": "yes", "showUnless": "no", "children": [{ "type": "paragraph", "text": "{{word}}" }] }
+      ]
+    },
+    {
+      "page": { "size": "A5" },
+      "repeat": "order in orders",
+      "showIf": "order.lines",
+      "showUnless": "no",
+      "children": [{ "type": "paragraph", "text": "{{order.name}}" }]
+    }
+  ]
+}

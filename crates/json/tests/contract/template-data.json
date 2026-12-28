@@ -1,0 +1,19 @@
+{
+  "title": "Order 7",
+  "amount": "1,96,540.80",
+  "small": 12.5,
+  "zero": 0,
+  "yes": true,
+  "no": false,
+  "nothing": null,
+  "empty": "",
+  "none": [],
+  "braces": "{{title}}",
+  "link": "https://example.com",
+  "customer": { "id": "c1", "name": "Asha" },
+  "words": ["one", "two"],
+  "orders": [
+    { "id": "a", "name": "First", "lines": [{ "text": "x", "note": null }, { "text": "y", "note": "n" }] },
+    { "id": "b", "name": "Second", "lines": [] }
+  ]
+}

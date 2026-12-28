@@ -14,6 +14,10 @@ const DEFAULTS_WRITTEN_OUT: &str = include_str!("contract/defaults-written-out.j
 const SHORT_FORMS: &str = include_str!("contract/short-forms.json");
 const LONG_FORMS: &str = include_str!("contract/long-forms.json");
 
+const TEMPLATE: &str = include_str!("contract/template.json");
+const TEMPLATE_DATA: &str = include_str!("contract/template-data.json");
+const TEMPLATE_FILLED: &str = include_str!("contract/template-filled.json");
+
 fn parse(text: &str) -> Value {
     serde_json::from_str(text).unwrap()
 }
@@ -44,6 +48,41 @@ fn short_and_long_forms_mean_the_same() {
     );
 }
 
+#[test]
+fn a_template_with_data_gives_the_same_document() {
+    let template = json::Template::read(TEMPLATE).unwrap();
+    let filled = template.fill(&parse(TEMPLATE_DATA)).unwrap();
+    let expected = json::read(TEMPLATE_FILLED).unwrap();
+    let show = |document| json::write(document).unwrap();
+    for (filled, expected) in show(&filled).lines().zip(show(&expected).lines()) {
+        assert_eq!(filled, expected);
+    }
+    assert_eq!(filled, expected);
+}
+
+/// The fields that only templates have can be in every place where the schema has them.
+#[test]
+fn the_template_has_every_rule_in_every_place() {
+    let schema = parse(json::TEMPLATE_SCHEMA);
+    let mut coverage = Coverage {
+        definitions: &schema["$defs"],
+        used: BTreeSet::new(),
+    };
+    assert!(coverage.visit("Document", &schema, &parse(TEMPLATE)));
+
+    let documents = parse(json::SCHEMA);
+    let mut missing = Vec::new();
+    for (name, definition) in coverage.definitions.as_object().unwrap() {
+        let known = names_in(name, &documents["$defs"][name]);
+        let added = names_in(name, definition)
+            .difference(&known)
+            .cloned()
+            .collect();
+        missing.extend(coverage.missing(added));
+    }
+    assert!(missing.is_empty(), "{missing:#?}");
+}
+
 /// New fields fail here until one of the files has them.
 #[test]
 fn the_files_have_every_field_and_value_of_the_format() {
@@ -60,7 +99,7 @@ fn the_files_have_every_field_and_value_of_the_format() {
     for (name, definition) in coverage.definitions.as_object().unwrap() {
         all.extend(names_in(name, definition));
     }
-    let missing: Vec<_> = all.difference(&coverage.used).collect();
+    let missing = coverage.missing(all);
     assert!(missing.is_empty(), "{missing:#?}");
 }
 
@@ -71,6 +110,13 @@ struct Coverage<'a> {
 }
 
 impl Coverage<'_> {
+    fn missing(&self, names: BTreeSet<String>) -> Vec<String> {
+        names
+            .into_iter()
+            .filter(|name| !self.used.contains(name))
+            .collect()
+    }
+
     /// Notes what `value` uses and returns whether it fits the schema.
     fn visit(&mut self, name: &str, schema: &Value, value: &Value) -> bool {
         if let Some(reference) = schema["$ref"].as_str() {

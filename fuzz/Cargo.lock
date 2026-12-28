@@ -808,6 +808,7 @@ name = "unnamed-pdf-fuzz"
 version = "0.0.0"
 dependencies = [
  "libfuzzer-sys",
+ "serde_json",
  "unnamed-pdf",
 ]
 

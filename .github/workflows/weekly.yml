@@ -51,7 +51,7 @@ jobs:
       - uses: actions/checkout@v7
       - run: rustup toolchain install stable --profile minimal && rustup default stable
       - uses: Swatinem/rust-cache@v2
-      - run: cargo test --locked -p unnamed-pdf --test properties
+      - run: cargo test --locked -p unnamed-pdf --test properties --test templates
         env:
           PROPTEST_CASES: 10000
           CARGO_PROFILE_TEST_OPT_LEVEL: 2

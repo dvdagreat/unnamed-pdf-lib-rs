@@ -20,12 +20,17 @@ bench = false
 name = "load"
 bench = false
 
+[[bin]]
+name = "templates"
+bench = false
+
 [[bench]]
 name = "render"
 harness = false
 
 [dependencies]
 lopdf.workspace = true
+serde.workspace = true
 unnamed-pdf = { path = "../facade", features = ["inter", "svg"] }
 
 [dev-dependencies]
