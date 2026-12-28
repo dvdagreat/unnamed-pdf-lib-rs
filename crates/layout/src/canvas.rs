@@ -6,6 +6,7 @@ use crate::divider;
 use crate::fragment::{PAGE_LIMIT, Pages, TOLERANCE, translate};
 use crate::link::LinkTargets;
 use crate::list::Marker;
+use crate::numbering::PageStarts;
 use crate::paint::{
     FadedItems, PaintItem, PaintedBorder, PaintedBox, PaintedImage, PaintedLink, Radii,
 };
@@ -25,6 +26,9 @@ pub(crate) struct Canvas<'l> {
     /// The page that an absolute component stays on.
     fixed_page: Option<usize>,
     items: Vec<Vec<PaintItem>>,
+    /// The first page with a visible part of the component that is being painted.
+    first_visible: Option<usize>,
+    starts: PageStarts,
 }
 
 impl<'l> Canvas<'l> {
@@ -36,6 +40,8 @@ impl<'l> Canvas<'l> {
             room_below,
             fixed_page: None,
             items: vec![Vec::new()],
+            first_visible: None,
+            starts: PageStarts::default(),
         }
     }
 
@@ -51,14 +57,17 @@ impl<'l> Canvas<'l> {
         self.items.into_iter().flatten().collect()
     }
 
-    pub(crate) fn into_pages(self) -> Vec<Vec<PaintItem>> {
-        self.items
+    /// Returns the pages and where components start on them.
+    pub(crate) fn into_pages(self) -> (Vec<Vec<PaintItem>>, PageStarts) {
+        (self.items, self.starts)
     }
 
     /// Paints blocks and frees their memory along the way.
     pub(crate) fn paint(&mut self, blocks: Vec<Block<'_>>) -> Result<(), LayoutError> {
         for block in blocks {
             let surrounding_page = self.fixed_page;
+            let is_out_of_flow = block.is_out_of_flow();
+            let first_visible = self.first_visible;
             self.fixed_page = surrounding_page.or_else(|| self.only_page_of(&block));
             let opacity = block.style.opacity;
             if opacity < 1.0 {
@@ -69,6 +78,9 @@ impl<'l> Canvas<'l> {
                 self.paint_block(block)?;
             }
             self.fixed_page = surrounding_page;
+            if is_out_of_flow {
+                self.first_visible = first_visible;
+            }
         }
         Ok(())
     }
@@ -91,7 +103,33 @@ impl<'l> Canvas<'l> {
             .unwrap_or_else(|| self.pages.last_index_before(bottom))
     }
 
-    fn paint_block(&mut self, mut block: Block<'_>) -> Result<(), LayoutError> {
+    /// Paints a block and finds out on which page it starts, if text shows that.
+    fn paint_block(&mut self, block: Block<'_>) -> Result<(), LayoutError> {
+        let id = block.style.id.as_deref();
+        let Some(id) = id.filter(|id| self.links.is_numbered(id)) else {
+            return self.paint_parts(block);
+        };
+        let place = self.on_canvas(block.x, block.y, block.width, block.height);
+        let first_visible = self.first_visible.take();
+        self.paint_parts(block)?;
+        let measured_page = self.page_at(place.y);
+        let start = self.first_visible.unwrap_or(measured_page);
+        self.starts.add(id, start);
+        self.first_visible = first_visible.into_iter().chain(self.first_visible).min();
+        if self.links.is_linked(id) {
+            // A click leads to the page that the text names, even if the box
+            // starts with empty space on the page before.
+            let y = if start == measured_page {
+                self.local_y(place.y, start)
+            } else {
+                self.content.y
+            };
+            self.add_link_target(id, start, place.x, y)?;
+        }
+        Ok(())
+    }
+
+    fn paint_parts(&mut self, mut block: Block<'_>) -> Result<(), LayoutError> {
         let rect = self.on_canvas(block.x, block.y, block.width, block.height);
         if let Some(painted) = visible_box(block.style, rect) {
             self.paint_box(&painted)?;
@@ -151,14 +189,10 @@ impl<'l> Canvas<'l> {
         let rect = self.on_canvas(block.x, block.y, block.width, block.height);
         if let Some(id) = &block.style.id
             && self.links.is_linked(id)
+            && !self.links.is_numbered(id)
         {
             let page = self.page_at(rect.y);
-            let target = PaintItem::LinkTarget {
-                id: id.clone(),
-                x: rect.x,
-                y: self.local_y(rect.y, page),
-            };
-            self.add(page, target)?;
+            self.add_link_target(id, page, rect.x, self.local_y(rect.y, page))?;
         }
         let (Some(tag), Some(target)) = (block.link, &block.style.link) else {
             return Ok(());
@@ -173,6 +207,17 @@ impl<'l> Canvas<'l> {
             self.add(page, PaintItem::Link(link))?;
         }
         Ok(())
+    }
+
+    fn add_link_target(
+        &mut self,
+        id: &str,
+        page: usize,
+        x: f32,
+        y: f32,
+    ) -> Result<(), LayoutError> {
+        let id = id.to_owned();
+        self.add(page, PaintItem::LinkTarget { id, x, y })
     }
 
     /// `top` is where the line of the marker starts.
@@ -272,6 +317,9 @@ impl<'l> Canvas<'l> {
         }
         if page >= self.items.len() {
             self.items.resize_with(page + 1, Vec::new);
+        }
+        if is_visible(&item) {
+            self.first_visible = Some(self.first_visible.map_or(page, |first| first.min(page)));
         }
         self.items[page].push(item);
         Ok(())
@@ -455,6 +503,13 @@ fn remove_tags(blocks: &mut [Block<'_>]) {
             remove_tags(group);
         }
     }
+}
+
+fn is_visible(item: &PaintItem) -> bool {
+    !matches!(
+        item,
+        PaintItem::Link(_) | PaintItem::LinkTarget { .. } | PaintItem::Bookmark(_)
+    )
 }
 
 fn filled(rect: Rect, color: Color) -> PaintedBox {

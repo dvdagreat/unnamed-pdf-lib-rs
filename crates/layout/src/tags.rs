@@ -71,20 +71,49 @@ pub enum CellNames {
 
 /// All tags of a document in reading order.
 #[derive(Clone, Debug, Default, PartialEq)]
-pub struct Tags(Vec<Tag>);
+pub struct Tags {
+    /// How many tags come before these. A complete document has none.
+    first: usize,
+    tags: Vec<Tag>,
+}
 
 impl Tags {
+    /// For a part of a document that follows this many tags.
+    pub(crate) const fn starting_at(first: usize) -> Self {
+        Self {
+            first,
+            tags: Vec::new(),
+        }
+    }
+
+    pub(crate) const fn first(&self) -> usize {
+        self.first
+    }
+
+    pub(crate) const fn len(&self) -> usize {
+        self.tags.len()
+    }
+
     pub(crate) fn add(&mut self, kind: TagKind, parent: Option<TagId>) -> TagId {
-        let id = TagId::new(self.0.len());
-        self.0.push(Tag { kind, parent });
+        let id = TagId::new(self.first + self.tags.len());
+        self.tags.push(Tag { kind, parent });
         id
     }
 
+    /// Adds the tags of the next part.
+    pub(crate) fn append(&mut self, mut next: Self) {
+        if self.tags.is_empty() {
+            self.tags = next.tags;
+        } else {
+            self.tags.append(&mut next.tags);
+        }
+    }
+
     pub fn iter(&self) -> impl DoubleEndedIterator<Item = (TagId, &Tag)> + ExactSizeIterator {
-        self.0
+        self.tags
             .iter()
             .enumerate()
-            .map(|(index, tag)| (TagId::new(index), tag))
+            .map(|(index, tag)| (TagId::new(self.first + index), tag))
     }
 }
 
@@ -92,6 +121,6 @@ impl std::ops::Index<TagId> for Tags {
     type Output = Tag;
 
     fn index(&self, id: TagId) -> &Tag {
-        &self.0[id.index()]
+        &self.tags[id.index() - self.first]
     }
 }

@@ -16,8 +16,10 @@ pub enum SpanContent {
     Text(String),
     /// The number of the current page. Works in headers, footers and watermarks.
     PageNumber,
-    /// The number of pages in the document. Works in headers, footers and watermarks.
+    /// The number of pages in the document.
     PageCount,
+    /// The number of the page on which the component with this id starts.
+    PageOf(String),
 }
 
 impl Default for SpanContent {
@@ -36,9 +38,21 @@ impl Span {
         SpanContent::PageNumber.into()
     }
 
-    /// The number of pages in the document. Works in headers, footers and watermarks.
+    /// The number of pages in the document.
     pub fn page_count() -> Self {
         SpanContent::PageCount.into()
+    }
+
+    /// The number of the page on which the component with this id starts, for a
+    /// table of contents or "see page 5". The id can be written as `#id`, as in a link.
+    ///
+    /// It cannot be clicked unless it also has a link.
+    pub fn page_of(id: impl Into<String>) -> Self {
+        let mut id = id.into();
+        if id.starts_with('#') {
+            id.remove(0);
+        }
+        SpanContent::PageOf(id).into()
     }
 
     /// Makes the text clickable. The link is a web address or the `#id` of a component.

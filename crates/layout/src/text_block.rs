@@ -17,12 +17,16 @@ use text::{
 
 use crate::geometry::require_valid;
 use crate::link::LinkTargets;
+use crate::numbering::Numbering;
 use crate::paint::{PaintedBookmark, PaintedLine, PaintedLink, PaintedRun, PaintedText};
 use crate::tags::{TagId, TagKind, Tags};
 use crate::{LayoutError, Rect};
 
 /// Pieces of text that are closer than this belong together.
 const TOUCHING: f32 = 0.01;
+
+/// Shown for the page of a component that does not exist.
+const UNKNOWN_PAGE: &str = "?";
 
 /// The size of 16 CSS pixels.
 const DEFAULT_SIZE: Length = pt(12.0);
@@ -34,8 +38,10 @@ pub(crate) struct TextContext<'a> {
     pub(crate) style: &'a TextStyle,
     pub(crate) language: Option<&'a str>,
     pub(crate) direction: ReadingDirection,
-    /// Set for components that repeat on every page. Screen readers skip them.
-    pub(crate) repeated: Option<PageNumbers>,
+    /// The number of the page, for components that repeat on every page. Screen
+    /// readers skip them.
+    pub(crate) repeated: Option<usize>,
+    pub(crate) numbering: &'a Numbering,
     pub(crate) links: &'a LinkTargets<'a>,
     pub(crate) images: &'a BTreeMap<String, Image>,
     pub(crate) bookmarks: Bookmarks,
@@ -46,12 +52,6 @@ pub(crate) struct TextContext<'a> {
 pub(crate) struct Inherited<'s> {
     pub(crate) style: &'s TextStyle,
     pub(crate) align: TextAlign,
-}
-
-#[derive(Clone, Copy)]
-pub(crate) struct PageNumbers {
-    pub(crate) current: usize,
-    pub(crate) count: usize,
 }
 
 /// Text that can still be laid out at any width.
@@ -167,7 +167,7 @@ impl<'a> PreparedText<'a> {
         let texts = block
             .spans
             .iter()
-            .map(|span| resolve_text(&span.content, context.repeated))
+            .map(|span| resolve_text(&span.content, context))
             .collect::<Result<Vec<_>, _>>()?;
         let spans: Vec<TextSpan> = texts
             .iter()
@@ -446,16 +446,18 @@ pub(crate) fn size_of(style: &TextStyle) -> Length {
     style.size.unwrap_or(DEFAULT_SIZE)
 }
 
-fn resolve_text(
-    content: &SpanContent,
-    numbers: Option<PageNumbers>,
-) -> Result<Cow<'_, str>, LayoutError> {
-    let numbers = || numbers.ok_or(LayoutError::PageNumberInContent);
-    Ok(match content {
-        SpanContent::Text(text) => Cow::Borrowed(text),
-        SpanContent::PageNumber => Cow::Owned(numbers()?.current.to_string()),
-        SpanContent::PageCount => Cow::Owned(numbers()?.count.to_string()),
-    })
+fn resolve_text<'s>(
+    content: &'s SpanContent,
+    context: TextContext<'_>,
+) -> Result<Cow<'s, str>, LayoutError> {
+    let number = match content {
+        SpanContent::Text(text) => return Ok(Cow::Borrowed(text)),
+        SpanContent::PageNumber => context.repeated.ok_or(LayoutError::PageNumberInContent)?,
+        SpanContent::PageCount => context.numbering.page_count(),
+        SpanContent::PageOf(id) if context.links.is_numbered(id) => context.numbering.page_of(id),
+        SpanContent::PageOf(_) => return Ok(Cow::Borrowed(UNKNOWN_PAGE)),
+    };
+    Ok(Cow::Owned(number.to_string()))
 }
 
 fn text_span<'a>(text: &'a str, style: &'a TextStyle) -> TextSpan<'a> {

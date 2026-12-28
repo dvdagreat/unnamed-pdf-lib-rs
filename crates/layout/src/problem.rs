@@ -34,11 +34,16 @@ pub enum ProblemKind {
     #[error("the text is too long for a QR code, so it is left out")]
     QrCodeTextTooLong,
 
-    #[error("the link leads to `#{id}`, but no component has this id")]
+    /// For links and for the page numbers of components.
+    #[error("the link or page number refers to `#{id}`, but no component has this id")]
     UnknownLinkTarget { id: String },
 
     #[error("the link `{url}` is empty or could run code or open local files, so it is left out")]
     UnsafeLink { url: String },
+
+    /// The number changes the layout, and no number stays right.
+    #[error("the page number {shown} should be {actual}, but showing that moves the content again")]
+    WrongPageNumber { shown: usize, actual: usize },
 
     #[error("no font has the character `{character}`, so a replacement is shown")]
     MissingCharacter { character: String },
@@ -70,8 +75,20 @@ impl Problems {
             element: element.map(str::to_owned),
             kind,
         };
+        self.add_new(problem);
+    }
+
+    fn add_new(&mut self, problem: ContentProblem) {
         if !self.0.contains(&problem) {
             self.0.push(problem);
+        }
+    }
+
+    pub(crate) fn append(&mut self, others: Self) {
+        if self.0.is_empty() {
+            *self = others;
+        } else {
+            others.0.into_iter().for_each(|other| self.add_new(other));
         }
     }
 

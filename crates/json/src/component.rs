@@ -12,7 +12,7 @@ use crate::style::{
     changed, mirror,
 };
 use crate::tagged::{Tagged, TaggedVisitor};
-use crate::value::{ColumnWidth, Distance, Link, Paint, Sides};
+use crate::value::{ColumnWidth, Distance, ElementId, Link, Paint, Sides};
 
 /// Anything that can be placed on a page. `type` says what it is.
 #[derive(Clone, Debug, PartialEq, Serialize)]
@@ -119,13 +119,16 @@ type Span = ShortOr<String, SpanDetails>;
 
 #[derive(Clone, Debug, Default, PartialEq, Serialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
-#[serde(default, deny_unknown_fields)]
+#[serde(default, deny_unknown_fields, rename_all = "camelCase")]
 pub(crate) struct SpanDetails {
     #[serde(skip_serializing_if = "Option::is_none")]
     text: Option<String>,
-    /// Shown instead of text. Works in headers, footers and watermarks.
+    /// Shown instead of text. `pageNumber` works in headers, footers and watermarks.
     #[serde(skip_serializing_if = "Option::is_none")]
     field: Option<Field>,
+    /// Shows the number of the page on which this component starts instead of text.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    page_of: Option<ElementId>,
     #[serde(skip_serializing_if = "Option::is_none")]
     link: Option<Link>,
     #[serde(skip_serializing_if = "TextLook::is_empty")]
@@ -143,10 +146,11 @@ enum Field {
 impl<'de> Deserialize<'de> for SpanDetails {
     fn deserialize<D: Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
         #[derive(Deserialize)]
-        #[serde(deny_unknown_fields)]
+        #[serde(deny_unknown_fields, rename_all = "camelCase")]
         struct Fields {
             text: Option<String>,
             field: Option<Field>,
+            page_of: Option<ElementId>,
             link: Option<Link>,
             #[serde(default)]
             style: TextLook,
@@ -155,15 +159,20 @@ impl<'de> Deserialize<'de> for SpanDetails {
         let Fields {
             text,
             field,
+            page_of,
             link,
             style,
         } = Fields::deserialize(deserializer)?;
-        if text.is_some() == field.is_some() {
-            return Err(D::Error::custom("expected either `text` or `field`"));
+        let contents = [text.is_some(), field.is_some(), page_of.is_some()];
+        if contents.into_iter().filter(|&is_set| is_set).count() != 1 {
+            return Err(D::Error::custom(
+                "expected exactly one of `text`, `field` and `pageOf`",
+            ));
         }
         Ok(Self {
             text,
             field,
+            page_of,
             link,
             style,
         })
@@ -171,7 +180,7 @@ impl<'de> Deserialize<'de> for SpanDetails {
 }
 
 impl LongForm for SpanDetails {
-    const EXPECTED: &'static str = "text or an object with `text` or `field`";
+    const EXPECTED: &'static str = "text or an object with `text`, `field` or `pageOf`";
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
@@ -614,10 +623,11 @@ impl From<Span> for model::Span {
             Span::Long(details) => details,
         };
         Self {
-            content: match details.field {
-                Some(Field::PageNumber) => SpanContent::PageNumber,
-                Some(Field::PageCount) => SpanContent::PageCount,
-                None => SpanContent::Text(details.text.unwrap_or_default()),
+            content: match (details.field, details.page_of) {
+                (Some(Field::PageNumber), _) => SpanContent::PageNumber,
+                (Some(Field::PageCount), _) => SpanContent::PageCount,
+                (None, Some(id)) => SpanContent::PageOf(id.0),
+                (None, None) => SpanContent::Text(details.text.unwrap_or_default()),
             },
             style: details.style.into(),
             link: details.link.map(|link| Box::new(link.0)),
@@ -841,19 +851,17 @@ fn text_of(block: &TextBlock) -> Text {
 
 impl From<&model::Span> for Span {
     fn from(span: &model::Span) -> Self {
-        let details = SpanDetails {
-            text: match &span.content {
-                SpanContent::Text(text) => Some(text.clone()),
-                _ => None,
-            },
-            field: match span.content {
-                SpanContent::Text(_) => None,
-                SpanContent::PageNumber => Some(Field::PageNumber),
-                SpanContent::PageCount => Some(Field::PageCount),
-            },
+        let mut details = SpanDetails {
             link: span.link.as_deref().cloned().map(Link),
             style: (&span.style).into(),
+            ..SpanDetails::default()
         };
+        match &span.content {
+            SpanContent::Text(text) => details.text = Some(text.clone()),
+            SpanContent::PageNumber => details.field = Some(Field::PageNumber),
+            SpanContent::PageCount => details.field = Some(Field::PageCount),
+            SpanContent::PageOf(id) => details.page_of = Some(ElementId(id.clone())),
+        }
         match details {
             SpanDetails {
                 text: Some(text),

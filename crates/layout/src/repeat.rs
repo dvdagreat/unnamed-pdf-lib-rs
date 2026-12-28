@@ -3,16 +3,11 @@
 use document::{Align, Component, Container, Justify, SpanContent, TextBlock, Watermark, pt};
 
 use crate::canvas::Canvas;
+use crate::numbering::{PLACEHOLDER, PLACEHOLDERS};
 use crate::page::{PageFrame, SectionPages};
-use crate::text_block::{PageNumbers, TextContext};
+use crate::text_block::TextContext;
 use crate::tree::{Findings, Room, measure};
 use crate::{LayoutError, PaintItem, Rect, RotatedItems};
-
-/// Page numbers of this length are assumed when measuring, before the real count is known.
-const PLACEHOLDER: PageNumbers = PageNumbers {
-    current: 8888,
-    count: 8888,
-};
 
 pub(crate) fn repeated_height(
     component: &Component,
@@ -26,6 +21,7 @@ pub(crate) fn repeated_height(
     };
     let context = TextContext {
         repeated: Some(PLACEHOLDER),
+        numbering: &PLACEHOLDERS,
         ..context
     };
     Ok(measure(std::slice::from_ref(component), room, context, findings)?.height)
@@ -81,11 +77,11 @@ impl<'a> RepeatedItems<'a> {
 
     pub(crate) fn on_page(
         &mut self,
-        numbers: PageNumbers,
+        page_number: usize,
         findings: &mut Findings<'_>,
     ) -> Result<Vec<PaintItem>, LayoutError> {
         let context = TextContext {
-            repeated: Some(numbers),
+            repeated: Some(page_number),
             ..self.context
         };
         let mut items = Vec::new();
@@ -114,7 +110,7 @@ impl<'a> RepeatedPart<'a> {
             .height(pt(area.height));
         page.children.clone_from(&watermark.children);
         Self {
-            is_constant: !watermark.children.iter().any(has_page_number),
+            is_constant: !watermark.children.iter().any(varies_by_page),
             content: RepeatedContent::Watermark {
                 page: Box::new(page.into()),
                 degrees: watermark.degrees,
@@ -126,7 +122,7 @@ impl<'a> RepeatedPart<'a> {
 
     fn margin(component: &'a Component, area: Rect) -> Self {
         Self {
-            is_constant: !has_page_number(component),
+            is_constant: !varies_by_page(component),
             content: RepeatedContent::Margin { component, area },
             drawn: None,
         }
@@ -178,15 +174,16 @@ impl RepeatedContent<'_> {
     }
 }
 
-fn has_page_number(component: &Component) -> bool {
+fn varies_by_page(component: &Component) -> bool {
     let in_text = |text: &TextBlock| {
-        text.spans
-            .iter()
-            .any(|span| !matches!(span.content, SpanContent::Text(_)))
+        text.spans.iter().any(|span| match span.content {
+            SpanContent::Text(_) | SpanContent::PageOf(_) => false,
+            SpanContent::PageNumber | SpanContent::PageCount => true,
+        })
     };
     match component {
         Component::Heading(heading) => in_text(&heading.content),
         Component::Paragraph(paragraph) => in_text(&paragraph.content),
-        _ => component.children().into_iter().any(has_page_number),
+        _ => component.children().into_iter().any(varies_by_page),
     }
 }

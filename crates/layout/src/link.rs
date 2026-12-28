@@ -1,8 +1,8 @@
-//! Checks where links lead before anything is laid out.
+//! Checks where links and page numbers lead before anything is laid out.
 
 use std::collections::HashSet;
 
-use document::{Component, Document, Link};
+use document::{Component, Document, Link, SpanContent};
 
 use crate::problem::{ProblemKind, Problems};
 use crate::visit::{Part, visit_parts};
@@ -13,39 +13,58 @@ const UNSAFE_SCHEMES: [&str; 4] = ["javascript", "vbscript", "data", "file"];
 /// The components that links can lead to.
 #[derive(Default)]
 pub(crate) struct LinkTargets<'a> {
-    ids: HashSet<&'a str>,
     linked: HashSet<&'a str>,
+    /// Those whose page number is shown somewhere.
+    numbered: HashSet<&'a str>,
+}
+
+#[derive(Clone, Copy)]
+enum Mention<'a> {
+    Link(&'a Link),
+    PageOf(&'a str),
 }
 
 impl<'a> LinkTargets<'a> {
     /// Looks through the whole document and reports links that cannot work.
     pub(crate) fn find(document: &'a Document, problems: &mut Problems) -> Self {
-        let mut targets = Self::default();
-        let mut links = Vec::new();
+        let mut ids = HashSet::new();
+        let mut mentions = Vec::new();
         for component in top_level(document) {
             visit_parts(component, None, &mut |element, part| match part {
                 Part::Box(style) => {
-                    targets.ids.extend(style.id.as_deref());
-                    links.extend(style.link.as_deref().map(|link| (element, link)));
+                    ids.extend(style.id.as_deref());
+                    let link = style.link.as_deref().map(Mention::Link);
+                    mentions.extend(link.map(|link| (element, link)));
                 }
                 Part::Text(text) => {
-                    let spans = text.spans.iter().filter_map(|span| span.link.as_deref());
-                    links.extend(spans.map(|link| (element, link)));
+                    let mentioned = text.spans.iter().flat_map(|span| {
+                        let link = span.link.as_deref().map(Mention::Link);
+                        link.into_iter().chain(number_of(&span.content))
+                    });
+                    mentions.extend(mentioned.map(|mention| (element, mention)));
                 }
             });
         }
-        for (element, link) in links {
-            match link {
-                Link::Element(id) if targets.ids.contains(id.as_str()) => {
-                    targets.linked.insert(id);
+
+        let mut targets = Self::default();
+        for (element, mention) in mentions {
+            let (id, wanted) = match mention {
+                Mention::Link(Link::Element(id)) => (id.as_str(), &mut targets.linked),
+                Mention::PageOf(id) => (id, &mut targets.numbered),
+                Mention::Link(Link::Url(url)) => {
+                    if !is_safe(url) {
+                        problems.add(element, ProblemKind::UnsafeLink { url: url.clone() });
+                    }
+                    continue;
                 }
-                Link::Element(id) => {
-                    problems.add(element, ProblemKind::UnknownLinkTarget { id: id.clone() });
-                }
-                Link::Url(url) if !is_safe(url) => {
-                    problems.add(element, ProblemKind::UnsafeLink { url: url.clone() });
-                }
-                Link::Url(_) => {}
+            };
+            if ids.contains(id) {
+                wanted.insert(id);
+            } else {
+                problems.add(
+                    element,
+                    ProblemKind::UnknownLinkTarget { id: id.to_owned() },
+                );
             }
         }
         targets
@@ -61,6 +80,18 @@ impl<'a> LinkTargets<'a> {
 
     pub(crate) fn is_linked(&self, id: &str) -> bool {
         self.linked.contains(id)
+    }
+
+    /// Whether text shows the page of this component.
+    pub(crate) fn is_numbered(&self, id: &str) -> bool {
+        self.numbered.contains(id)
+    }
+}
+
+fn number_of(content: &SpanContent) -> Option<Mention<'_>> {
+    match content {
+        SpanContent::PageOf(id) => Some(Mention::PageOf(id)),
+        SpanContent::Text(_) | SpanContent::PageNumber | SpanContent::PageCount => None,
     }
 }
 

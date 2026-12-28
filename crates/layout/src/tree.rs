@@ -210,6 +210,16 @@ pub(crate) struct Findings<'p> {
     pub(crate) link_tags: VecDeque<Option<TagId>>,
 }
 
+impl<'p> Findings<'p> {
+    pub(crate) fn new(problems: &'p mut Problems, tags: &'p mut Tags) -> Self {
+        Self {
+            problems,
+            tags,
+            link_tags: VecDeque::new(),
+        }
+    }
+}
+
 pub(crate) struct Measured<'a> {
     pub(crate) blocks: Vec<Block<'a>>,
     pub(crate) height: f32,

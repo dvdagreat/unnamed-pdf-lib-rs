@@ -9,8 +9,10 @@ mod geometry;
 mod link;
 mod list;
 mod nodes;
+mod numbering;
 mod page;
 mod paint;
+mod passes;
 mod picture;
 mod prepare;
 mod problem;
@@ -22,16 +24,15 @@ mod text_block;
 mod tree;
 mod visit;
 
-use std::collections::VecDeque;
-
 use document::Document;
 use text::Fonts;
 
 use link::LinkTargets;
-use page::layout_section;
+use numbering::PLACEHOLDERS;
+use passes::layout_sections;
 use problem::Problems;
 use repeat::RepeatedItems;
-use text_block::{PageNumbers, TextContext};
+use text_block::TextContext;
 use tree::Findings;
 
 pub use error::LayoutError;
@@ -68,32 +69,30 @@ pub fn layout(document: &Document, fonts: &Fonts) -> Result<Layout, LayoutError>
         language: document.metadata.language.as_deref(),
         direction: document.metadata.reading_direction,
         repeated: None,
+        numbering: &PLACEHOLDERS,
         links: &links,
         images: &document.images,
         bookmarks: document.bookmarks,
     };
-    let mut tags = Tags::default();
-    let mut findings = Findings {
-        problems: &mut problems,
-        tags: &mut tags,
-        link_tags: VecDeque::new(),
+    let (sections, numbering) = layout_sections(document, context)?;
+    let context = TextContext {
+        numbering: &numbering,
+        ..context
     };
-    let sections = document
-        .sections
-        .iter()
-        .map(|section| layout_section(section, context, &mut findings))
-        .collect::<Result<Vec<_>, _>>()?;
 
-    let count = sections.iter().map(|section| section.pages.len()).sum();
-    let mut pages = Vec::with_capacity(count);
+    let mut tags = Tags::default();
+    let mut contents = Vec::with_capacity(sections.len());
     for section in sections {
+        problems.append(section.problems);
+        tags.append(section.tags);
+        contents.push(section.pages);
+    }
+    let mut findings = Findings::new(&mut problems, &mut tags);
+    let mut pages = Vec::with_capacity(numbering.page_count());
+    for section in contents {
         let mut repeated = RepeatedItems::new(document.watermark.as_ref(), &section, context);
         for items in section.pages {
-            let numbers = PageNumbers {
-                current: pages.len() + 1,
-                count,
-            };
-            let mut all_items = repeated.on_page(numbers, &mut findings)?;
+            let mut all_items = repeated.on_page(pages.len() + 1, &mut findings)?;
             all_items.extend(items);
             pages.push(Page {
                 size: section.frame.size,

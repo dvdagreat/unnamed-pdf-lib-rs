@@ -5,6 +5,7 @@ use document::{Color, Component, PageSize, Section, pt};
 use crate::canvas::Canvas;
 use crate::fragment::{Pages, split_over_pages};
 use crate::geometry::require_valid_edges;
+use crate::numbering::PageStarts;
 use crate::problem::{ProblemKind, Problems};
 use crate::repeat::repeated_height;
 use crate::text_block::TextContext;
@@ -31,6 +32,7 @@ pub(crate) struct SectionPages<'a> {
     pub(crate) header: Option<&'a Component>,
     pub(crate) footer: Option<&'a Component>,
     pub(crate) pages: Vec<Vec<PaintItem>>,
+    pub(crate) starts: PageStarts,
 }
 
 /// The areas of a page.
@@ -46,7 +48,7 @@ pub(crate) struct PageFrame {
 /// Lays out a section on as many pages as its content needs.
 pub(crate) fn layout_section<'a>(
     section: &'a Section,
-    context: TextContext<'a>,
+    context: TextContext<'_>,
     findings: &mut Findings<'_>,
 ) -> Result<SectionPages<'a>, LayoutError> {
     let frame = page_frame(section, context, findings)?;
@@ -59,9 +61,12 @@ pub(crate) fn layout_section<'a>(
     );
     layers.sort_by_key(|&(order, _)| order);
 
+    let mut starts = PageStarts::default();
+    starts.add_repeated(section.header.iter().chain(&section.footer), context.links);
     let mut pages: Vec<Vec<PaintItem>> = vec![Vec::new()];
     for (_, components) in layers {
-        let layer = layout_flow(components, &frame, context, findings)?;
+        let (layer, starts_in_layer) = layout_flow(components, &frame, context, findings)?;
+        starts.merge(starts_in_layer);
         if layer.len() > pages.len() {
             pages.resize_with(layer.len(), Vec::new);
         }
@@ -69,12 +74,14 @@ pub(crate) fn layout_section<'a>(
             page.extend(items);
         }
     }
+    starts.limit_to(pages.len());
     Ok(SectionPages {
         frame,
         background: section.page.background.and_then(Color::if_visible),
         header: section.header.as_ref(),
         footer: section.footer.as_ref(),
         pages,
+        starts,
     })
 }
 
@@ -88,7 +95,7 @@ fn layout_flow(
     frame: &PageFrame,
     context: TextContext<'_>,
     findings: &mut Findings<'_>,
-) -> Result<Vec<Vec<PaintItem>>, LayoutError> {
+) -> Result<(Vec<Vec<PaintItem>>, PageStarts), LayoutError> {
     let content = frame.content;
     let room = Room {
         width: content.width,

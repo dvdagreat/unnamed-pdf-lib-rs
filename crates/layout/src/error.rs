@@ -19,7 +19,7 @@ pub enum LayoutError {
     #[error("page margin and padding leave no room for content")]
     NoRoomForContent,
 
-    #[error("page numbers work only in headers, footers and watermarks")]
+    #[error("the number of the current page works only in headers, footers and watermarks")]
     PageNumberInContent,
 
     #[error(transparent)]

@@ -25,6 +25,10 @@ pub(crate) struct Paint(pub(crate) Color);
 #[derive(Clone, Debug, PartialEq)]
 pub(crate) struct Link(pub(crate) model::Link);
 
+/// The `#id` of a component, written as in a link.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(crate) struct ElementId(pub(crate) String);
+
 /// `auto`, a [`Distance`], a part of the table such as `30%`, or a share of the
 /// free width such as `2fr`.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -192,6 +196,21 @@ impl<'de> Deserialize<'de> for Link {
     }
 }
 
+impl<'de> Deserialize<'de> for ElementId {
+    fn deserialize<D: Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        const EXPECTED: &str = "the `#id` of a component";
+
+        deserializer.deserialize_str(TextVisitor {
+            parse: |text| {
+                let id = text.strip_prefix('#');
+                id.map(|id| Self(id.to_owned()))
+                    .ok_or_else(|| format!("`{text}` is not {EXPECTED}"))
+            },
+            expected: EXPECTED,
+        })
+    }
+}
+
 /// Writes whole numbers without a decimal point.
 #[allow(clippy::cast_possible_truncation, clippy::float_cmp)]
 pub(crate) fn write_number<S: Serializer>(number: f32, serializer: S) -> Result<S::Ok, S::Error> {
@@ -274,6 +293,12 @@ impl Serialize for Paint {
 impl Serialize for Link {
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
         serializer.collect_str(&self.0)
+    }
+}
+
+impl Serialize for ElementId {
+    fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        serializer.collect_str(&format_args!("#{}", self.0))
     }
 }
 
@@ -507,7 +532,7 @@ mod schema {
 
     use schemars::{JsonSchema, Schema, SchemaGenerator, json_schema};
 
-    use super::{ColumnWidth, Distance, Extent, Link, PAPERS, Paint, PaperName};
+    use super::{ColumnWidth, Distance, ElementId, Extent, Link, PAPERS, Paint, PaperName};
 
     const NUMBER: &str = r"^ *[-+]?([0-9]+\.?[0-9]*|\.[0-9]+) *";
     const UNITS: &str = "(pt|mm|cm|in|px)?";
@@ -571,6 +596,15 @@ mod schema {
         json_schema!({
             "description": "A web address or the #id of a component",
             "type": "string",
+        })
+    );
+    describe!(
+        ElementId,
+        "ElementId",
+        json_schema!({
+            "description": "The #id of a component",
+            "type": "string",
+            "pattern": "^#",
         })
     );
     describe!(
