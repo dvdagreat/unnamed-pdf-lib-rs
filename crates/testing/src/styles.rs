@@ -173,11 +173,12 @@ pub(crate) fn any_box() -> impl Strategy<Value = BoxStyle> {
         option::weighted(0.2, align()),
     );
     let identity = (
+        prop_oneof![9 => Just(1.0), 1 => 0.0..1.0_f32],
         option::weighted(0.1, select(vec!["first", "second"])),
         option::weighted(0.05, link()),
     );
     (sizes, look, place, flex, breaks(), identity).prop_map(
-        |(sizes, (border, radii, background), place, flex, breaks, (id, link))| {
+        |(sizes, (border, radii, background), place, flex, breaks, (opacity, id, link))| {
             let (position, inset, margin, padding) = place;
             BoxStyle {
                 width: sizes.0,
@@ -193,6 +194,7 @@ pub(crate) fn any_box() -> impl Strategy<Value = BoxStyle> {
                     Corners::new(first, second, first, second)
                 }),
                 background,
+                opacity,
                 position,
                 inset,
                 flex: FlexItemStyle {

@@ -66,6 +66,7 @@ golden_tests!(
     crowded_tables,
     dividers,
     exact_fit,
+    faded,
     lists,
     markers,
     positions,
@@ -119,6 +120,10 @@ impl Lines {
                 PaintItem::Rotated(group) => {
                     let center = format!("{:.2} {:.2}", group.center_x, group.center_y);
                     self.add(&format!("turned by {} around {center}", group.degrees));
+                    self.add_items(&group.items);
+                }
+                PaintItem::Faded(group) => {
+                    self.add(&format!("faded to {}", group.opacity));
                     self.add_items(&group.items);
                 }
                 PaintItem::Link(link) => {

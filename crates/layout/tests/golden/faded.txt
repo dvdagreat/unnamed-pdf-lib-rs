@@ -1,0 +1,26 @@
+page 1, content 10.00 10.00 200.00 x 100.00
+  turned by -30 around 110.00 60.00
+    faded to 0.1
+      text 60.63 70.91 width 98.73 size 30 #000000ff "DRAFT"
+  box 10.00 10.00 200.00 x 60.00 fill #fef9c3ff
+  faded to 0.5
+    box 10.00 70.00 200.00 x 41.00 visible 10.00 70.00 200.00 x 40.00 fill #dbeafeff
+    text 13.00 81.64 width 29.52 size 10 #000000ff "Card 1"
+    text 13.00 91.64 width 31.55 size 10 #000000ff "Card 2"
+    text 13.00 101.64 width 31.63 size 10 #000000ff "Card 3"
+    faded to 0.8
+      box 177.76 72.00 30.24 x 10.00 fill #dc2626ff
+      text 177.76 80.64 width 30.24 size 10 #000000ff "Badge"
+page 2, content 10.00 10.00 200.00 x 100.00
+  turned by -30 around 110.00 60.00
+    faded to 0.1
+      text 60.63 70.91 width 98.73 size 30 #000000ff "DRAFT"
+  faded to 0.5
+    box 10.00 9.00 200.00 x 24.00 visible 10.00 10.00 200.00 x 23.00 fill #dbeafeff
+    text 13.00 18.64 width 31.91 size 10 #000000ff "Card 4"
+    text 13.00 28.64 width 31.39 size 10 #000000ff "Card 5"
+  faded to 0.25
+    image 10.00 33.00 20.00 x 13.33
+  faded to 0
+    text 10.00 54.97 width 20.21 size 10 #000000ff "Text"
+  text 10.00 64.97 width 23.38 size 10 #000000ff "Solid"

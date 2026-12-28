@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "title": "Golden",
+  "language": "en",
+  "textStyle": { "fontFamily": "Inter", "fontSize": 10 },
+  "watermark": {
+    "rotate": -30,
+    "children": [
+      {
+        "type": "paragraph",
+        "text": "DRAFT",
+        "style": { "fontSize": 30, "opacity": 0.1, "lineHeight": 1 }
+      }
+    ]
+  },
+  "sections": [
+    {
+      "page": { "size": { "width": 220, "height": 120 }, "margin": 10 },
+      "children": [
+        { "type": "container", "style": { "height": 60, "background": "#fef9c3" } },
+        {
+          "type": "container",
+          "style": { "opacity": 0.5, "background": "#dbeafe", "padding": 3, "position": "relative" },
+          "children": [
+            {
+              "type": "paragraph",
+              "text": "Card 1\nCard 2\nCard 3\nCard 4\nCard 5",
+              "style": { "lineHeight": 1 }
+            },
+            {
+              "type": "container",
+              "style": {
+                "opacity": 0.8,
+                "background": "#dc2626",
+                "position": "absolute",
+                "top": 2,
+                "right": 2
+              },
+              "children": [
+                { "type": "paragraph", "text": "Badge", "style": { "lineHeight": 1 } }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "image",
+          "name": "photo",
+          "decorative": true,
+          "style": { "width": 20, "opacity": 0.25 }
+        },
+        { "type": "paragraph", "text": "Text", "style": { "opacity": 0, "lineHeight": 1 } },
+        { "type": "paragraph", "text": "Solid", "style": { "opacity": 1, "lineHeight": 1 } }
+      ]
+    }
+  ]
+}
