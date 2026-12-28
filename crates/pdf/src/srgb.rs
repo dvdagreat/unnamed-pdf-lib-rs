@@ -123,3 +123,17 @@ fn fixed(value: f64) -> [u8; 4] {
 fn be_u32(value: usize) -> [u8; 4] {
     (value as u32).to_be_bytes()
 }
+
+#[cfg(test)]
+mod tests {
+    use xxhash_rust::xxh3::xxh3_64;
+
+    /// `LittleCMS` shows random colors with this profile as in its own one for
+    /// sRGB, with a difference of at most 1 of 255. Repeat that after a change.
+    #[test]
+    fn the_profile_is_the_one_that_was_checked() {
+        let profile = super::profile();
+        assert_eq!(profile.len(), 584);
+        assert_eq!(xxh3_64(&profile), 0x700d_0812_b478_ba57);
+    }
+}

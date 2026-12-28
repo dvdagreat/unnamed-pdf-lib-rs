@@ -19,7 +19,9 @@
         { "type": "image", "name": "palette", "decorative": true, "style": { "width": 20 } },
         { "type": "image", "name": "gray16", "decorative": true, "style": { "width": 20 } },
         { "type": "image", "name": "profile", "decorative": true, "style": { "width": 20 } },
-        { "type": "image", "name": "cmyk", "decorative": true, "style": { "width": 20 } }
+        { "type": "image", "name": "cmyk", "decorative": true, "style": { "width": 20 } },
+        { "type": "image", "name": "turned-3", "decorative": true, "style": { "width": 20 } },
+        { "type": "image", "name": "turned-6", "decorative": true, "style": { "width": 20 } }
       ]
     },
     {

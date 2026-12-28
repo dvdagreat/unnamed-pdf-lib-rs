@@ -28,10 +28,12 @@ fn fonts() -> Fonts {
         .emoji(bundled::emoji().unwrap())
 }
 
-const IMAGES: [(&str, &str); 10] = [
+const IMAGES: [(&str, &str); 12] = [
     ("alpha", "alpha.png"),
     ("photo", "rgb.jpg"),
     ("turned", "turned-5.jpg"),
+    ("turned-3", "turned-3.jpg"),
+    ("turned-6", "turned-6.jpg"),
     ("palette", "palette.png"),
     ("gray16", "gray16.png"),
     ("profile", "profile.jpg"),

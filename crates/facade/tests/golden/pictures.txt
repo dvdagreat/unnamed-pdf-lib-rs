@@ -1,13 +1,13 @@
 1: <</Type /Catalog /Pages 2 R /Metadata 4 R /Lang (en) /ViewerPreferences <</DisplayDocTitle true>> /MarkInfo <</Marked true>> /StructTreeRoot 6 R /OutputIntents [<</Type /OutputIntent /S /GTS_PDFA1 /OutputConditionIdentifier (sRGB) /Info (sRGB IEC61966-2.1) /DestOutputProfile 5 R>>]>>
-2: <</Type /Pages /Count 2 /Kids [8 R 17 R]>>
+2: <</Type /Pages /Count 2 /Kids [8 R 19 R]>>
 3: <</Title (Golden) /Producer (unnamed-pdf)>>
 4: <</Type /Metadata /Subtype /XML>>
   <?xpacket begin=\"\xef\xbb\xbf\" id=\"W5M0MpCehiHzreSzNTczkc9d\"?><x:xmpmeta xmlns:x=\"adobe:ns:meta/\" x:xmptk=\"xmp-writer\"><rdf:RDF xmlns:rdf=\"http://www.w3.org/1999/02/22-rdf-syntax-ns#\"><rdf:Description rdf:about=\"\" xmlns:dc=\"http://purl.org/dc/elements/1.1/\"  xmlns:pdf=\"http://ns.adobe.com/pdf/1.3/\"  xmlns:pdfaid=\"http://www.aiim.org/pdfa/ns/id/\"  xmlns:pdfuaid=\"http://www.aiim.org/pdfua/ns/id/\"  xmlns:pdfaExtension=\"http://www.aiim.org/pdfa/ns/extension/\"  xmlns:pdfaSchema=\"http://www.aiim.org/pdfa/ns/schema#\"  xmlns:pdfaProperty=\"http://www.aiim.org/pdfa/ns/property#\" ><dc:title><rdf:Alt><rdf:li xml:lang=\"x-default\">Golden</rdf:li></rdf:Alt></dc:title><dc:language><rdf:Bag><rdf:li>en</rdf:li></rdf:Bag></dc:language><pdf:Producer>unnamed-pdf</pdf:Producer><pdfaid:part>2</pdfaid:part><pdfaid:conformance>A</pdfaid:conformance><pdfuaid:part>1</pdfuaid:part><pdfaExtension:schemas><rdf:Bag><rdf:li rdf:parseType=\"Resource\"><pdfaSchema:schema>PDF/UA Identification schema</pdfaSchema:schema><pdfaSchema:namespaceURI>http://www.aiim.org/pdfua/ns/id/</pdfaSchema:namespaceURI><pdfaSchema:prefix>pdfuaid</pdfaSchema:prefix><pdfaSchema:property><rdf:Seq><rdf:li rdf:parseType=\"Resource\"><pdfaProperty:category>internal</pdfaProperty:category><pdfaProperty:description>Part Number of ISO 14289 (PDF/UA)</pdfaProperty:description><pdfaProperty:name>part</pdfaProperty:name><pdfaProperty:valueType>Integer</pdfaProperty:valueType></rdf:li><rdf:li rdf:parseType=\"Resource\"><pdfaProperty:category>internal</pdfaProperty:category><pdfaProperty:description>Amendment Number, Colon, and four-digit year of the publication of ISO 14289 (PDF/UA)</pdfaProperty:description><pdfaProperty:name>amd</pdfaProperty:name><pdfaProperty:valueType>Text</pdfaProperty:valueType></rdf:li></rdf:Seq></pdfaSchema:property></rdf:li></rdf:Bag></pdfaExtension:schemas></rdf:Description></rdf:RDF></x:xmpmeta><?xpacket end=\"r\"?>
 5: <</N 3 /Filter /FlateDecode>>
   584 bytes
-6: <</Type /StructTreeRoot /K 7 R /ParentTreeNextKey 2 /ParentTree <</Nums [0 49 R 1 50 R]>>>>
-7: <</Type /StructElem /S /Document /P 6 R /K [47 R 48 R]>>
-8: <</Type /Page /Parent 2 R /MediaBox [0 0 220 260] /Contents 9 R /StructParents 0 /Tabs /S /Group <</Type /Group /S /Transparency /CS /DeviceRGB>> /Resources <</ExtGState <<>> /Font <<>> /XObject <</Image10 10 R /Image11 11 R /Image12 12 R /Image13 13 R /Image14 14 R /Image15 15 R /Image16 16 R>>>>>>
+6: <</Type /StructTreeRoot /K 7 R /ParentTreeNextKey 2 /ParentTree <</Nums [0 51 R 1 52 R]>>>>
+7: <</Type /StructElem /S /Document /P 6 R /K [49 R 50 R]>>
+8: <</Type /Page /Parent 2 R /MediaBox [0 0 220 260] /Contents 9 R /StructParents 0 /Tabs /S /Group <</Type /Group /S /Transparency /CS /DeviceRGB>> /Resources <</ExtGState <<>> /Font <<>> /XObject <</Image10 10 R /Image11 11 R /Image12 12 R /Image13 13 R /Image14 14 R /Image15 15 R /Image16 16 R /Image17 17 R /Image18 18 R>>>>>>
 9: <</Filter /FlateDecode>>
   /Artifact <<
     /Type /Pagination
@@ -79,7 +79,25 @@
   /Image16 Do
   Q
   EMC
-10: <</Type /XObject /Subtype /Image /Filter /FlateDecode /DecodeParms <</Predictor 15 /Colors 3 /BitsPerComponent 8 /Columns 60>> /Width 60 /Height 40 /BitsPerComponent 8 /ColorSpace /DeviceRGB /SMask 45 R>>
+  /Artifact <<
+    /Type /Pagination
+  >> BDC
+  q
+  20 0 0 13.333328 10 133.33333 cm
+  -1 0 0 -1 1 1 cm
+  /Image17 Do
+  Q
+  EMC
+  /Artifact <<
+    /Type /Pagination
+  >> BDC
+  q
+  20 0 0 13.333336 10 119.99999 cm
+  0 -1 1 0 0 1 cm
+  /Image18 Do
+  Q
+  EMC
+10: <</Type /XObject /Subtype /Image /Filter /FlateDecode /DecodeParms <</Predictor 15 /Colors 3 /BitsPerComponent 8 /Columns 60>> /Width 60 /Height 40 /BitsPerComponent 8 /ColorSpace /DeviceRGB /SMask 47 R>>
   7200 bytes
 11: <</Type /XObject /Subtype /Image /Filter /DCTDecode /Width 60 /Height 40 /BitsPerComponent 8 /ColorSpace /DeviceRGB>>
   1238 bytes
@@ -89,41 +107,21 @@
   1200 bytes
 14: <</Type /XObject /Subtype /Image /Filter /FlateDecode /DecodeParms <</Predictor 15 /Colors 1 /BitsPerComponent 16 /Columns 60>> /Width 60 /Height 40 /BitsPerComponent 16 /ColorSpace /DeviceGray>>
   4800 bytes
-15: <</Type /XObject /Subtype /Image /Filter /DCTDecode /Width 60 /Height 40 /BitsPerComponent 8 /ColorSpace [/ICCBased 46 R]>>
+15: <</Type /XObject /Subtype /Image /Filter /DCTDecode /Width 60 /Height 40 /BitsPerComponent 8 /ColorSpace [/ICCBased 48 R]>>
   1844 bytes
 16: <</Type /XObject /Subtype /Image /Filter /FlateDecode /DecodeParms <</Predictor 15 /Colors 3 /BitsPerComponent 8 /Columns 60>> /Width 60 /Height 40 /BitsPerComponent 8 /ColorSpace /DeviceRGB>>
   7200 bytes
-17: <</Type /Page /Parent 2 R /MediaBox [0 0 220 260] /Contents 18 R /StructParents 1 /Tabs /S /Group <</Type /Group /S /Transparency /CS /DeviceRGB>> /Resources <</ExtGState <<>> /Font <<>> /XObject <</Image19 19 R /Image20 20 R /Image21 21 R /Image22 22 R>>>>>>
-18: <</Filter /FlateDecode>>
+17: <</Type /XObject /Subtype /Image /Filter /DCTDecode /Width 60 /Height 40 /BitsPerComponent 8 /ColorSpace /DeviceRGB>>
+  1276 bytes
+18: <</Type /XObject /Subtype /Image /Filter /DCTDecode /Width 40 /Height 60 /BitsPerComponent 8 /ColorSpace /DeviceRGB>>
+  1250 bytes
+19: <</Type /Page /Parent 2 R /MediaBox [0 0 220 260] /Contents 20 R /StructParents 1 /Tabs /S /Group <</Type /Group /S /Transparency /CS /DeviceRGB>> /Resources <</ExtGState <<>> /Font <<>> /XObject <</Image21 21 R /Image22 22 R /Image23 23 R /Image24 24 R>>>>>>
+20: <</Filter /FlateDecode>>
   /Artifact <<
     /Type /Pagination
   >> BDC
   q
   0.2 0 0 -0.2 9.999998 250 cm
-  /Image19 Do
-  Q
-  EMC
-  /Artifact <<
-    /Type /Pagination
-  >> BDC
-  q
-  0.2 0 0 -0.2 9.999998 210 cm
-  /Image19 Do
-  Q
-  EMC
-  /Artifact <<
-    /Type /Pagination
-  >> BDC
-  q
-  0.8333333 0 0 -0.8333333 10 170 cm
-  /Image20 Do
-  Q
-  EMC
-  /Figure <<
-    /MCID 0
-  >> BDC
-  q
-  0.55172414 0 0 -0.55172414 10 150 cm
   /Image21 Do
   Q
   EMC
@@ -131,11 +129,35 @@
     /Type /Pagination
   >> BDC
   q
-  1 0 0 -1 10 110 cm
+  0.2 0 0 -0.2 9.999998 210 cm
+  /Image21 Do
+  Q
+  EMC
+  /Artifact <<
+    /Type /Pagination
+  >> BDC
+  q
+  0.8333333 0 0 -0.8333333 10 170 cm
   /Image22 Do
   Q
   EMC
-19: <</Type /XObject /Subtype /Form /Filter /FlateDecode /BBox [0 0 300 200] /Resources <</ExtGState <</State28 28 R /State33 33 R /State37 37 R /State39 39 R /State41 41 R>> /Shading <</Shading25 25 R /Shading29 29 R /Shading30 30 R /Shading31 31 R /Shading43 43 R>> /XObject <</Form34 34 R /Form38 38 R /Form40 40 R /Form42 42 R>>>>>>
+  /Figure <<
+    /MCID 0
+  >> BDC
+  q
+  0.55172414 0 0 -0.55172414 10 150 cm
+  /Image23 Do
+  Q
+  EMC
+  /Artifact <<
+    /Type /Pagination
+  >> BDC
+  q
+  1 0 0 -1 10 110 cm
+  /Image24 Do
+  Q
+  EMC
+21: <</Type /XObject /Subtype /Form /Filter /FlateDecode /BBox [0 0 300 200] /Resources <</ExtGState <</State30 30 R /State35 35 R /State39 39 R /State41 41 R /State43 43 R>> /Shading <</Shading27 27 R /Shading31 31 R /Shading32 32 R /Shading33 33 R /Shading45 45 R>> /XObject <</Form36 36 R /Form40 40 R /Form42 42 R /Form44 44 R>>>>>>
   q
   16 0 m
   84 0 l
@@ -150,10 +172,10 @@
   W
   n
   100 0 0 100 0 0 cm
-  /Shading25 sh
+  /Shading27 sh
   Q
   q
-  /State28 gs
+  /State30 gs
   10 70 m
   90 70 l
   90 90 l
@@ -162,7 +184,7 @@
   W
   n
   80 0 0 20 10 70 cm
-  /Shading29 sh
+  /Shading31 sh
   Q
   q
   192 50 m
@@ -174,7 +196,7 @@
   W
   n
   84 0 0 84 108 8 cm
-  /Shading30 sh
+  /Shading32 sh
   Q
   0.06666667 0.09411765 0.15294118 rg
   193.5 50 m
@@ -237,16 +259,12 @@
   W
   n
   100 0 0 100 200 0 cm
-  /Shading31 sh
+  /Shading33 sh
   Q
   Q
   q
-  /State33 gs
-  /Form34 Do
-  Q
-  q
-  /State37 gs
-  /Form38 Do
+  /State35 gs
+  /Form36 Do
   Q
   q
   /State39 gs
@@ -255,6 +273,10 @@
   q
   /State41 gs
   /Form42 Do
+  Q
+  q
+  /State43 gs
+  /Form44 Do
   Q
   q
   209.01 189.17 m
@@ -290,7 +312,7 @@
   W
   n
   80 0 0 7 210 185 cm
-  /Shading43 sh
+  /Shading45 sh
   Q
   0 0 0 rg
   271.79 103.45 m
@@ -304,9 +326,9 @@
   275.08 123.1 l
   h
   f*
-20: <</Type /XObject /Subtype /Form /Filter /FlateDecode /BBox [0 0 24 24] /Resources <</ExtGState <</State44 44 R>> /Shading <<>> /XObject <<>>>>>>
+22: <</Type /XObject /Subtype /Form /Filter /FlateDecode /BBox [0 0 24 24] /Resources <</ExtGState <</State46 46 R>> /Shading <<>> /XObject <<>>>>>>
   q
-  /State44 gs
+  /State46 gs
   0.8627451 0.14901961 0.14901961 rg
   23 12 m
   23 13.492 22.712 14.919 22.135 16.282 c
@@ -347,7 +369,7 @@
   f
   Q
   q
-  /State44 gs
+  /State46 gs
   0.8627451 0.14901961 0.14901961 rg
   8.707 11.293 m
   11.707 14.293 l
@@ -371,7 +393,7 @@
   h
   f
   Q
-21: <</Type /XObject /Subtype /Form /Filter /FlateDecode /BBox [0 0 72.5 72.5] /Resources <</ExtGState <<>> /Shading <<>> /XObject <<>>>>>>
+23: <</Type /XObject /Subtype /Form /Filter /FlateDecode /BBox [0 0 72.5 72.5] /Resources <</ExtGState <<>> /Shading <<>> /XObject <<>>>>>>
   0 0 0 rg
   10 10 m
   27.5 10 l
@@ -944,9 +966,9 @@
   55 62.5 l
   h
   f
-22: <</Type /XObject /Subtype /Form /Filter /FlateDecode /BBox [0 0 30 10] /Resources <</ExtGState <</State23 23 R>> /Shading <</Shading24 24 R>> /XObject <<>>>>>>
+24: <</Type /XObject /Subtype /Form /Filter /FlateDecode /BBox [0 0 30 10] /Resources <</ExtGState <</State25 25 R>> /Shading <</Shading26 26 R>> /XObject <<>>>>>>
   q
-  /State23 gs
+  /State25 gs
   0 0 m
   30 0 l
   30 10 l
@@ -955,20 +977,20 @@
   W
   n
   30 0 0 10 0 0 cm
-  /Shading24 sh
-  Q
-23: <</Type /ExtGState /ca 0.25>>
-24: <</ShadingType 2 /Coords [0 0 1 0] /Extend [true true] /ColorSpace /DeviceRGB /Function <</FunctionType 2 /Domain [0 1] /C0 [0.08627451 0.6392157 0.2901961] /C1 [0.11372549 0.30588236 0.84705883] /N 1>>>>
-25: <</ShadingType 2 /Coords [0 0 1 1] /Extend [true true] /ColorSpace /DeviceRGB /Function <</FunctionType 3 /Domain [0 1] /Bounds [0.5] /Encode [0 1 0 1] /Functions [<</FunctionType 2 /Domain [0 1] /C0 [0.11372549 0.30588236 0.84705883] /C1 [0.4862745 0.22745098 0.92941177] /N 1>> <</FunctionType 2 /Domain [0 1] /C0 [0.4862745 0.22745098 0.92941177] /C1 [0.9764706 0.4509804 0.08627451] /N 1>>]>>>>
-26: <</ShadingType 2 /Coords [0 0 1 0] /Extend [true true] /ColorSpace /DeviceGray /Function <</FunctionType 2 /Domain [0 1] /C0 [1] /C1 [0] /N 1>>>>
-27: <</Type /XObject /Subtype /Form /Filter /FlateDecode /BBox [0 0 300 200] /Group <</Type /Group /S /Transparency /I true /CS /DeviceGray>> /Resources <</ExtGState <<>> /Shading <</Shading26 26 R>> /XObject <<>>>>>>
-  80 0 0 20 10 70 cm
   /Shading26 sh
-28: <</Type /ExtGState /ca 1 /SMask <</Type /Mask /S /Luminosity /G 27 R>>>>
-29: <</ShadingType 2 /Coords [0 0 1 0] /Extend [true true] /ColorSpace /DeviceRGB /Function <</FunctionType 2 /Domain [0 1] /C0 [0.08627451 0.6392157 0.2901961] /C1 [0.08627451 0.6392157 0.2901961] /N 1>>>>
-30: <</ShadingType 3 /Coords [0.3 0.3 0 0.5 0.5 0.5] /Extend [true true] /ColorSpace /DeviceRGB /Function <</FunctionType 3 /Domain [0 1] /Bounds [0.1] /Encode [0 1 0 1] /Functions [<</FunctionType 2 /Domain [0 1] /C0 [1 1 1] /C1 [1 1 1] /N 1>> <</FunctionType 2 /Domain [0 1] /C0 [1 1 1] /C1 [0.8627451 0.14901961 0.14901961] /N 1>>]>>>>
-31: <</ShadingType 2 /Coords [0 0 1 1] /Extend [true true] /ColorSpace /DeviceRGB /Function <</FunctionType 3 /Domain [0 1] /Bounds [0.5] /Encode [0 1 0 1] /Functions [<</FunctionType 2 /Domain [0 1] /C0 [0.11372549 0.30588236 0.84705883] /C1 [0.4862745 0.22745098 0.92941177] /N 1>> <</FunctionType 2 /Domain [0 1] /C0 [0.4862745 0.22745098 0.92941177] /C1 [0.9764706 0.4509804 0.08627451] /N 1>>]>>>>
-32: <</Type /XObject /Subtype /Form /Filter /FlateDecode /BBox [0 0 300 200] /Group <</Type /Group /S /Transparency /I true /CS /DeviceRGB>> /Resources <</ExtGState <<>> /Shading <<>> /XObject <<>>>>>>
+  Q
+25: <</Type /ExtGState /ca 0.25>>
+26: <</ShadingType 2 /Coords [0 0 1 0] /Extend [true true] /ColorSpace /DeviceRGB /Function <</FunctionType 2 /Domain [0 1] /C0 [0.08627451 0.6392157 0.2901961] /C1 [0.11372549 0.30588236 0.84705883] /N 1>>>>
+27: <</ShadingType 2 /Coords [0 0 1 1] /Extend [true true] /ColorSpace /DeviceRGB /Function <</FunctionType 3 /Domain [0 1] /Bounds [0.5] /Encode [0 1 0 1] /Functions [<</FunctionType 2 /Domain [0 1] /C0 [0.11372549 0.30588236 0.84705883] /C1 [0.4862745 0.22745098 0.92941177] /N 1>> <</FunctionType 2 /Domain [0 1] /C0 [0.4862745 0.22745098 0.92941177] /C1 [0.9764706 0.4509804 0.08627451] /N 1>>]>>>>
+28: <</ShadingType 2 /Coords [0 0 1 0] /Extend [true true] /ColorSpace /DeviceGray /Function <</FunctionType 2 /Domain [0 1] /C0 [1] /C1 [0] /N 1>>>>
+29: <</Type /XObject /Subtype /Form /Filter /FlateDecode /BBox [0 0 300 200] /Group <</Type /Group /S /Transparency /I true /CS /DeviceGray>> /Resources <</ExtGState <<>> /Shading <</Shading28 28 R>> /XObject <<>>>>>>
+  80 0 0 20 10 70 cm
+  /Shading28 sh
+30: <</Type /ExtGState /ca 1 /SMask <</Type /Mask /S /Luminosity /G 29 R>>>>
+31: <</ShadingType 2 /Coords [0 0 1 0] /Extend [true true] /ColorSpace /DeviceRGB /Function <</FunctionType 2 /Domain [0 1] /C0 [0.08627451 0.6392157 0.2901961] /C1 [0.08627451 0.6392157 0.2901961] /N 1>>>>
+32: <</ShadingType 3 /Coords [0.3 0.3 0 0.5 0.5 0.5] /Extend [true true] /ColorSpace /DeviceRGB /Function <</FunctionType 3 /Domain [0 1] /Bounds [0.1] /Encode [0 1 0 1] /Functions [<</FunctionType 2 /Domain [0 1] /C0 [1 1 1] /C1 [1 1 1] /N 1>> <</FunctionType 2 /Domain [0 1] /C0 [1 1 1] /C1 [0.8627451 0.14901961 0.14901961] /N 1>>]>>>>
+33: <</ShadingType 2 /Coords [0 0 1 1] /Extend [true true] /ColorSpace /DeviceRGB /Function <</FunctionType 3 /Domain [0 1] /Bounds [0.5] /Encode [0 1 0 1] /Functions [<</FunctionType 2 /Domain [0 1] /C0 [0.11372549 0.30588236 0.84705883] /C1 [0.4862745 0.22745098 0.92941177] /N 1>> <</FunctionType 2 /Domain [0 1] /C0 [0.4862745 0.22745098 0.92941177] /C1 [0.9764706 0.4509804 0.08627451] /N 1>>]>>>>
+34: <</Type /XObject /Subtype /Form /Filter /FlateDecode /BBox [0 0 300 200] /Group <</Type /Group /S /Transparency /I true /CS /DeviceRGB>> /Resources <</ExtGState <<>> /Shading <<>> /XObject <<>>>>>>
   0 0 0 rg
   55 130 m
   55 143.81 43.81 155 30 155 c
@@ -985,8 +1007,8 @@
   73.81 115 85 126.19 85 140 c
   h
   f
-33: <</Type /ExtGState /ca 1 /SMask <</Type /Mask /S /Alpha /G 32 R>>>>
-34: <</Type /XObject /Subtype /Form /Filter /FlateDecode /BBox [0 0 300 200] /Group <</Type /Group /S /Transparency /I true /CS /DeviceRGB>> /Resources <</ExtGState <<>> /Shading <<>> /XObject <<>>>>>>
+35: <</Type /ExtGState /ca 1 /SMask <</Type /Mask /S /Alpha /G 34 R>>>>
+36: <</Type /XObject /Subtype /Form /Filter /FlateDecode /BBox [0 0 300 200] /Group <</Type /Group /S /Transparency /I true /CS /DeviceRGB>> /Resources <</ExtGState <<>> /Shading <<>> /XObject <<>>>>>>
   0.03137255 0.5686275 0.69803923 rg
   0 100 m
   100 100 l
@@ -994,7 +1016,7 @@
   0 200 l
   h
   f
-35: <</Type /XObject /Subtype /Form /Filter /FlateDecode /BBox [0 0 300 200] /Group <</Type /Group /S /Transparency /I true /CS /DeviceRGB>> /Resources <</ExtGState <<>> /Shading <</Shading36 36 R>> /XObject <<>>>>>>
+37: <</Type /XObject /Subtype /Form /Filter /FlateDecode /BBox [0 0 300 200] /Group <</Type /Group /S /Transparency /I true /CS /DeviceRGB>> /Resources <</ExtGState <<>> /Shading <</Shading38 38 R>> /XObject <<>>>>>>
   q
   96 96 m
   204 96 l
@@ -1012,12 +1034,12 @@
   W
   n
   1 0 0 1 100 100 cm
-  /Shading36 sh
+  /Shading38 sh
   Q
   Q
-36: <</ShadingType 2 /Coords [0 0 0 100] /Extend [true true] /ColorSpace /DeviceRGB /Function <</FunctionType 2 /Domain [0 1] /C0 [1 1 1] /C1 [0 0 0] /N 1>>>>
-37: <</Type /ExtGState /ca 1 /SMask <</Type /Mask /S /Luminosity /G 35 R>>>>
-38: <</Type /XObject /Subtype /Form /Filter /FlateDecode /BBox [0 0 300 200] /Group <</Type /Group /S /Transparency /I true /CS /DeviceRGB>> /Resources <</ExtGState <<>> /Shading <<>> /XObject <<>>>>>>
+38: <</ShadingType 2 /Coords [0 0 0 100] /Extend [true true] /ColorSpace /DeviceRGB /Function <</FunctionType 2 /Domain [0 1] /C0 [1 1 1] /C1 [0 0 0] /N 1>>>>
+39: <</Type /ExtGState /ca 1 /SMask <</Type /Mask /S /Luminosity /G 37 R>>>>
+40: <</Type /XObject /Subtype /Form /Filter /FlateDecode /BBox [0 0 300 200] /Group <</Type /Group /S /Transparency /I true /CS /DeviceRGB>> /Resources <</ExtGState <<>> /Shading <<>> /XObject <<>>>>>>
   0.74509805 0.09411765 0.3647059 rg
   105 105 m
   195 105 l
@@ -1025,8 +1047,8 @@
   105 195 l
   h
   f
-39: <</Type /ExtGState /ca 0.5>>
-40: <</Type /XObject /Subtype /Form /Filter /FlateDecode /BBox [0 0 300 200] /Group <</Type /Group /S /Transparency /I true /CS /DeviceRGB>> /Resources <</ExtGState <<>> /Shading <<>> /XObject <<>>>>>>
+41: <</Type /ExtGState /ca 0.5>>
+42: <</Type /XObject /Subtype /Form /Filter /FlateDecode /BBox [0 0 300 200] /Group <</Type /Group /S /Transparency /I true /CS /DeviceRGB>> /Resources <</ExtGState <<>> /Shading <<>> /XObject <<>>>>>>
   0.14509805 0.3882353 0.92156863 rg
   260 140 m
   260 153.81 248.81 165 235 165 c
@@ -1043,8 +1065,8 @@
   273.81 115 285 126.19 285 140 c
   h
   f
-41: <</Type /ExtGState /ca 1 /BM /Multiply>>
-42: <</Type /XObject /Subtype /Form /Filter /FlateDecode /BBox [0 0 300 200] /Group <</Type /Group /S /Transparency /I true /CS /DeviceRGB>> /Resources <</ExtGState <<>> /Shading <<>> /XObject <<>>>>>>
+43: <</Type /ExtGState /ca 1 /BM /Multiply>>
+44: <</Type /XObject /Subtype /Form /Filter /FlateDecode /BBox [0 0 300 200] /Group <</Type /Group /S /Transparency /I true /CS /DeviceRGB>> /Resources <</ExtGState <<>> /Shading <<>> /XObject <<>>>>>>
   0.13333334 0.77254903 0.36862746 rg
   267 162 m
   267 173.05 258.05 182 247 182 c
@@ -1053,13 +1075,13 @@
   258.05 142 267 150.95 267 162 c
   h
   f
-43: <</ShadingType 2 /Coords [0 0 1 1] /Extend [true true] /ColorSpace /DeviceRGB /Function <</FunctionType 3 /Domain [0 1] /Bounds [0.5] /Encode [0 1 0 1] /Functions [<</FunctionType 2 /Domain [0 1] /C0 [0.11372549 0.30588236 0.84705883] /C1 [0.4862745 0.22745098 0.92941177] /N 1>> <</FunctionType 2 /Domain [0 1] /C0 [0.4862745 0.22745098 0.92941177] /C1 [0.9764706 0.4509804 0.08627451] /N 1>>]>>>>
-44: <</Type /ExtGState /ca 0.502>>
-45: <</Type /XObject /Subtype /Image /Filter /FlateDecode /DecodeParms <</Predictor 15 /Columns 60>> /Width 60 /Height 40 /ColorSpace /DeviceGray /BitsPerComponent 8>>
+45: <</ShadingType 2 /Coords [0 0 1 1] /Extend [true true] /ColorSpace /DeviceRGB /Function <</FunctionType 3 /Domain [0 1] /Bounds [0.5] /Encode [0 1 0 1] /Functions [<</FunctionType 2 /Domain [0 1] /C0 [0.11372549 0.30588236 0.84705883] /C1 [0.4862745 0.22745098 0.92941177] /N 1>> <</FunctionType 2 /Domain [0 1] /C0 [0.4862745 0.22745098 0.92941177] /C1 [0.9764706 0.4509804 0.08627451] /N 1>>]>>>>
+46: <</Type /ExtGState /ca 0.502>>
+47: <</Type /XObject /Subtype /Image /Filter /FlateDecode /DecodeParms <</Predictor 15 /Columns 60>> /Width 60 /Height 40 /ColorSpace /DeviceGray /BitsPerComponent 8>>
   2400 bytes
-46: <</N 3 /Filter /FlateDecode>>
+48: <</N 3 /Filter /FlateDecode>>
   588 bytes
-47: <</Type /StructElem /S /Figure /P 7 R /Alt (A photo) /A [<</O /Layout /BBox [10 195 40 215]>>] /K [<</Type /MCR /Pg 8 R /MCID 0>>]>>
-48: <</Type /StructElem /S /Figure /P 7 R /Alt (A code) /A [<</O /Layout /BBox [10 110 50 150]>>] /K [<</Type /MCR /Pg 17 R /MCID 0>>]>>
-49: [47 R]
-50: [48 R]
+49: <</Type /StructElem /S /Figure /P 7 R /Alt (A photo) /A [<</O /Layout /BBox [10 195 40 215]>>] /K [<</Type /MCR /Pg 8 R /MCID 0>>]>>
+50: <</Type /StructElem /S /Figure /P 7 R /Alt (A code) /A [<</O /Layout /BBox [10 110 50 150]>>] /K [<</Type /MCR /Pg 19 R /MCID 0>>]>>
+51: [49 R]
+52: [50 R]
