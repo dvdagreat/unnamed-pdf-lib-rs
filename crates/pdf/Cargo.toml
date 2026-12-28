@@ -25,6 +25,7 @@ xmp-writer.workspace = true
 xxhash-rust.workspace = true
 
 [dev-dependencies]
+fonts = { workspace = true, features = ["inter"] }
 lopdf.workspace = true
 
 [lints]

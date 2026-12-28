@@ -1776,6 +1776,7 @@ dependencies = [
  "thiserror",
  "unnamed-pdf-document",
  "unnamed-pdf-drawing",
+ "unnamed-pdf-fonts",
  "unnamed-pdf-images",
  "unnamed-pdf-layout",
  "unnamed-pdf-text",

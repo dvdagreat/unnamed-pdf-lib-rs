@@ -8,7 +8,7 @@
   "keywords": ["one", "two"],
   "sections": [
     {
-      "page": { "size": { "width": 220, "height": 120 }, "margin": 10 },
+      "page": { "size": { "width": 220, "height": 120 }, "margin": 10, "background": "#fffbeb" },
       "children": [
         {
           "type": "heading",
@@ -88,6 +88,31 @@
           "level": 2,
           "text": "Back",
           "style": { "lineHeight": 1, "fontSize": 10 }
+        }
+      ]
+    },
+    {
+      "page": { "size": { "width": 220, "height": 120 }, "margin": 10 },
+      "children": [
+        {
+          "type": "paragraph",
+          "text": "A no break space and plain spaces in justified text",
+          "style": { "textAlign": "justify", "width": 90, "lineHeight": 1 }
+        },
+        {
+          "type": "paragraph",
+          "text": "cof­fee of coffee in cof­fee",
+          "style": { "fontFamily": "Inter CFF", "lineHeight": 1 }
+        },
+        {
+          "type": "paragraph",
+          "text": "क्षत्रिय कि",
+          "style": { "fontFamily": "Devanagari", "lineHeight": 1 }
+        },
+        {
+          "type": "paragraph",
+          "text": "لا إله",
+          "style": { "fontFamily": "Arabic", "lineHeight": 1 }
         }
       ]
     }

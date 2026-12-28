@@ -28,7 +28,7 @@ fn fonts() -> Fonts {
         .emoji(bundled::emoji().unwrap())
 }
 
-const IMAGES: [(&str, &str); 9] = [
+const IMAGES: [(&str, &str); 10] = [
     ("alpha", "alpha.png"),
     ("photo", "rgb.jpg"),
     ("turned", "turned-5.jpg"),
@@ -38,6 +38,7 @@ const IMAGES: [(&str, &str); 9] = [
     ("cmyk", "cmyk.jpg"),
     ("shapes", "shapes.svg"),
     ("check", "check.svg"),
+    ("fade", "fade.svg"),
 ];
 
 fn check(name: &str) {

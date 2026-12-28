@@ -1,12 +1,12 @@
 1: <</Type /Catalog /Pages 2 R /Metadata 4 R /Lang (en) /ViewerPreferences <</DisplayDocTitle true>> /MarkInfo <</Marked true>> /StructTreeRoot 6 R /OutputIntents [<</Type /OutputIntent /S /GTS_PDFA1 /OutputConditionIdentifier (sRGB) /Info (sRGB IEC61966-2.1) /DestOutputProfile 5 R>>]>>
-2: <</Type /Pages /Count 1 /Kids [8 R]>>
+2: <</Type /Pages /Count 2 /Kids [8 R 13 R]>>
 3: <</Title (Golden) /Producer (unnamed-pdf)>>
 4: <</Type /Metadata /Subtype /XML>>
   <?xpacket begin=\"\xef\xbb\xbf\" id=\"W5M0MpCehiHzreSzNTczkc9d\"?><x:xmpmeta xmlns:x=\"adobe:ns:meta/\" x:xmptk=\"xmp-writer\"><rdf:RDF xmlns:rdf=\"http://www.w3.org/1999/02/22-rdf-syntax-ns#\"><rdf:Description rdf:about=\"\" xmlns:dc=\"http://purl.org/dc/elements/1.1/\"  xmlns:pdf=\"http://ns.adobe.com/pdf/1.3/\"  xmlns:pdfaid=\"http://www.aiim.org/pdfa/ns/id/\"  xmlns:pdfuaid=\"http://www.aiim.org/pdfua/ns/id/\"  xmlns:pdfaExtension=\"http://www.aiim.org/pdfa/ns/extension/\"  xmlns:pdfaSchema=\"http://www.aiim.org/pdfa/ns/schema#\"  xmlns:pdfaProperty=\"http://www.aiim.org/pdfa/ns/property#\" ><dc:title><rdf:Alt><rdf:li xml:lang=\"x-default\">Golden</rdf:li></rdf:Alt></dc:title><dc:language><rdf:Bag><rdf:li>en</rdf:li></rdf:Bag></dc:language><pdf:Producer>unnamed-pdf</pdf:Producer><pdfaid:part>2</pdfaid:part><pdfaid:conformance>A</pdfaid:conformance><pdfuaid:part>1</pdfuaid:part><pdfaExtension:schemas><rdf:Bag><rdf:li rdf:parseType=\"Resource\"><pdfaSchema:schema>PDF/UA Identification schema</pdfaSchema:schema><pdfaSchema:namespaceURI>http://www.aiim.org/pdfua/ns/id/</pdfaSchema:namespaceURI><pdfaSchema:prefix>pdfuaid</pdfaSchema:prefix><pdfaSchema:property><rdf:Seq><rdf:li rdf:parseType=\"Resource\"><pdfaProperty:category>internal</pdfaProperty:category><pdfaProperty:description>Part Number of ISO 14289 (PDF/UA)</pdfaProperty:description><pdfaProperty:name>part</pdfaProperty:name><pdfaProperty:valueType>Integer</pdfaProperty:valueType></rdf:li><rdf:li rdf:parseType=\"Resource\"><pdfaProperty:category>internal</pdfaProperty:category><pdfaProperty:description>Amendment Number, Colon, and four-digit year of the publication of ISO 14289 (PDF/UA)</pdfaProperty:description><pdfaProperty:name>amd</pdfaProperty:name><pdfaProperty:valueType>Text</pdfaProperty:valueType></rdf:li></rdf:Seq></pdfaSchema:property></rdf:li></rdf:Bag></pdfaExtension:schemas></rdf:Description></rdf:RDF></x:xmpmeta><?xpacket end=\"r\"?>
 5: <</N 3 /Filter /FlateDecode>>
   584 bytes
-6: <</Type /StructTreeRoot /K 7 R /ParentTreeNextKey 1 /ParentTree <</Nums [0 26 R]>>>>
-7: <</Type /StructElem /S /Document /P 6 R /K [24 R 25 R]>>
+6: <</Type /StructTreeRoot /K 7 R /ParentTreeNextKey 2 /ParentTree <</Nums [0 29 R 1 30 R]>>>>
+7: <</Type /StructElem /S /Document /P 6 R /K [26 R 27 R 28 R]>>
 8: <</Type /Page /Parent 2 R /MediaBox [0 0 220 80] /Contents 9 R /StructParents 0 /Tabs /S /Group <</Type /Group /S /Transparency /CS /DeviceRGB>> /Resources <</ExtGState <</Alpha128 12 R>> /Font <</Font10 10 R /Font11 11 R>> /XObject <<>>>>>>
 9: <</Filter /FlateDecode>>
   /P <<
@@ -44,16 +44,40 @@
   (\\002) Tj
   ET
   EMC
-10: <</Type /Font /Subtype /Type0 /BaseFont /XNKARR+Inter-Regular /Encoding /Identity-H /DescendantFonts [14 R] /ToUnicode 17 R>>
-11: <</Type /Font /Subtype /Type3 /FontBBox [35 -250 1242 952] /FontMatrix [0.0009765625 0 0 0.0009765625 0 0] /FirstChar 0 /LastChar 2 /Widths [1275 1275 1275] /FontDescriptor 22 R /ToUnicode 23 R /Encoding <</Type /Encoding /Differences [0 /g0 /g1 /g2]>> /CharProcs <</g0 18 R /g1 20 R /g2 21 R>> /Resources <</ExtGState <<>> /Shading <</Shading19 19 R>> /XObject <<>>>>>>
+10: <</Type /Font /Subtype /Type0 /BaseFont /XNKARR+Inter-Regular /Encoding /Identity-H /DescendantFonts [16 R] /ToUnicode 19 R>>
+11: <</Type /Font /Subtype /Type3 /FontBBox [35 -250 1242 952] /FontMatrix [0.0009765625 0 0 0.0009765625 0 0] /FirstChar 0 /LastChar 2 /Widths [1275 1275 1275] /FontDescriptor 24 R /ToUnicode 25 R /Encoding <</Type /Encoding /Differences [0 /g0 /g1 /g2]>> /CharProcs <</g0 20 R /g1 22 R /g2 23 R>> /Resources <</ExtGState <<>> /Shading <</Shading21 21 R>> /XObject <<>>>>>>
 12: <</Type /ExtGState /ca 0.5019608 /CA 0.5019608>>
-13: <</Filter /FlateDecode>>
+13: <</Type /Page /Parent 2 R /MediaBox [0 0 220 80] /Contents 14 R /StructParents 1 /Tabs /S /Resources <</ExtGState <<>> /Font <</Font10 10 R /Font11 11 R>> /XObject <<>>>>>>
+14: <</Filter /FlateDecode>>
+  /P <<
+    /MCID 0
+  >> BDC
+  BT
+  0 0 0 rg
+  /Font11 10 Tf
+  1 0 0 1 10 61.362305 Tm
+  (\\000) Tj
+  /Font11 10 Tf
+  1 0 0 1 22.451172 61.362305 Tm
+  (\\000) Tj
+  /Font10 10 Tf
+  1 0 0 1 34.902344 61.362305 Tm
+  (\\000\\006) Tj
+  /Font11 10 Tf
+  1 0 0 1 37.714844 61.362305 Tm
+  (\\001) Tj
+  /Font11 10 Tf
+  1 0 0 1 50.166016 61.362305 Tm
+  (\\001) Tj
+  ET
+  EMC
+15: <</Filter /FlateDecode>>
   22 bytes
-14: <</Type /Font /Subtype /CIDFontType2 /BaseFont /XNKARR+Inter-Regular /CIDSystemInfo <</Registry (Adobe) /Ordering (Identity) /Supplement 0>> /FontDescriptor 15 R /DW 0 /CIDToGIDMap 13 R /W [0 [656.25 641.60156 875.97656 242.1875 242.1875 583.0078 281.25 561.52344 590.8203 612.3047 599.6094]]>>
-15: <</Type /FontDescriptor /FontName /XNKARR+Inter-Regular /Flags 4 /FontBBox [-738.76953 -322.26562 2583.0078 1107.9102] /ItalicAngle 0 /Ascent 968.75 /Descent -241.21094 /CapHeight 727.53906 /StemV 80 /FontFile2 16 R>>
-16: <</Filter /FlateDecode /Length1 2612>>
+16: <</Type /Font /Subtype /CIDFontType2 /BaseFont /XNKARR+Inter-Regular /CIDSystemInfo <</Registry (Adobe) /Ordering (Identity) /Supplement 0>> /FontDescriptor 17 R /DW 0 /CIDToGIDMap 15 R /W [0 [656.25 641.60156 875.97656 242.1875 242.1875 583.0078 281.25 561.52344 590.8203 612.3047 599.6094]]>>
+17: <</Type /FontDescriptor /FontName /XNKARR+Inter-Regular /Flags 4 /FontBBox [-738.76953 -322.26562 2583.0078 1107.9102] /ItalicAngle 0 /Ascent 968.75 /Descent -241.21094 /CapHeight 727.53906 /StemV 80 /FontFile2 18 R>>
+18: <</Filter /FlateDecode /Length1 2612>>
   2612 bytes
-17: <</Filter /FlateDecode>>
+19: <</Filter /FlateDecode>>
   %!PS-Adobe-3.0 Resource-CMap
   %%DocumentNeededResources: procset CIDInit
   %%IncludeResource: procset CIDInit
@@ -94,7 +118,7 @@
   end
   %%EndResource
   %%EOF
-18: <</Filter /FlateDecode>>
+20: <</Filter /FlateDecode>>
   1275 0 d0
   q
   64 -192 m
@@ -125,7 +149,7 @@
   W
   n
   1.1053009 0 0 1.1053009 -68.916306 19.429504 cm
-  /Shading19 sh
+  /Shading21 sh
   Q
   0.92156863 0.56078434 0 rg
   1088.6 661.2 m
@@ -294,8 +318,8 @@
   h
   f
   Q
-19: <</ShadingType 3 /Coords [638 299 241.5 638 299 483] /Extend [true true] /ColorSpace /DeviceRGB /Function <</FunctionType 3 /Domain [0 1] /Bounds [0.8399658] /Encode [0 1 0 1] /Functions [<</FunctionType 2 /Domain [0 1] /C0 [0.99215686 0.8784314 0.1882353] /C1 [0.96862745 0.7529412 0.16862746] /N 1>> <</FunctionType 2 /Domain [0 1] /C0 [0.96862745 0.7529412 0.16862746] /C1 [0.95686275 0.63529414 0.13725491] /N 1>>]>>>>
-20: <</Filter /FlateDecode>>
+21: <</ShadingType 3 /Coords [638 299 241.5 638 299 483] /Extend [true true] /ColorSpace /DeviceRGB /Function <</FunctionType 3 /Domain [0 1] /Bounds [0.8399658] /Encode [0 1 0 1] /Functions [<</FunctionType 2 /Domain [0 1] /C0 [0.99215686 0.8784314 0.1882353] /C1 [0.96862745 0.7529412 0.16862746] /N 1>> <</FunctionType 2 /Domain [0 1] /C0 [0.96862745 0.7529412 0.16862746] /C1 [0.95686275 0.63529414 0.13725491] /N 1>>]>>>>
+22: <</Filter /FlateDecode>>
   1275 0 d0
   q
   160 -224 m
@@ -692,7 +716,7 @@
   h
   f
   Q
-21: <</Filter /FlateDecode>>
+23: <</Filter /FlateDecode>>
   1275 0 d0
   q
   0 -192 m
@@ -819,8 +843,8 @@
   h
   f
   Q
-22: <</Type /FontDescriptor /FontName /NotoColorEmoji /Flags 4 /FontBBox [35 -250 1242 952] /ItalicAngle 0 /Ascent 950 /Descent -250 /CapHeight 717 /StemV 0>>
-23: <</Filter /FlateDecode>>
+24: <</Type /FontDescriptor /FontName /NotoColorEmoji /Flags 4 /FontBBox [35 -250 1242 952] /ItalicAngle 0 /Ascent 950 /Descent -250 /CapHeight 717 /StemV 0>>
+25: <</Filter /FlateDecode>>
   %!PS-Adobe-3.0 Resource-CMap
   %%DocumentNeededResources: procset CIDInit
   %%IncludeResource: procset CIDInit
@@ -854,6 +878,8 @@
   end
   %%EndResource
   %%EOF
-24: <</Type /StructElem /S /P /P 7 R /K [<</Type /MCR /Pg 8 R /MCID 0>>]>>
-25: <</Type /StructElem /S /P /P 7 R /K [<</Type /MCR /Pg 8 R /MCID 1>>]>>
-26: [24 R 25 R]
+26: <</Type /StructElem /S /P /P 7 R /K [<</Type /MCR /Pg 8 R /MCID 0>>]>>
+27: <</Type /StructElem /S /P /P 7 R /K [<</Type /MCR /Pg 8 R /MCID 1>>]>>
+28: <</Type /StructElem /S /P /P 7 R /K [<</Type /MCR /Pg 13 R /MCID 0>>]>>
+29: [26 R 27 R]
+30: [28 R]

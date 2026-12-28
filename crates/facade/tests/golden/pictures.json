@@ -43,7 +43,8 @@
           "decorative": true,
           "style": { "width": 20, "color": "#dc262680" }
         },
-        { "type": "qrCode", "text": "a", "description": "A code", "style": { "width": 40 } }
+        { "type": "qrCode", "text": "a", "description": "A code", "style": { "width": 40 } },
+        { "type": "image", "name": "fade", "decorative": true, "style": { "width": 30 } }
       ]
     }
   ]

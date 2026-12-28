@@ -16,7 +16,8 @@
           "type": "paragraph",
           "text": "❤️",
           "style": { "fontSize": 12, "color": "#00000080", "lineHeight": 1 }
-        }
+        },
+        { "type": "paragraph", "text": "😀😀 👍🏽👍🏽", "style": { "fontSize": 10, "lineHeight": 1 } }
       ]
     }
   ]
