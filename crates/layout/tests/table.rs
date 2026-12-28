@@ -1,8 +1,8 @@
 #![allow(clippy::unwrap_used)]
 
 use document::{
-    Cell, Color, Column, Container, Document, Edges, PageSize, Paragraph, Row, Section, Table,
-    TextAlign, VerticalAlign, pt,
+    Cell, Color, Column, Component, Container, Document, Edges, PageSize, Paragraph, Row, Section,
+    Table, TextAlign, VerticalAlign, pt,
 };
 use layout::{CellNames, Layout, Page, PaintItem, PaintedText, TagKind, layout};
 use text::{FontFamily, Fonts};
@@ -14,13 +14,15 @@ const WIDTH: f32 = 200.0;
 const HEIGHT: f32 = 100.0;
 
 fn arrange(table: Table) -> Layout {
+    arrange_any(table.cell_padding(Edges::ZERO))
+}
+
+fn arrange_any(component: impl Into<Component>) -> Layout {
     let family = FontFamily::new("Inter", fonts::INTER.regular)
         .and_then(|family| family.bold(fonts::INTER.bold))
         .unwrap();
     let size = PageSize::new(pt(WIDTH + 2.0 * MARGIN), pt(HEIGHT + 2.0 * MARGIN));
-    let section = Section::new(size)
-        .margin(pt(MARGIN))
-        .child(table.cell_padding(Edges::ZERO));
+    let section = Section::new(size).margin(pt(MARGIN)).child(component);
     layout(
         &Document::new().section(section),
         &Fonts::new().family(family),
@@ -116,6 +118,23 @@ fn automatic_columns_follow_their_content() {
         &column_starts(&with_share, &[30.0, 5.0, 40.0]),
         &[0.0, 30.0, 160.0],
     );
+}
+
+#[test]
+fn columns_keep_a_width_that_only_rounding_makes_too_wide() {
+    let table = Table::new().cell_padding(Edges::ZERO).row([
+        block(5.9, 5.0),
+        block(12.2, 5.0),
+        block(12.9, 5.0),
+    ]);
+    let narrow = Container::new().padding(pt(3.3)).child(table);
+    let layout = arrange_any(Container::row().child(narrow));
+    let starts: Vec<f32> = boxes(&layout.pages[0])
+        .iter()
+        .map(|found| found[0])
+        .collect();
+    assert_close(&starts, &[3.3, 9.2, 21.4]);
+    assert_eq!(layout.problems, []);
 }
 
 #[test]
