@@ -95,6 +95,7 @@ Times are IST. Unit and integration tests are part of each feature and not liste
 | T-058 | Compress the tags to make files with large tables smaller, see L-006 | Done | 2026-12-27 20:11 | 2026-12-27 23:14 | 2026-12-27 23:14 |
 | T-059 | Padding in the style of a table cell is ignored, only the cell padding counts | Done | 2026-12-28 04:24 | 2026-12-28 05:21 | 2026-12-28 05:21 |
 | T-061 | Table columns lose their width when they fill the table exactly | Done | 2026-12-29 00:47 | 2026-12-29 01:06 | 2026-12-29 01:06 |
+| T-064 | Decide on a limit for extremely large lengths, which can overflow | To do | 2026-12-29 01:51 |  |  |
 
 ## Release
 
