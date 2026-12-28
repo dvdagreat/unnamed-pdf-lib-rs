@@ -597,3 +597,13 @@ An absolute component was cut at the end of the content area and continued on th
 Now it is drawn in one piece on the page it belongs to, and it can cover the margins. That is the page where it starts, or with only a `bottom` distance the page of the edge it is measured from. If it is too tall for the rest of the page, it still continues and is reported as before.
 
 A component with both `top` and `bottom` and no height is different. It fills the box around it, so it continues on other pages together with that box.
+
+## D-064: Columns keep their width when nothing can shrink
+
+Decision, 2026-12-29 00:40
+
+The weekly tests stopped at an assertion in Taffy. The cause was in our own tables. Boxes with a fixed width, for example, give a column that cannot become narrower. If a table is exactly as wide as such columns, rounding can make it a tiny bit too narrow. The code then divided the free space by the difference between the widest and the narrowest width, which is zero, and the column got a width that is not a number.
+
+Taffy checks this only in debug builds. In a release build the layout is often still right, because the bad width was only used while measuring. Otherwise the PDF contains `NaN`, and the columns after that one are missing. Of 9,000 random tables with fixed boxes inside rows and other tables, 6 had such a width and 2 of them gave a broken PDF.
+
+Such columns now keep the width of their content. All other widths are computed as before.
