@@ -1,7 +1,8 @@
 #![allow(clippy::unwrap_used)]
 
 use document::{
-    Align, Color, Container, Document, Heading, PageSize, Paragraph, Position, Section, pt,
+    Align, Color, Container, Dimension, Document, Heading, PageSize, Paragraph, Position, Section,
+    pt,
 };
 use layout::{LayoutError, Page, PaintItem, PaintedBox, PaintedText, layout};
 use text::{FontFamily, Fonts};
@@ -251,6 +252,44 @@ fn absolute_blocks_follow_the_block_they_belong_to() {
         is_close(tops[0], 1.0) && is_close(tops[1], 33.0),
         "{tops:?}"
     );
+}
+
+#[test]
+fn absolute_blocks_reach_into_the_margins() {
+    let strip = block(PAGE_HEIGHT + 2.0 * MARGIN)
+        .position(Position::Absolute)
+        .top(pt(-MARGIN))
+        .left(pt(-MARGIN))
+        .width(pt(5.0));
+    let note = lines(1).position(Position::Absolute).bottom(pt(-LINE));
+    let pages = pages(page().child(strip).child(note));
+    assert_eq!(pages.len(), 1);
+
+    let strip = boxes(&pages[0])[0];
+    assert_eq!(strip.visible, None);
+    assert!(is_close(strip.rect.y, 0.0), "{:?}", strip.rect);
+    let baseline = texts(&pages[0])[0].runs[0].baseline;
+    assert!(baseline > MARGIN + PAGE_HEIGHT, "{baseline}");
+}
+
+#[test]
+fn absolute_blocks_between_two_edges_continue_with_their_parent() {
+    let cover = block(0.0)
+        .height(Dimension::Auto)
+        .position(Position::Absolute)
+        .top(pt(0.0))
+        .bottom(pt(0.0))
+        .width(pt(5.0));
+    let parent = Container::new()
+        .position(Position::Relative)
+        .child(cover)
+        .child(lines(12));
+    let pages = pages(page().child(parent));
+    let heights: Vec<f32> = pages
+        .iter()
+        .map(|page| boxes(page)[0].visible.unwrap().height)
+        .collect();
+    assert_eq!(heights, [100.0, 20.0]);
 }
 
 #[test]

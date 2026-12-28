@@ -8,12 +8,12 @@ page 1, content 10.00 10.00 200.00 x 100.00
   box 202.00 67.00 5.00 x 5.00 fill #dc2626ff
   box 100.00 69.00 4.00 x 9.00 fill #f97316ff
   box 90.00 69.00 4.00 x 42.00 visible 90.00 69.00 4.00 x 41.00 fill #2563ebff
-  box 130.00 80.00 50.00 x 31.00 visible 130.00 80.00 50.00 x 30.00 fill #dbeafeff
+  box 130.00 80.00 50.00 x 36.53 fill #dbeafeff
   text 133.00 92.69 width 17.02 size 10 #000000ff "In a"
   text 150.02 92.69 width 2.81 size 10 #000000ff " "
   text 133.00 104.79 width 29.92 size 10 #000000ff "badge"
   box 133.00 107.20 44.00 x 1.00 fill #d1d5dbff
-  image 133.00 108.20 8.00 x 5.33 visible 10.00 10.00 200.00 x 100.00
+  image 133.00 108.20 8.00 x 5.33
 page 2, content 10.00 10.00 200.00 x 100.00
   box 10.00 9.00 200.00 x 57.00 visible 10.00 10.00 200.00 x 56.00 fill #dcfce7ff
   text 14.00 18.64 width 31.39 size 10 #000000ff "Card 5"
@@ -26,8 +26,6 @@ page 2, content 10.00 10.00 200.00 x 100.00
   text 19.00 63.64 width 32.21 size 10 #000000ff "Moved"
   box 79.00 56.00 3.00 x 3.00 fill #dc2626ff
   text 10.00 74.64 width 23.03 size 10 #000000ff "After"
-  box 130.00 9.00 50.00 x 7.53 visible 130.00 10.00 50.00 x 6.53 fill #dbeafeff
-  image 133.00 8.20 8.00 x 5.33 visible 10.00 10.00 200.00 x 100.00
 page 3, content 10.00 10.00 200.00 x 100.00
   box 10.00 10.00 100.00 x 24.00 border 2.00 #dc2626ff
   text 17.00 25.64 width 43.04 size 10 #000000ff "Too wide"
