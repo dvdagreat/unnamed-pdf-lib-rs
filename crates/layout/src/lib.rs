@@ -20,6 +20,7 @@ mod table;
 mod tags;
 mod text_block;
 mod tree;
+mod visit;
 
 use std::collections::VecDeque;
 

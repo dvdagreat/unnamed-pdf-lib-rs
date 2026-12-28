@@ -2,9 +2,10 @@
 
 use std::collections::HashSet;
 
-use document::{Component, Document, Link, TextBlock};
+use document::{Component, Document, Link};
 
 use crate::problem::{ProblemKind, Problems};
+use crate::visit::{Part, visit_parts};
 
 /// Schemes that run code or open local files.
 const UNSAFE_SCHEMES: [&str; 4] = ["javascript", "vbscript", "data", "file"];
@@ -22,7 +23,16 @@ impl<'a> LinkTargets<'a> {
         let mut targets = Self::default();
         let mut links = Vec::new();
         for component in top_level(document) {
-            targets.visit(component, None, &mut links);
+            visit_parts(component, None, &mut |element, part| match part {
+                Part::Box(style) => {
+                    targets.ids.extend(style.id.as_deref());
+                    links.extend(style.link.as_deref().map(|link| (element, link)));
+                }
+                Part::Text(text) => {
+                    let spans = text.spans.iter().filter_map(|span| span.link.as_deref());
+                    links.extend(spans.map(|link| (element, link)));
+                }
+            });
         }
         for (element, link) in links {
             match link {
@@ -39,30 +49,6 @@ impl<'a> LinkTargets<'a> {
             }
         }
         targets
-    }
-
-    fn visit(
-        &mut self,
-        component: &'a Component,
-        around: Option<&'a str>,
-        links: &mut Vec<(Option<&'a str>, &'a Link)>,
-    ) {
-        let style = component.box_style();
-        let element = style.id.as_deref().or(around);
-        self.ids.extend(style.id.as_deref());
-        links.extend(style.link.as_deref().map(|link| (element, link)));
-        let mut in_text = |text: &'a TextBlock| {
-            let spans = text.spans.iter().filter_map(|span| span.link.as_deref());
-            links.extend(spans.map(|link| (element, link)));
-        };
-        match component {
-            Component::Heading(heading) => in_text(&heading.content),
-            Component::Paragraph(paragraph) => in_text(&paragraph.content),
-            _ => {}
-        }
-        for child in component.children() {
-            self.visit(child, element, links);
-        }
     }
 
     /// Whether a click on the link can lead somewhere.
