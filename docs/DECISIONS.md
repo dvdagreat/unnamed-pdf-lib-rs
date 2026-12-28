@@ -577,3 +577,13 @@ The first complete run on GitHub caught 2,699 of 2,850 changes that compile, or 
 Hurdle, 2026-12-28 07:47
 
 The weekly fuzzing found a design with a `shrink` of more than 60 digits. It was read as infinity, so it could not be saved again. The same happened with a length that only became too large in points, such as `3e38in`. Both are now errors that name the place in the design, as was already the case for lengths in plain points. In the Rust interface such values were already reported by `render`.
+
+## D-062: One setting turns the layout around for Arabic and Hebrew
+
+Decision, 2026-12-28 12:10
+
+Text in Arabic or Hebrew was already set from right to left, but rows and tables still started on the left. Putting the cells in reverse order looks right on paper, but screen readers and copied text then get the columns in the wrong order.
+
+`Document::reading_direction` (`readingDirection` in JSON) now starts rows, tables, lists, boxes with a fixed width and all lines on the right. This includes lines that begin with a number or a Latin word, as with `direction: rtl` in CSS. The content keeps its order. Viewers are told as well, so that they show facing pages in the right order.
+
+`left` and `right` in margins, padding and positions stay as they are, as in CSS. The direction is not taken from the language, so a change of the language never moves anything.
