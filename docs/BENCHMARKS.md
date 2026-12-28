@@ -33,6 +33,21 @@ The memory includes the program, the document and the PDF.
 
 Time and memory grow in step with the size of the document.
 
+## Templates
+
+`cargo run --release -p unnamed-pdf-benchmarks --bin templates`
+
+An invoice is either filled from a template that was read once, or loaded each time from the JSON of the finished document. Reading the template takes 0.2 ms. Other programs used the machine during this measurement, so only compare the lines with each other.
+
+| Source | Items | Document | With rendering | Peak memory |
+| --- | --- | --- | --- | --- |
+| JSON | 5 | 0.04 ms | 3.3 ms | 9 MB |
+| Template | 5 | 0.04 ms | 2.8 ms | 10 MB |
+| JSON | 100 | 0.16 ms | 10.3 ms | 10 MB |
+| Template | 100 | 0.31 ms | 11.4 ms | 11 MB |
+| JSON | 10,000 | 29 ms | 0.88 s | 95 MB |
+| Template | 10,000 | 53 ms | 0.96 s | 106 MB |
+
 ## A busy server
 
 `cargo run --release -p unnamed-pdf-benchmarks --bin load -- [threads] [seconds]`

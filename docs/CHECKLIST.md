@@ -76,6 +76,7 @@ Times are IST. Unit and integration tests are part of each feature and not liste
 | --- | --- | --- | --- | --- | --- |
 | T-034 | Load and save documents | Done | 2026-12-27 17:06 | 2026-12-27 21:24 | 2026-12-27 21:24 |
 | T-035 | Versioned format with a published schema | Done | 2026-12-27 17:06 | 2026-12-27 21:24 | 2026-12-27 21:24 |
+| T-063 | Templates: fill in values, repeat for each item, show only if a value exists | Done | 2026-12-29 01:41 | 2026-12-29 01:41 | 2026-12-29 01:41 |
 
 ## Quality
 

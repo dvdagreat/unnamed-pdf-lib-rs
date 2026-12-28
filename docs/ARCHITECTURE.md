@@ -23,7 +23,7 @@ Each stage takes the output of the one before it and knows nothing about the lat
 | Crate | Job | Main dependencies |
 | --- | --- | --- |
 | `document` | Components, styles, units, colors | none |
-| `json` | Loads and saves documents, checks the format | serde, serde_json |
+| `json` | Loads and saves documents, checks the format, fills templates with data | serde, serde_json |
 | `text` | Font loading, fallback, shaping, right to left text, line breaks | harfrust, skrifa, icu_segmenter, unicode-bidi |
 | `drawing` | Shapes, gradients, clips and masks of vector drawings | none |
 | `images` | Checks PNG, JPEG and SVG files and prepares them for a PDF | png, zune-jpeg, flate2, usvg (optional) |
@@ -37,6 +37,14 @@ Each stage takes the output of the one before it and knows nothing about the lat
 These are working names. Final crate names depend on the library name.
 
 Tests and examples live in the crate that they belong to. Fuzz targets are in `fuzz`, outside of the workspace, because they need nightly Rust.
+
+## Templates
+
+A template is read once into a tree of the design, with the places for data already found. `template/place.rs` lists where data is allowed. Everything else is fixed, so data can never make a design invalid.
+
+Filling reads this tree with the same types as a JSON document, and puts in values, leaves out hidden parts and repeats parts on the way. The filled design never exists as JSON. `template/scope.rs` is the only part that looks up names. What the data lacks travels in `Document::data_problems` to `Output::problems`.
+
+A new field of the format that can have values needs a line in `place.rs`.
 
 ## Layout
 

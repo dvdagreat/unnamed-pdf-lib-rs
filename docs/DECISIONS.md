@@ -643,3 +643,28 @@ Time for a report with 201 pages and 40 chapters, on one core:
 | In the same section | 321 ms | 523 ms |
 
 The highest memory use was 37 MB in all four cases.
+
+## D-066: Templates are designs with places for data
+
+Decision, 2026-12-29 01:31
+
+A design can now be read once with `json::Template::read` and filled for every customer with `fill`. It is the format of a document with `{{customer.name}}` in text and the fields `showIf`, `showUnless` and `repeat`. Documents do not change: `json::read` still takes `{{` as text, and says that a design with one of the new fields is a template.
+
+What the design can say:
+
+- Values work only where text is content. Sizes, colors, names of fonts, the language, names of layers and the text of list markers are fixed, so data can never make a design invalid.
+- The place of `pageOf` can have values after the `#`, as in `#chapter-{{chapter.id}}`, so a contents page can be repeated over the chapters.
+- `{{{{` prints two braces. Names cannot have punctuation other than `_` and `-`, so a mistake is not taken for a name.
+- The item of `"repeat": "item in items"` always has a name. With bare names, a field that an item lacks would silently show a value of the same name from outside. A repeat inside of another one has to use a different name.
+- Conditions on a repeated element are checked for each item. Those that do not use the item also decide whether the list is needed at all, so a list that is not needed is not reported as missing.
+- Table cells cannot be hidden or repeated, because the cells after them would move to other columns.
+
+What happens with data:
+
+- The library does not format anything. Numbers print as the JSON writes them. For this, the data is turned into JSON text and numbers are taken from there, because a price of `0.1` in a Rust `f32` would otherwise print as `0.10000000149011612`. This needs the feature `raw_value` of serde_json.
+- A missing value is blank and reported once, with all places that use it and the number of items that lack it. Everything inside of null is null and not reported.
+- Titles, ids, links and descriptions that end up blank are left out, as if the design did not have them. So a blank title or description gives the usual accessibility warning.
+- Links that cannot work, unknown images and texts that are too long for a QR code were already reported without an error. If an id appears twice, links lead to the first one.
+- A PDF needs a page. If no section is shown, the document has one empty page with the style of the first section, and this is reported.
+
+The filled design does not exist as JSON in between. The types of the format read it directly from the template and the data, which keeps the rules for documents and templates the same and long lists cheap.

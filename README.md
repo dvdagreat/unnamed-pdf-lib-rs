@@ -33,7 +33,7 @@ The feature `emoji` adds a font with color emoji: `Fonts::new().family(bundled::
 
 ## JSON
 
-A document can be saved as JSON, for example by a website, and loaded later. [invoice.json](crates/facade/examples/invoice.json) is an example, and [docs/schema](docs/schema) has a JSON schema.
+A document can be saved as JSON, for example by a website, and loaded later. [invoice.json](crates/facade/examples/invoice.json) is an example, and [docs/schema](docs/schema) has JSON schemas of documents and templates.
 
 ```rust
 let document = json::read(&design)?.image("logo", Image::new(&logo)?);
@@ -41,6 +41,32 @@ let output = render(&document, &fonts)?;
 ```
 
 JSON holds only the names of images. The program gives the images to the document. If a design has a mistake, the error says where: ``line 12, column 40, at `sections[0].children[2].style.width`: `12 apples` is not a length``.
+
+## Templates
+
+A template is a design in the same JSON format with places for data. It is checked once and can then be filled for every customer.
+
+```rust
+let template = json::Template::read(&design)?;
+let document = template.fill(&customer)?;
+let output = render(&document, &fonts)?;
+```
+
+The data is a struct that serde can serialize, a map or a JSON value.
+
+| In the design | What it does |
+| --- | --- |
+| `"text": "Dear {{customer.name}},"` | Shows a value. It works in all text, links, ids, image names and QR codes. `{{items.0.name}}` takes the first item of a list, and `{{{{` prints two braces |
+| `"showIf": "customer.vatNumber"` | Shows a component, table row, list item, piece of text, section, layer or the watermark only if the value exists |
+| `"showUnless": "customer.vatNumber"` | The opposite |
+| `"repeat": "item in items"` | Shows it once for each item. Inside, `{{item.name}}` is a value of the item. It can be nested, such as `line in item.lines` |
+
+- Text and numbers print as they are. The program formats money and dates.
+- A value that the data lacks is left blank and listed in `Output::problems`. Null is blank on purpose and not listed.
+- Null, false, empty text, empty lists and empty objects do not count as existing. 0 does.
+- A cell cannot be hidden, because the next one would move to its column. Hide the content of the cell instead.
+
+A design can have mistakes in parts that are rarely shown, such as an unknown font. Render it once with data that shows everything. [invoice_template.json](crates/facade/examples/invoice_template.json) is an example, and [template.rs](crates/facade/examples/template.rs) fills it for two customers.
 
 ## Images and icons
 
