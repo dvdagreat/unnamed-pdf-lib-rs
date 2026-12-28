@@ -2,7 +2,7 @@
 
 use std::collections::VecDeque;
 
-use document::{BoxStyle, Color, Component, Divider, Position, ReadingDirection};
+use document::{BoxStyle, Color, Component, Dimension, Divider, Position, ReadingDirection};
 use taffy::{AvailableSpace, Display, Style, TaffyTree};
 use text::Line;
 
@@ -117,6 +117,14 @@ impl Block<'_> {
 
     pub(crate) fn right(&self) -> f32 {
         self.x + self.width
+    }
+
+    /// Whether the height comes from the distances to the block around it.
+    pub(crate) fn is_stretched(&self) -> bool {
+        let BoxStyle { inset, height, .. } = self.style;
+        inset.top != Dimension::Auto
+            && inset.bottom != Dimension::Auto
+            && *height == Dimension::Auto
     }
 
     pub(crate) fn is_out_of_flow(&self) -> bool {

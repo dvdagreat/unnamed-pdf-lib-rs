@@ -12,7 +12,7 @@ use crate::list::Marker;
 use crate::tree::{Block, BlockContent, TableRow, TableRows, TextLines};
 
 /// Differences below this many points are rounding noise.
-const TOLERANCE: f32 = 0.01;
+pub(crate) const TOLERANCE: f32 = 0.01;
 
 pub(crate) const PAGE_LIMIT: usize = 100_000;
 
@@ -49,6 +49,21 @@ impl Pages {
     #[allow(clippy::cast_precision_loss)]
     pub(crate) fn top_of(self, index: usize) -> f32 {
         index as f32 * self.height
+    }
+
+    /// The page that an absolute block belongs to. A block between the top and the
+    /// bottom of another one continues on other pages with it and has none.
+    pub(crate) fn home_of(self, block: &Block<'_>) -> Option<usize> {
+        if !block.is_out_of_flow() || block.is_stretched() {
+            return None;
+        }
+        let inset = block.style.inset;
+        Some(match (inset.top, inset.bottom) {
+            (Dimension::Auto, Dimension::Length(distance)) => {
+                self.last_index_before(block.bottom() + distance.points())
+            }
+            _ => self.index_at(block.y),
+        })
     }
 
     fn next_top(self, y: f32) -> f32 {
@@ -505,7 +520,7 @@ fn move_absolute_blocks(blocks: &mut [Block<'_>], positioned: Movement) {
             let inset = block.style.inset;
             let has_bottom = inset.bottom != Dimension::Auto;
             let has_top = inset.top != Dimension::Auto;
-            if has_top && has_bottom && block.style.height == Dimension::Auto {
+            if block.is_stretched() {
                 block.height += positioned.bottom - positioned.top;
             }
             let shift = if has_bottom && !has_top {

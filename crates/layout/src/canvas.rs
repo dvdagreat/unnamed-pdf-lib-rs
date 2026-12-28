@@ -3,7 +3,7 @@
 use document::{Border, BoxStyle, Color, Divider, LinePattern, TableLines};
 
 use crate::divider;
-use crate::fragment::{PAGE_LIMIT, Pages, translate};
+use crate::fragment::{PAGE_LIMIT, Pages, TOLERANCE, translate};
 use crate::link::LinkTargets;
 use crate::list::Marker;
 use crate::paint::{
@@ -20,15 +20,21 @@ pub(crate) struct Canvas<'l> {
     pages: Pages,
     /// Where the content starts on each page.
     content: Rect,
+    /// The height of the page below the content.
+    room_below: f32,
+    /// The page that an absolute component stays on.
+    fixed_page: Option<usize>,
     items: Vec<Vec<PaintItem>>,
 }
 
 impl<'l> Canvas<'l> {
-    pub(crate) fn new(content: Rect, links: &'l LinkTargets<'l>) -> Self {
+    pub(crate) fn new(content: Rect, room_below: f32, links: &'l LinkTargets<'l>) -> Self {
         Self {
             links,
             pages: Pages::new(content.height),
             content,
+            room_below,
+            fixed_page: None,
             items: vec![Vec::new()],
         }
     }
@@ -37,7 +43,7 @@ impl<'l> Canvas<'l> {
     pub(crate) fn single(origin: Rect, links: &'l LinkTargets<'l>) -> Self {
         Self {
             pages: Pages::endless(),
-            ..Self::new(origin, links)
+            ..Self::new(origin, 0.0, links)
         }
     }
 
@@ -52,6 +58,8 @@ impl<'l> Canvas<'l> {
     /// Paints blocks and frees their memory along the way.
     pub(crate) fn paint(&mut self, blocks: Vec<Block<'_>>) -> Result<(), LayoutError> {
         for block in blocks {
+            let surrounding_page = self.fixed_page;
+            self.fixed_page = surrounding_page.or_else(|| self.only_page_of(&block));
             let opacity = block.style.opacity;
             if opacity < 1.0 {
                 let counts: Vec<usize> = self.items.iter().map(Vec::len).collect();
@@ -60,8 +68,27 @@ impl<'l> Canvas<'l> {
             } else {
                 self.paint_block(block)?;
             }
+            self.fixed_page = surrounding_page;
         }
         Ok(())
+    }
+
+    /// Finds the page that shows all of an absolute component, margins included.
+    fn only_page_of(&self, block: &Block<'_>) -> Option<usize> {
+        let page = self.pages.home_of(block)?;
+        let end = self.pages.top_of(page + 1) + self.room_below;
+        let bottom = block.bottom().max(block.content.bottom());
+        (bottom <= end + TOLERANCE).then_some(page)
+    }
+
+    fn page_at(&self, y: f32) -> usize {
+        self.fixed_page.unwrap_or_else(|| self.pages.index_at(y))
+    }
+
+    /// The page that holds the last part of something that ends at `bottom`.
+    fn last_page_before(&self, bottom: f32) -> usize {
+        self.fixed_page
+            .unwrap_or_else(|| self.pages.last_index_before(bottom))
     }
 
     fn paint_block(&mut self, mut block: Block<'_>) -> Result<(), LayoutError> {
@@ -98,8 +125,8 @@ impl<'l> Canvas<'l> {
 
     /// The part of a rectangle on each page, in the coordinates of the page.
     fn parts_of(&self, rect: Rect) -> Vec<(usize, Rect)> {
-        let first = self.pages.index_at(rect.y);
-        let last = self.pages.last_index_before(rect.bottom()).max(first);
+        let first = self.page_at(rect.y);
+        let last = self.last_page_before(rect.bottom()).max(first);
         if first == last {
             let y = self.local_y(rect.y, first);
             return vec![(first, Rect { y, ..rect })];
@@ -125,7 +152,7 @@ impl<'l> Canvas<'l> {
         if let Some(id) = &block.style.id
             && self.links.is_linked(id)
         {
-            let page = self.pages.index_at(rect.y);
+            let page = self.page_at(rect.y);
             let target = PaintItem::LinkTarget {
                 id: id.clone(),
                 x: rect.x,
@@ -150,7 +177,7 @@ impl<'l> Canvas<'l> {
 
     /// `top` is where the line of the marker starts.
     fn paint_marker(&mut self, marker: Marker, top: f32, baseline: f32) -> Result<(), LayoutError> {
-        let page = self.pages.index_at(top);
+        let page = self.page_at(top);
         let baseline = self.local_y(baseline, page);
         self.add(page, marker.paint(self.content.x, baseline))
     }
@@ -256,11 +283,8 @@ impl<'l> Canvas<'l> {
     }
 
     fn paint_box(&mut self, painted: &PaintedBox) -> Result<(), LayoutError> {
-        let first = self.pages.index_at(painted.rect.y);
-        let last = self
-            .pages
-            .last_index_before(painted.rect.bottom())
-            .max(first);
+        let first = self.page_at(painted.rect.y);
+        let last = self.last_page_before(painted.rect.bottom()).max(first);
         for page in first..=last {
             let part = self.part_on_page(painted, page, first == last);
             self.add(page, PaintItem::Box(part))?;
@@ -276,8 +300,8 @@ impl<'l> Canvas<'l> {
         if area.width <= 0.0 || area.height <= 0.0 {
             return Ok(());
         }
-        let first = self.pages.index_at(area.y);
-        let last = self.pages.last_index_before(area.bottom()).max(first);
+        let first = self.page_at(area.y);
+        let last = self.last_page_before(area.bottom()).max(first);
         for page in first..=last {
             let on_page = |rect: Rect| Rect {
                 x: rect.x + self.content.x,
@@ -352,18 +376,16 @@ impl<'l> Canvas<'l> {
 
     fn paint_text(&mut self, text: TextLines) -> Result<(), LayoutError> {
         if let Some(&top) = text.tops.first() {
-            let page = self.pages.index_at(top);
+            let page = self.page_at(top);
             if let Some(bookmark) = text.looks.bookmark_at(self.local_y(top, page)) {
                 self.add(page, PaintItem::Bookmark(bookmark))?;
             }
         }
         let mut lines = text.lines.into_iter().zip(text.tops).peekable();
         while let Some(&(_, top)) = lines.peek() {
-            let page = self.pages.index_at(top);
+            let page = self.page_at(top);
             let mut on_page = Vec::with_capacity(1);
-            while let Some((line, top)) =
-                lines.next_if(|&(_, top)| self.pages.index_at(top) == page)
-            {
+            while let Some((line, top)) = lines.next_if(|&(_, top)| self.page_at(top) == page) {
                 on_page.push(PlacedLine {
                     line,
                     x: text.x + self.content.x,

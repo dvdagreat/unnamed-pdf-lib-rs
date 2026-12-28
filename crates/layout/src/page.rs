@@ -99,7 +99,7 @@ fn layout_flow(
     split_over_pages(&mut blocks, pages);
     let room_below = frame.size.height - content.bottom();
     report_past_page_end(&blocks, pages, room_below, findings.problems);
-    let mut canvas = Canvas::new(content, context.links);
+    let mut canvas = Canvas::new(content, room_below, context.links);
     canvas.paint(blocks)?;
     Ok(canvas.into_pages())
 }
@@ -113,7 +113,10 @@ fn report_past_page_end(
 ) {
     for block in blocks {
         if block.is_out_of_flow() {
-            let page_end = pages.top_of(pages.index_at(block.y) + 1) + room_below;
+            let page = pages
+                .home_of(block)
+                .unwrap_or_else(|| pages.index_at(block.y));
+            let page_end = pages.top_of(page + 1) + room_below;
             let excess = block.bottom().max(block.content.bottom()) - page_end;
             if excess > 0.0 {
                 problems.add(block.element, ProblemKind::PastPageEnd { excess });
