@@ -659,10 +659,15 @@ fn squeeze(columns: &[ColumnRange], automatic: &[usize], widths: &mut [f32], fre
     };
     let narrowest = total(|column| column.narrowest);
     let widest = total(|column| column.widest);
+    // Rounding can leave exactly the width of columns that cannot become narrower.
+    let part = if widest > narrowest {
+        (free - narrowest) / (widest - narrowest)
+    } else {
+        0.0
+    };
     for &index in automatic {
         let column = &columns[index];
         widths[index] = if free >= narrowest {
-            let part = (free - narrowest) / (widest - narrowest);
             column.narrowest + (column.widest - column.narrowest) * part
         } else {
             column.narrowest * free / narrowest
