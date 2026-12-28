@@ -569,3 +569,9 @@ Decision, 2026-12-28 07:30
 cargo-mutants changes the code in about 3,300 small ways, such as a plus into a minus, and runs the tests for each. A change that no test notices points to a missing test. The settings are in `.cargo/mutants.toml`, and the weekly run does all of them in eight parts and lists what was missed.
 
 The first runs led to the golden tests of D-056 and to comparisons with Pillow, fontTools, HarfBuzz and LittleCMS, and these found several mistakes in the library. Not every missed change matters: many only turn `>` into `>=` at a limit that is a tolerance anyway. So a missed change does not fail the run.
+
+## D-061: JSON rejects numbers that are too large
+
+Hurdle, 2026-12-28 07:47
+
+The weekly fuzzing found a design with a `shrink` of more than 60 digits. It was read as infinity, so it could not be saved again. The same happened with a length that only became too large in points, such as `3e38in`. Both are now errors that name the place in the design, as was already the case for lengths in plain points. In the Rust interface such values were already reported by `render`.
