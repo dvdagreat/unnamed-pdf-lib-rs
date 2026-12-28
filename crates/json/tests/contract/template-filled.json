@@ -19,6 +19,7 @@
           "text": [
             "1,96,540.80 12.5 0 true false .",
             { "text": "{{title}}", "link": "https://example.com?from=c1" },
+            { "pageOf": "#order-a" },
             "one ",
             "two "
           ]

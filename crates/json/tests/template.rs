@@ -269,6 +269,42 @@ fn a_hidden_list_is_not_missed() {
 }
 
 #[test]
+fn a_contents_page_can_be_repeated_over_the_chapters() {
+    let entry = json!({
+        "type": "paragraph",
+        "repeat": "chapter in chapters",
+        "text": ["{{chapter.title}} ", { "pageOf": "#chapter-{{chapter.id}}" }],
+    });
+    let data =
+        json!({ "chapters": [{ "id": 1, "title": "Sales" }, { "id": 2, "title": "Costs" }] });
+    let expected = [("Sales ", "#chapter-1"), ("Costs ", "#chapter-2")].map(|(title, id)| {
+        json!({ "type": "paragraph", "text": [title, { "pageOf": id }] }).to_string()
+    });
+    assert_filled(&entry.to_string(), &data, &expected.join(","));
+}
+
+#[test]
+fn a_page_reference_works_with_any_data() {
+    let reference =
+        |id: &str| json!({ "type": "paragraph", "text": [{ "pageOf": id }] }).to_string();
+    for (data, expected) in [
+        (json!({ "id": "a" }), "#a"),
+        (json!({ "id": 7 }), "#7"),
+        (json!({ "id": "" }), "#"),
+        (json!({ "id": null }), "#"),
+        (json!({ "id": [1] }), "#"),
+        (json!({}), "#"),
+    ] {
+        assert_filled(&reference("#{{id}}"), &data, &reference(expected));
+    }
+    assert_error(
+        &reference("{{id}}"),
+        ".text[0].pageOf",
+        "has to start with `#`",
+    );
+}
+
+#[test]
 fn a_document_without_sections_gets_an_empty_page() {
     let text = r##"{"version": 1, "sections": [
         {"page": {"size": "A6", "background": "#ff0000"}, "showIf": "a", "footer": {"type": "divider"}, "children": [{"type": "divider"}]},

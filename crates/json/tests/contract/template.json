@@ -24,6 +24,7 @@
           "text": [
             "{{amount}} {{small}} {{zero}} {{yes}} {{no}} {{nothing}}{{empty}}.",
             { "text": "{{braces}}", "link": "{{link}}?from={{customer.id}}" },
+            { "pageOf": "#order-{{orders.0.id}}" },
             { "text": "hidden", "showIf": "none" },
             { "text": "{{word}} ", "repeat": "word in words", "showIf": "word", "showUnless": "no" }
           ]
