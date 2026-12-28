@@ -570,6 +570,8 @@ cargo-mutants changes the code in about 3,300 small ways, such as a plus into a 
 
 The first runs led to the golden tests of D-056 and to comparisons with Pillow, fontTools, HarfBuzz and LittleCMS, and these found several mistakes in the library. Not every missed change matters: many only turn `>` into `>=` at a limit that is a tolerance anyway. So a missed change does not fail the run.
 
+The first complete run on GitHub caught 2,699 of 2,850 changes that compile, or 95 percent. Tests for the gaps that matter followed.
+
 ## D-061: JSON rejects numbers that are too large
 
 Hurdle, 2026-12-28 07:47
