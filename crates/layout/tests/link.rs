@@ -1,8 +1,8 @@
 #![allow(clippy::unwrap_used)]
 
 use document::{
-    Color, Container, Document, Heading, Layer, Link, PageSize, Paragraph, Section, Span, Table,
-    Watermark, pt,
+    Color, Container, Document, Heading, Layer, Link, List, ListItem, PageSize, Paragraph, Section,
+    Span, Table, Watermark, pt,
 };
 use layout::{Layout, Page, PaintItem, PaintedLink, ProblemKind, TagKind, layout};
 use text::{FontFamily, Fonts};
@@ -140,6 +140,30 @@ fn links_can_lead_to_a_later_page() {
     assert_eq!(targets(&layout.pages[0]), []);
     assert_eq!(targets(&layout.pages[1]), [("end".to_owned(), MARGIN)]);
     assert_eq!(links(&layout.pages[0]).len(), 1);
+}
+
+#[test]
+fn links_lead_to_and_from_table_cells_and_list_items() {
+    let box_with = |id: &str, link: &str| {
+        let container = Container::new().id(id).link(link);
+        container.child(Paragraph::new("text"))
+    };
+    let section = section()
+        .child(Table::new().row([box_with("cell", "#item")]))
+        .child(List::new([ListItem::new(box_with("item", "#cell"))]));
+    let layout = arrange_section(section);
+    assert_eq!(problems(&layout), []);
+    assert_eq!(links(&layout.pages[0]).len(), 2);
+    let is_target = |item: &&PaintItem| matches!(item, PaintItem::LinkTarget { .. });
+    assert_eq!(layout.pages[0].items.iter().filter(is_target).count(), 2);
+
+    let lost = Table::new().row([box_with("cell", "#nowhere")]);
+    let layout = arrange_section(Section::new(PageSize::A6).child(lost));
+    let id = "nowhere".to_owned();
+    assert_eq!(
+        problems(&layout),
+        [(Some("cell"), &ProblemKind::UnknownLinkTarget { id })]
+    );
 }
 
 #[test]
