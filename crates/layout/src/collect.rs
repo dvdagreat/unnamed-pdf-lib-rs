@@ -4,6 +4,7 @@ use document::{BoxStyle, Component, Container, List, Position};
 use taffy::NodeId;
 
 use crate::nodes::Tree;
+use crate::pages::tolerance_at;
 use crate::paint::Radii;
 use crate::picture::{PlacedPicture, PreparedPicture};
 use crate::prepare::Leaf;
@@ -217,7 +218,7 @@ impl<'a> Collector<'a, '_, '_> {
         const TOLERANCE: f32 = 0.05;
 
         let excess = reached - limit;
-        if excess > TOLERANCE {
+        if excess > TOLERANCE.max(tolerance_at(limit)) {
             let kind = match side {
                 Side::Right => ProblemKind::TooWide { excess },
                 Side::Bottom => ProblemKind::TooTall { excess },

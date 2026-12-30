@@ -7,7 +7,7 @@ use crate::fragment::translate;
 use crate::link::LinkTargets;
 use crate::list::Marker;
 use crate::numbering::PageStarts;
-use crate::pages::{PAGE_LIMIT, Pages, TOLERANCE};
+use crate::pages::{PAGE_LIMIT, Pages, tolerance_at};
 use crate::paint::{
     FadedItems, PaintItem, PaintedBorder, PaintedBox, PaintedImage, PaintedLink, Radii,
 };
@@ -91,7 +91,7 @@ impl<'l> Canvas<'l> {
         let page = self.pages.home_of(block)?;
         let end = self.pages.top_of(page + 1) + self.room_below;
         let bottom = block.bottom().max(block.content.bottom());
-        (bottom <= end + TOLERANCE).then_some(page)
+        (bottom <= end + tolerance_at(end)).then_some(page)
     }
 
     fn page_at(&self, y: f32) -> usize {
@@ -292,19 +292,17 @@ impl<'l> Canvas<'l> {
         row: &TableRow<'_>,
         lines: &TableLines,
     ) -> Vec<PaintedBox> {
-        const TOLERANCE: f32 = 0.01;
-
         let width = lines.width.points();
         let Some(color) = lines.color.if_visible().filter(|_| width > 0.0) else {
             return Vec::new();
         };
         let mut painted = Vec::new();
         for cell in &row.cells {
-            if lines.between_rows && cell.y > table.top + TOLERANCE {
+            if lines.between_rows && cell.y > table.top + tolerance_at(cell.y) {
                 let line = self.on_canvas(cell.x, cell.y - width / 2.0, cell.width, width);
                 painted.push(filled(line, color));
             }
-            if lines.between_columns && cell.x > table.x + TOLERANCE {
+            if lines.between_columns && cell.x > table.x + tolerance_at(cell.x) {
                 let line = self.on_canvas(cell.x - width / 2.0, cell.y, width, cell.height);
                 painted.push(filled(line, color));
             }

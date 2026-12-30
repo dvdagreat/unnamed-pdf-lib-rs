@@ -9,7 +9,7 @@ use document::{Dimension, Position};
 use text::Line;
 
 use crate::list::Marker;
-use crate::pages::{Pages, TOLERANCE};
+use crate::pages::{Pages, tolerance_at};
 use crate::tree::{Block, BlockContent, TableRow, TableRows, TextLines};
 
 /// A page never ends or starts with a single line of a longer paragraph.
@@ -69,7 +69,7 @@ fn place_children(blocks: &mut [Block<'_>], shift: f32, pages: Pages) -> Movemen
     for (position, &index) in order.iter().enumerate() {
         let top = blocks[index].y;
         while let Some(above) =
-            finished.next_if(|&above| blocks[above].old_bottom <= top + TOLERANCE)
+            finished.next_if(|&above| blocks[above].old_bottom <= top + tolerance_at(top))
         {
             passed = passed.max(blocks[above].bottom() - blocks[above].old_bottom);
         }
@@ -104,7 +104,7 @@ fn stretch_to(blocks: &mut [Block<'_>], order: &[usize], old_bottom: f32, new_bo
     let movement = new_bottom - old_bottom;
     for &index in order {
         let block = &mut blocks[index];
-        let reached_bottom = (block.old_bottom - old_bottom).abs() <= TOLERANCE;
+        let reached_bottom = (block.old_bottom - old_bottom).abs() <= tolerance_at(old_bottom);
         if reached_bottom
             && movement > 0.0
             && matches!(
@@ -215,10 +215,11 @@ fn place_rows(table: &mut TableRows<'_>, shift: f32, pages: Pages) -> f32 {
         let height = table.rows[end - 1].bottom() - table.rows[start].top;
         let fits_on_a_page = pages.can_hold(height + copy_height);
 
-        let is_below_others = start > first && top > page_start + TOLERANCE;
+        let is_below_others = start > first && top > page_start + tolerance_at(top);
         let page_top = if is_below_others && pages.is_top(top) {
             Some(top)
-        } else if top > page_start + TOLERANCE && fits_on_a_page && !pages.fits(top, height) {
+        } else if top > page_start + tolerance_at(top) && fits_on_a_page && !pages.fits(top, height)
+        {
             Some(pages.next_top(top))
         } else {
             None
@@ -310,7 +311,7 @@ fn first_lines_height(text: &TextLines, pages: Pages) -> f32 {
 fn lines_for_page(text: &TextLines, start: usize, growth: f32, pages: Pages) -> usize {
     let left = text.lines.len() - start;
     let first_top = text.tops[start] + growth;
-    let page_end = pages.next_top(first_top) + TOLERANCE;
+    let page_end = pages.next_top(first_top) + tolerance_at(first_top);
     let fitting = (start..text.lines.len())
         .take_while(|&index| text.tops[index] + growth + text.lines[index].height() <= page_end)
         .count();
@@ -409,7 +410,7 @@ fn smallest_start_of_children(block: &Block<'_>, children: &[Block<'_>], pages: 
         return block.height;
     };
 
-    let first_row_end = first.bottom() - TOLERANCE;
+    let first_row_end = first.bottom() - tolerance_at(first.bottom());
     let in_first_row = order
         .iter()
         .skip(1)
