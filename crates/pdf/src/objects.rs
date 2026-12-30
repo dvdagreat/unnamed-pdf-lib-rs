@@ -201,6 +201,28 @@ fn as_integer(number: usize) -> i32 {
     i32::try_from(number).unwrap_or(i32::MAX)
 }
 
+#[cfg(kani)]
+mod proofs {
+    use super::{bytes_for, push_number};
+
+    /// A place in the file that is cut off would make the file unreadable.
+    #[kani::proof]
+    #[kani::unwind(10)]
+    fn places_in_the_file_are_never_cut_off() {
+        let largest: usize = kani::any();
+        let number: usize = kani::any();
+        kani::assume(number <= largest);
+        let width = bytes_for(largest);
+        let mut bytes = Vec::new();
+        push_number(&mut bytes, number, width);
+        assert_eq!(bytes.len(), width);
+        let read = bytes
+            .iter()
+            .fold(0, |value, &byte| (value << 8) | usize::from(byte));
+        assert_eq!(read, number);
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::{bytes_for, push_number, without_frame};

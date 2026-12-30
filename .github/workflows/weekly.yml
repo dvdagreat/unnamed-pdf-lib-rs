@@ -56,6 +56,19 @@ jobs:
           PROPTEST_CASES: 10000
           CARGO_PROFILE_TEST_OPT_LEVEL: 2
 
+  proofs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+      - run: rustup toolchain install stable --profile minimal && rustup default stable
+      - run: cargo install kani-verifier --locked && cargo kani setup
+      - name: Prove what is claimed in the modules named proofs
+        run: |
+          for crate in document images json layout text writer; do
+            cargo kani -p "unnamed-pdf-$crate" --output-format terse -Z unstable-options --harness-timeout 20m
+          done
+
   load:
     runs-on: ubuntu-latest
     steps:

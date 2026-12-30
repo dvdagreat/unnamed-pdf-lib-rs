@@ -687,3 +687,101 @@ fn running_totals(start: f32, sizes: &[f32]) -> Vec<f32> {
     }
     totals
 }
+
+#[cfg(kani)]
+mod proofs {
+    use document::{ColumnWidth, pt};
+
+    use super::{ColumnRange, share_width, squeeze};
+
+    /// The longest side of a page.
+    const LONGEST: f32 = 14_400.0;
+
+    fn any_size() -> f32 {
+        let size = kani::any();
+        kani::assume((0.0..=LONGEST).contains(&size));
+        size
+    }
+
+    fn any_column(width: ColumnWidth) -> ColumnRange {
+        let (narrowest, widest) = (any_size(), any_size());
+        kani::assume(narrowest <= widest);
+        ColumnRange {
+            width,
+            narrowest,
+            widest,
+        }
+    }
+
+    fn any_width() -> ColumnWidth {
+        match kani::any() {
+            0_u8 => ColumnWidth::Fixed(pt(any_size())),
+            1 => ColumnWidth::Percent(any_size()),
+            2 => ColumnWidth::Share(any_size()),
+            _ => ColumnWidth::Auto,
+        }
+    }
+
+    fn assert_real(widths: &[f32]) {
+        for width in widths {
+            assert!(width.is_finite() && *width >= 0.0);
+        }
+    }
+
+    fn squeeze_any<const COUNT: usize>() {
+        let columns = [(); COUNT].map(|()| any_column(ColumnWidth::Auto));
+        let indices = std::array::from_fn::<usize, COUNT, _>(|index| index);
+        let free = any_size();
+        kani::assume(free <= columns.iter().map(|column| column.widest).sum());
+        let mut widths = [0.0; COUNT];
+        squeeze(&columns, &indices, &mut widths, free);
+        assert_real(&widths);
+    }
+
+    #[kani::proof]
+    #[kani::unwind(4)]
+    fn squeezing_two_columns() {
+        squeeze_any::<2>();
+    }
+
+    #[kani::proof]
+    #[kani::unwind(5)]
+    fn squeezing_three_columns() {
+        squeeze_any::<3>();
+    }
+
+    #[kani::proof]
+    #[kani::unwind(4)]
+    fn sharing_among_two_automatic_columns() {
+        let columns = [(); 2].map(|()| any_column(ColumnWidth::Auto));
+        assert_real(&share_width(&columns, any_size()));
+    }
+
+    #[kani::proof]
+    #[kani::unwind(4)]
+    fn sharing_among_two_columns_of_any_kind() {
+        let columns = [(); 2].map(|()| any_column(any_width()));
+        assert_real(&share_width(&columns, any_size()));
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use document::ColumnWidth;
+
+    use super::{ColumnRange, share_width};
+
+    #[test]
+    fn columns_that_are_next_to_nothing_get_a_real_width() {
+        let column = ColumnRange {
+            width: ColumnWidth::Auto,
+            narrowest: 0.0,
+            widest: f32::from_bits(1),
+        };
+        for columns in [vec![column], vec![column, ColumnRange::default()]] {
+            for width in share_width(&columns, 500.0) {
+                assert!((0.0..=500.0).contains(&width), "{width}");
+            }
+        }
+    }
+}

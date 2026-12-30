@@ -85,3 +85,35 @@ fn parse_hex(text: &str) -> Option<Color> {
         _ => None,
     }
 }
+
+#[cfg(kani)]
+mod proofs {
+    use super::{Color, parse_hex};
+
+    #[kani::proof]
+    #[kani::unwind(11)]
+    fn any_short_text_is_a_color_or_none() {
+        let bytes: [u8; 9] = kani::any();
+        let length: usize = kani::any();
+        kani::assume(length <= bytes.len() && bytes.is_ascii());
+        if let Ok(text) = std::str::from_utf8(&bytes[..length]) {
+            let color = parse_hex(text);
+            assert!(color.is_none() || matches!(length, 4 | 5 | 7 | 9));
+        }
+    }
+
+    #[kani::proof]
+    #[kani::unwind(11)]
+    fn every_color_can_be_read() {
+        const DIGITS: &[u8; 16] = b"0123456789abcdef";
+        let channels: [u8; 4] = kani::any();
+        let mut bytes = [b'#'; 9];
+        for (index, channel) in channels.into_iter().enumerate() {
+            bytes[2 * index + 1] = DIGITS[usize::from(channel >> 4)];
+            bytes[2 * index + 2] = DIGITS[usize::from(channel & 15)];
+        }
+        let [red, green, blue, alpha] = channels;
+        let color = std::str::from_utf8(&bytes).ok().and_then(parse_hex);
+        assert_eq!(color, Some(Color::rgba(red, green, blue, alpha)));
+    }
+}

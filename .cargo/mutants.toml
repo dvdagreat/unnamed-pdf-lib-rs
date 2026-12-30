@@ -6,6 +6,9 @@ exclude_globs = [
     "crates/testing/**",
 ]
 
+# Proofs are not run by the tests.
+exclude_re = ["proofs::"]
+
 # Some mistakes in one crate are only noticed by the tests of another.
 test_workspace = true
 timeout_multiplier = 5.0

@@ -464,6 +464,46 @@ mod tests {
     }
 
     #[test]
+    fn letters_can_be_read_back() {
+        for number in (1..20_000).chain([u32::MAX - 1, u32::MAX]) {
+            let read = letters(number)
+                .bytes()
+                .fold(0, |value, letter| value * 26 + u64::from(letter - b'a') + 1);
+            assert_eq!(read, u64::from(number));
+        }
+    }
+
+    #[test]
+    fn roman_numerals_can_be_read_back() {
+        let value_of = |letter| match letter {
+            'M' => 1000,
+            'D' => 500,
+            'C' => 100,
+            'L' => 50,
+            'X' => 10,
+            'V' => 5,
+            _ => 1,
+        };
+        for number in 1..4000 {
+            // A smaller letter before a larger one is subtracted.
+            let (read, _) =
+                roman(number)
+                    .chars()
+                    .rev()
+                    .map(value_of)
+                    .fold((0, 0), |(sum, last), value| {
+                        let sum = if value < last {
+                            sum - value
+                        } else {
+                            sum + value
+                        };
+                        (sum, value)
+                    });
+            assert_eq!(read, number);
+        }
+    }
+
+    #[test]
     fn roman_numerals_subtract() {
         let written = [1, 4, 9, 14, 40, 1994, 2026, 3999].map(roman);
         assert_eq!(

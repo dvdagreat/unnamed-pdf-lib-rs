@@ -105,6 +105,37 @@ fn relate(levels: &[u8]) -> (Vec<Relations>, Relations) {
     (relations, root)
 }
 
+#[cfg(kani)]
+mod proofs {
+    use super::relate;
+
+    const COUNT: usize = 4;
+
+    #[kani::proof]
+    #[kani::unwind(6)]
+    fn bookmarks_are_a_tree() {
+        let levels: [u8; COUNT] = kani::any();
+        let (relations, root) = relate(&levels);
+        assert_eq!(root.descendants, 4);
+        assert_eq!(root.first_child, Some(0));
+
+        let index: usize = kani::any();
+        kani::assume(index < COUNT);
+        let entry = relations[index];
+        if let Some(parent) = entry.parent {
+            assert!(parent < index && levels[parent] < levels[index]);
+        }
+        if let Some(next) = entry.next {
+            assert!(next > index);
+            assert_eq!(relations[next].previous, Some(index));
+            assert_eq!(relations[next].parent, entry.parent);
+        } else {
+            let around = entry.parent.map_or(root, |parent| relations[parent]);
+            assert_eq!(around.last_child, Some(index));
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::relate;
