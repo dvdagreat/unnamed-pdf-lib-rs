@@ -85,7 +85,7 @@ fn relate(levels: &[u8]) -> (Vec<Relations>, Relations) {
     let mut root = Relations::default();
     let mut open: Vec<usize> = Vec::new();
     for (index, &level) in levels.iter().enumerate() {
-        while open.pop_if(|&mut last| levels[last] >= level).is_some() {}
+        while open.pop_if(|&mut last| levels[last] > level).is_some() {}
         let parent = open.last().copied();
         for &ancestor in &open {
             relations[ancestor].descendants += 1;

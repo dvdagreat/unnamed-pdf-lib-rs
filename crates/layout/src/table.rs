@@ -592,7 +592,7 @@ fn share_width(columns: &[ColumnRange], width: f32) -> Vec<f32> {
             1.0
         } else {
             // Columns that are next to nothing would get an endless width.
-            (free / widest).min(f32::MAX)
+            free / widest
         };
         for index in automatic {
             widths[index] = columns[index].widest * stretch;
@@ -661,7 +661,7 @@ fn squeeze(columns: &[ColumnRange], automatic: &[usize], widths: &mut [f32], fre
     let narrowest = total(|column| column.narrowest);
     let widest = total(|column| column.widest);
     // Rounding can leave exactly the width of columns that cannot become narrower.
-    let part = if widest > narrowest {
+    let part = if widest >= narrowest {
         (free - narrowest) / (widest - narrowest)
     } else {
         0.0

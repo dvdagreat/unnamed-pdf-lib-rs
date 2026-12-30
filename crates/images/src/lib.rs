@@ -194,7 +194,7 @@ fn check_size(width: u32, height: u32) -> Result<(), ImageError> {
     if width == 0 || height == 0 {
         return Err(ImageError::Damaged("it has no pixels".to_owned()));
     }
-    if u64::from(width) * u64::from(height) > PIXEL_LIMIT {
+    if u64::from(width.wrapping_mul(height)) > PIXEL_LIMIT {
         return Err(ImageError::TooLarge { width, height });
     }
     Ok(())

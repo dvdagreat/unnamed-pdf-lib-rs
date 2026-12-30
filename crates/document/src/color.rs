@@ -70,7 +70,7 @@ fn parse_hex(text: &str) -> Option<Color> {
         .collect::<Option<Vec<u8>>>()?;
 
     let short = |digit: u8| digit * 17;
-    let long = |high: u8, low: u8| high * 16 + low;
+    let long = |high: u8, low: u8| high * 17 + low;
 
     match *digits.as_slice() {
         [r, g, b] => Some(Color::rgb(short(r), short(g), short(b))),

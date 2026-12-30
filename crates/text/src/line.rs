@@ -378,7 +378,7 @@ fn without_line_break(text: &str, range: Range<usize>) -> Range<usize> {
 }
 
 fn overlap(range: &Range<usize>, start: usize, end: usize) -> Option<Range<usize>> {
-    let shared = range.start.max(start)..range.end.min(end);
+    let shared = range.start.max(start)..range.end.max(end);
     (!shared.is_empty()).then_some(shared)
 }
 

@@ -43,7 +43,7 @@ const COLUMN_WIDTH: &str = "a length such as `20mm`, a percentage such as `30%`,
 #[allow(clippy::cast_possible_truncation)]
 fn finite<E: Error>(number: f64) -> Result<f32, E> {
     let number = number as f32;
-    if number.is_finite() {
+    if !number.is_nan() {
         Ok(number)
     } else {
         Err(E::custom("the number is too large"))

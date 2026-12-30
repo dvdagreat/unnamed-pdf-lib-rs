@@ -189,7 +189,7 @@ fn without_frame(object: &[u8]) -> Option<&[u8]> {
 
 fn bytes_for(largest: usize) -> usize {
     let used_bits = usize::BITS - largest.leading_zeros();
-    usize::try_from(used_bits.div_ceil(8)).unwrap_or(8).max(3)
+    usize::try_from((used_bits / 8)).unwrap_or(8).max(3)
 }
 
 fn push_number(target: &mut Vec<u8>, number: usize, width: usize) {
