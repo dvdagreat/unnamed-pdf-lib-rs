@@ -86,6 +86,69 @@ fn long_text_continues_on_the_next_page() {
     );
 }
 
+fn assert_all_pages_look_the_same(pages: &[Page], size: f32) {
+    for (index, page) in pages.iter().enumerate() {
+        let baselines: Vec<f32> = texts(page)
+            .iter()
+            .flat_map(|text| text.runs.iter().map(|run| run.baseline))
+            .collect();
+        assert_eq!(baselines.len(), 1, "page {} with {size} points", index + 1);
+        assert!(
+            (baselines[0] - MARGIN).abs() < 2.0 * LINE,
+            "page {} with {size} points: {}",
+            index + 1,
+            baselines[0]
+        );
+    }
+}
+
+/// Positions far down in a document are not exact, and pages with an odd height
+/// start at such positions.
+#[test]
+fn every_page_of_a_long_document_starts_at_its_top() {
+    const PAGES: usize = 1200;
+    for size in [
+        283.464_57,
+        595.275_6,
+        728.504,
+        841.889_8,
+        1_190.551_1,
+        5000.1,
+    ] {
+        let page = PageSize::new(pt(220.0), pt(size + 2.0 * MARGIN));
+        let section = (0..PAGES).fold(Section::new(page).margin(pt(MARGIN)), |section, _| {
+            section.child(lines(1).break_before(true))
+        });
+        let pages = pages(section);
+        assert_eq!(pages.len(), PAGES, "{size} points");
+        assert_all_pages_look_the_same(&pages, size);
+    }
+}
+
+#[test]
+fn no_line_of_a_long_document_is_below_its_page() {
+    const HEIGHT: f32 = 728.504;
+    let page = PageSize::new(pt(220.0), pt(HEIGHT + 2.0 * MARGIN));
+    let section = (0..700).fold(Section::new(page).margin(pt(MARGIN)), |section, _| {
+        section.child(lines(60))
+    });
+    let document = Document::new().section(section);
+    let family = FontFamily::new("Inter", fonts::INTER.regular).unwrap();
+    let layout = layout(&document, &Fonts::new().family(family)).unwrap();
+    assert_eq!(layout.problems, []);
+    assert_eq!(lines_per_page(&layout.pages).iter().sum::<usize>(), 42_000);
+    for (index, page) in layout.pages.iter().enumerate() {
+        for run in texts(page).iter().flat_map(|text| &text.runs) {
+            assert!(
+                (MARGIN..MARGIN + HEIGHT).contains(&run.baseline),
+                "page {}: {}",
+                index + 1,
+                run.baseline
+            );
+        }
+    }
+}
+
 #[test]
 fn parts_of_a_text_share_an_id() {
     let pages = pages(page().child(lines(15)).child(lines(2)));
