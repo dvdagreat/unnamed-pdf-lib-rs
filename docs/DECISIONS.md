@@ -668,3 +668,15 @@ What happens with data:
 - A PDF needs a page. If no section is shown, the document has one empty page with the style of the first section, and this is reported.
 
 The filled design does not exist as JSON in between. The types of the format read it directly from the template and the data, which keeps the rules for documents and templates the same and long lists cheap.
+
+## D-067: The margin for rounding grows with the length of a document
+
+Decision, 2026-12-30 17:45
+
+Content is laid out on one endless page and then divided. Positions are `f32`, which has 24 binary digits, so they get coarser further down: steps of 0.06 points after 1,000 pages of A4 and 0.5 points after 10,000. Two positions counted as equal if they were at most 0.01 points apart. Further down, the top of a page could then count as the end of the page before it. In a document of 1,200 pages of A4 with margins of 20 mm, 65 pages had a line in the bottom margin. Without margins, such lines were outside of the page. Nothing was reported.
+
+The margin for rounding is now 0.01 points or at least 4 steps of an `f32` at that position, whichever is larger. Content that starts a little above a page because of rounding moves to the top of it. Up to about 20,000 points, which is 25 pages of A4, nothing changes. All examples have the same bytes as before.
+
+A test checks all 100,000 possible pages with many page heights. Documents with 10,000 pages and a table with 80,000 rows were checked by reading the PDF: nothing was missing or outside of its area.
+
+Exact positions would need `f64` in the layout and in Taffy, which only has `f32`. In very long documents, a line can be off by about one step, which cannot be seen.
