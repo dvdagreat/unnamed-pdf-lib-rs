@@ -3,10 +3,11 @@
 use document::{Border, BoxStyle, Color, Divider, LinePattern, TableLines};
 
 use crate::divider;
-use crate::fragment::{PAGE_LIMIT, Pages, TOLERANCE, translate};
+use crate::fragment::translate;
 use crate::link::LinkTargets;
 use crate::list::Marker;
 use crate::numbering::PageStarts;
+use crate::pages::{PAGE_LIMIT, Pages, TOLERANCE};
 use crate::paint::{
     FadedItems, PaintItem, PaintedBorder, PaintedBox, PaintedImage, PaintedLink, Radii,
 };

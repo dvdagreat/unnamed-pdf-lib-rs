@@ -3,9 +3,10 @@ use std::ops::RangeInclusive;
 use document::{Color, Component, PageSize, Section, pt};
 
 use crate::canvas::Canvas;
-use crate::fragment::{Pages, split_over_pages};
+use crate::fragment::split_over_pages;
 use crate::geometry::require_valid_edges;
 use crate::numbering::PageStarts;
+use crate::pages::Pages;
 use crate::problem::{ProblemKind, Problems};
 use crate::repeat::repeated_height;
 use crate::text_block::TextContext;

@@ -11,6 +11,7 @@ mod list;
 mod nodes;
 mod numbering;
 mod page;
+mod pages;
 mod paint;
 mod passes;
 mod picture;
