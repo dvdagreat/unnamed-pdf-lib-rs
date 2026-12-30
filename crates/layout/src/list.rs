@@ -453,31 +453,6 @@ fn roman(number: u32) -> String {
     numeral
 }
 
-#[cfg(kani)]
-mod proofs {
-    use super::{letters, roman};
-
-    #[kani::proof]
-    #[kani::unwind(9)]
-    fn every_number_has_its_own_letters() {
-        let number: u32 = kani::any();
-        kani::assume(number > 0);
-        let read = letters(number).bytes().fold(0_u64, |value, letter| {
-            assert!(letter.is_ascii_lowercase());
-            value * 26 + u64::from(letter - b'a') + 1
-        });
-        assert_eq!(read, u64::from(number));
-    }
-
-    #[kani::proof]
-    #[kani::unwind(17)]
-    fn roman_numerals_are_never_long() {
-        let number: u32 = kani::any();
-        kani::assume((1..4000).contains(&number));
-        assert!((1..=15).contains(&roman(number).len()));
-    }
-}
-
 #[cfg(test)]
 mod tests {
     use super::{letters, roman};

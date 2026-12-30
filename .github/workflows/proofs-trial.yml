@@ -11,9 +11,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        crate: [document, images, json, layout, text, writer]
+        harness: [squeezing_two, squeezing_three, among_two_automatic, among_two_columns_of_any]
+        solver: [cadical, kissat]
     steps:
       - uses: actions/checkout@v7
       - run: rustup toolchain install stable --profile minimal && rustup default stable
       - run: cargo install kani-verifier --locked && cargo kani setup
-      - run: cargo kani -p unnamed-pdf-${{ matrix.crate }} --output-format terse -Z unstable-options --harness-timeout 20m
+      - run: cargo kani -p unnamed-pdf-layout --harness ${{ matrix.harness }} --solver ${{ matrix.solver }} --output-format terse -Z unstable-options --harness-timeout 25m

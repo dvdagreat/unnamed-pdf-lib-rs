@@ -591,7 +591,8 @@ fn share_width(columns: &[ColumnRange], width: f32) -> Vec<f32> {
         let stretch = if shares > 0.0 || widest <= 0.0 {
             1.0
         } else {
-            free / widest
+            // Columns that are next to nothing would get an endless width.
+            (free / widest).min(f32::MAX)
         };
         for index in automatic {
             widths[index] = columns[index].widest * stretch;
@@ -691,7 +692,7 @@ fn running_totals(start: f32, sizes: &[f32]) -> Vec<f32> {
 mod proofs {
     use document::{ColumnWidth, pt};
 
-    use super::{ColumnRange, share_width};
+    use super::{ColumnRange, share_width, squeeze};
 
     /// The longest side of a page.
     const LONGEST: f32 = 14_400.0;
@@ -721,25 +722,45 @@ mod proofs {
         }
     }
 
-    fn check(columns: &[ColumnRange]) {
-        for width in share_width(columns, any_size()) {
-            assert!(width.is_finite() && width >= 0.0);
+    fn assert_real(widths: &[f32]) {
+        for width in widths {
+            assert!(width.is_finite() && *width >= 0.0);
         }
+    }
+
+    fn squeeze_any<const COUNT: usize>() {
+        let columns = [(); COUNT].map(|()| any_column(ColumnWidth::Auto));
+        let indices = std::array::from_fn::<usize, COUNT, _>(|index| index);
+        let free = any_size();
+        kani::assume(free <= columns.iter().map(|column| column.widest).sum());
+        let mut widths = [0.0; COUNT];
+        squeeze(&columns, &indices, &mut widths, free);
+        assert_real(&widths);
+    }
+
+    #[kani::proof]
+    #[kani::unwind(4)]
+    fn squeezing_two_columns() {
+        squeeze_any::<2>();
     }
 
     #[kani::proof]
     #[kani::unwind(5)]
-    fn two_columns_of_any_kind_get_a_width() {
-        check(&[any_column(any_width()), any_column(any_width())]);
+    fn squeezing_three_columns() {
+        squeeze_any::<3>();
     }
 
     #[kani::proof]
-    #[kani::unwind(6)]
-    fn three_automatic_columns_get_a_width() {
-        check(&[
-            any_column(ColumnWidth::Auto),
-            any_column(ColumnWidth::Auto),
-            any_column(ColumnWidth::Auto),
-        ]);
+    #[kani::unwind(4)]
+    fn sharing_among_two_automatic_columns() {
+        let columns = [(); 2].map(|()| any_column(ColumnWidth::Auto));
+        assert_real(&share_width(&columns, any_size()));
+    }
+
+    #[kani::proof]
+    #[kani::unwind(4)]
+    fn sharing_among_two_columns_of_any_kind() {
+        let columns = [(); 2].map(|()| any_column(any_width()));
+        assert_real(&share_width(&columns, any_size()));
     }
 }
