@@ -618,3 +618,16 @@ mod schema {
         })
     );
 }
+
+#[cfg(kani)]
+mod proofs {
+    use super::finite;
+
+    #[kani::proof]
+    fn a_number_is_finite_or_an_error() {
+        let number: f64 = kani::any();
+        if let Ok(number) = finite::<serde::de::value::Error>(number) {
+            assert!(number.is_finite());
+        }
+    }
+}

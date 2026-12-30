@@ -1,0 +1,19 @@
+name: Proofs trial
+on:
+  push:
+    branches: [proofs]
+permissions:
+  contents: read
+jobs:
+  proofs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        crate: [document, images, json, layout, text, writer]
+    steps:
+      - uses: actions/checkout@v7
+      - run: rustup toolchain install stable --profile minimal && rustup default stable
+      - run: cargo install kani-verifier --locked && cargo kani setup
+      - run: cargo kani -p unnamed-pdf-${{ matrix.crate }} --output-format terse -Z unstable-options --harness-timeout 20m

@@ -686,3 +686,60 @@ fn running_totals(start: f32, sizes: &[f32]) -> Vec<f32> {
     }
     totals
 }
+
+#[cfg(kani)]
+mod proofs {
+    use document::{ColumnWidth, pt};
+
+    use super::{ColumnRange, share_width};
+
+    /// The longest side of a page.
+    const LONGEST: f32 = 14_400.0;
+
+    fn any_size() -> f32 {
+        let size = kani::any();
+        kani::assume((0.0..=LONGEST).contains(&size));
+        size
+    }
+
+    fn any_column(width: ColumnWidth) -> ColumnRange {
+        let (narrowest, widest) = (any_size(), any_size());
+        kani::assume(narrowest <= widest);
+        ColumnRange {
+            width,
+            narrowest,
+            widest,
+        }
+    }
+
+    fn any_width() -> ColumnWidth {
+        match kani::any() {
+            0_u8 => ColumnWidth::Fixed(pt(any_size())),
+            1 => ColumnWidth::Percent(any_size()),
+            2 => ColumnWidth::Share(any_size()),
+            _ => ColumnWidth::Auto,
+        }
+    }
+
+    fn check(columns: &[ColumnRange]) {
+        for width in share_width(columns, any_size()) {
+            assert!(width.is_finite() && width >= 0.0);
+        }
+    }
+
+    #[kani::proof]
+    #[kani::unwind(5)]
+    fn two_columns_of_any_kind_get_a_width() {
+        check(&[any_column(any_width()), any_column(any_width())]);
+    }
+
+    #[kani::proof]
+    #[kani::unwind(6)]
+    fn three_automatic_columns_get_a_width() {
+        check(&[
+            any_column(ColumnWidth::Auto),
+            any_column(ColumnWidth::Auto),
+            any_column(ColumnWidth::Auto),
+        ]);
+    }
+}

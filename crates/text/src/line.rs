@@ -471,3 +471,19 @@ fn position_runs(runs: &mut [LineRun], levels: &[Level]) -> f32 {
     }
     visible_width
 }
+
+#[cfg(kani)]
+mod proofs {
+    use super::overlap;
+
+    #[kani::proof]
+    fn an_overlap_is_in_both_ranges() {
+        let (start, end): (usize, usize) = kani::any();
+        let (other_start, other_end): (usize, usize) = kani::any();
+        let place: usize = kani::any();
+        let is_in_both = (start..end).contains(&place) && (other_start..other_end).contains(&place);
+        let is_shared = overlap(&(start..end), other_start, other_end)
+            .is_some_and(|shared| shared.contains(&place));
+        assert_eq!(is_shared, is_in_both);
+    }
+}

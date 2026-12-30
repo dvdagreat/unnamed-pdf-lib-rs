@@ -221,3 +221,17 @@ fn compress_rows(pixels: &[u8], row_length: usize) -> Vec<u8> {
     }
     encoder.finish().unwrap_or_default()
 }
+
+#[cfg(kani)]
+mod proofs {
+    use super::{PIXEL_LIMIT, check_size};
+
+    #[kani::proof]
+    fn accepted_sizes_are_within_the_limit() {
+        let (width, height): (u32, u32) = kani::any();
+        if check_size(width, height).is_ok() {
+            assert!(width > 0 && height > 0);
+            assert!(u64::from(width) <= PIXEL_LIMIT / u64::from(height));
+        }
+    }
+}
