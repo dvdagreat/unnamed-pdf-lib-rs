@@ -38,6 +38,8 @@ These are working names. Final crate names depend on the library name.
 
 Tests and examples live in the crate that they belong to. Fuzz targets are in `fuzz`, outside of the workspace, because they need nightly Rust.
 
+Small functions that only calculate can have a module named `proofs` beside their tests. Kani proves these properties for all inputs, not only for examples. Normal builds leave the modules out.
+
 ## Templates
 
 A template is read once into a tree of the design, with the places for data already found. `template/place.rs` lists where data is allowed. Everything else is fixed, so data can never make a design invalid.

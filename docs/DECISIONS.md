@@ -680,3 +680,32 @@ The margin for rounding is now 0.01 points or at least 4 steps of an `f32` at th
 A test checks all 100,000 possible pages with many page heights. Documents with 10,000 pages and a table with 80,000 rows were checked by reading the PDF: nothing was missing or outside of its area.
 
 Exact positions would need `f64` in the layout and in Taffy, which only has `f32`. In very long documents, a line can be off by about one step, which cannot be seen.
+
+## D-068: Kani proves properties of small functions
+
+Decision, 2026-12-30 18:25
+
+Tests try examples, and random tests try many of them. Kani is a model checker that covers all inputs within stated limits. It runs on the code of the library and has no effect on normal builds or on users.
+
+There are 11 proofs in modules named `proofs`:
+
+| Function | What is proven |
+| --- | --- |
+| Widths of table columns, 4 proofs | For two columns of any kind and sizes up to 14,400 points, every width is a real number and not negative. The same for three automatic columns that have to shrink |
+| Places in the PDF file | A place is never cut off when it is written |
+| Tree of bookmarks | For any four headings, all links between them agree |
+| Colors, 2 proofs | Text of up to 9 ASCII characters never causes a panic, and every color can be written as `#rrggbbaa` and read back |
+| Numbers in JSON | A number is finite or an error |
+| Size of images | An accepted size is within the limit |
+| Overlap of ranges in text | A place is in the overlap exactly if it is in both ranges |
+
+To make sure that the proofs notice mistakes, each function was broken on purpose. All 11 failed. The mistake of D-064 is found in seconds.
+
+What was learned:
+
+- The first version of the proof for column widths found another case. A column of about 1e-38 points in a table with more room got an endless width. This is fixed.
+- A proof is only as good as its assumptions. The old mistake in `squeeze` could first be "proven" to be absent, because the proof assumed something about the caller that is not true.
+- Where all inputs can be counted, trying all of them is better. Multiplying and dividing `f32` numbers takes a prover too long, but all 100,000 pages can be checked in less than a second (D-067). Letters and Roman numerals of lists are tested in the same way.
+- Text, vectors that grow and `f32` arithmetic make proofs slow. Layout as a whole, shaping of text and dependencies stay with random tests, fuzz tests and veraPDF.
+
+Verus so far leaves the results of `f32` arithmetic open and needs the code in its own form. Creusot has just changed how it treats such numbers. Aeneas would need proofs in Lean that are much longer than the code. The proofs run once a week.

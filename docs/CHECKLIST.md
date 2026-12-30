@@ -97,6 +97,7 @@ Times are IST. Unit and integration tests are part of each feature and not liste
 | T-061 | Table columns lose their width when they fill the table exactly | Done | 2026-12-29 00:47 | 2026-12-29 01:06 | 2026-12-29 01:06 |
 | T-064 | Decide on a limit for extremely large lengths, which can overflow | To do | 2026-12-29 01:51 |  |  |
 | T-065 | Content of long documents ends up below the page before its own | Done | 2026-12-30 17:45 | 2026-12-30 17:45 | 2026-12-30 17:45 |
+| T-066 | Proofs for functions that calculate, with Kani | Done | 2026-12-30 18:25 | 2026-12-30 18:25 | 2026-12-30 18:25 |
 
 ## Release
 

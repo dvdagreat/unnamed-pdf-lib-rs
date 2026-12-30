@@ -99,6 +99,7 @@ let name = Paragraph::new(customer_name).height(mm(10.0)).id("customer-name");
 | `cargo test --workspace` | All tests, with a few hundred random documents |
 | `cargo fuzz run design` | Feeds damaged designs to the library, needs nightly Rust. Other targets are `font` and `image` |
 | `cargo mutants -p unnamed-pdf-layout` | Changes the code and lists changes that no test notices |
+| `cargo kani -p unnamed-pdf-layout` | Proves properties of small functions for all inputs, needs [Kani](https://github.com/model-checking/kani) |
 | `cargo bench -p unnamed-pdf-benchmarks` | Speed of single documents |
 
 GitHub checks every commit. The long tests run there once a week.
