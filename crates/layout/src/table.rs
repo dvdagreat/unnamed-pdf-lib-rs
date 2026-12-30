@@ -591,7 +591,8 @@ fn share_width(columns: &[ColumnRange], width: f32) -> Vec<f32> {
         let stretch = if shares > 0.0 || widest <= 0.0 {
             1.0
         } else {
-            free / widest
+            // Columns that are next to nothing would get an endless width.
+            (free / widest).min(f32::MAX)
         };
         for index in automatic {
             widths[index] = columns[index].widest * stretch;
